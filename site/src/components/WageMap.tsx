@@ -2,12 +2,15 @@
 
 import { useEffect, useState, useRef, useMemo } from "react";
 import Map, { Source, Layer, Popup, NavigationControl, GeolocateControl, MapRef } from "react-map-gl";
+import type { ExpressionSpecification } from "mapbox-gl";
 import "mapbox-gl/dist/mapbox-gl.css";
 import bbox from "@turf/bbox"; 
 import { ChevronDown, MapPin, Loader2, AlertCircle, ExternalLink, CheckCircle2 } from "lucide-react";
+import { useDebounce } from "@/lib/hooks/useDebounce";
+import { getBaseSocCode, getWageLevel } from "@/lib/soc";
 
 const TOKEN = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
-const LOCAL_GEOJSON_URL = "/county-geometry-v1.geojson";
+const LOCAL_GEOJSON_URL = "/county-geometry-v2.geojson";
 const FALLBACK_GEOJSON_URL = "https://raw.githubusercontent.com/plotly/datasets/master/geojson-counties-fips.json";
 const MAP_REQUEST_TIMEOUT_MS = 15_000;
 const FR_RULE_URL =
@@ -116,8 +119,7 @@ async function loadWageData(baseSocCode: string): Promise<Record<string, WageDat
 
 interface WageData { s: string; c: string; l1: number; l2: number; l3: number; l4: number; }
 interface WageFeatureProperties extends WageData {
-  userLevel: number;
-  calculatedColor: string;
+  userLevel?: number;
 }
 
 interface ActivePopupData {
@@ -136,21 +138,19 @@ export default function WageMap({ socCode, jobTitle, userSalary }: { socCode: st
   const [selectedState, setSelectedState] = useState<string>("");
   const [selectedCountyFips, setSelectedCountyFips] = useState<string>("");
   const [loadError, setLoadError] = useState<"geometry" | "wage" | null>(null);
+  const [mapError, setMapError] = useState<string | null>(null);
   const [retryNonce, setRetryNonce] = useState(0);
 
-  const [debouncedSalary, setDebouncedSalary] = useState(userSalary);
-  useEffect(() => {
-    const handler = setTimeout(() => { setDebouncedSalary(userSalary); }, 150);
-    return () => clearTimeout(handler);
-  }, [userSalary]);
+  const debouncedSalary = useDebounce(userSalary, 150);
 
   useEffect(() => {
     if (!socCode) return;
     let isMounted = true;
-    const baseSocCode = socCode.split('.')[0];
+    const baseSocCode = getBaseSocCode(socCode);
     const cachedWageData = wageDataCache.get(baseSocCode);
     const statusTimer = setTimeout(() => {
       setLoadError(null);
+      setMapError(null);
       setStatus(cachedWageData && cachedGeoJson ? "ready" : "loading");
     }, 0);
 
@@ -181,7 +181,7 @@ export default function WageMap({ socCode, jobTitle, userSalary }: { socCode: st
     };
   }, [retryNonce, socCode]);
 
-  const mergedData = useMemo(() => {
+  const geoData = useMemo<GeoJSON.FeatureCollection | null>(() => {
     if (!geoJson || Object.keys(wageMapData).length === 0) return null;
 
     const processedFeatures = geoJson.features.map((feature) => {
@@ -193,24 +193,35 @@ export default function WageMap({ socCode, jobTitle, userSalary }: { socCode: st
         (!Number.isNaN(fipsId) ? wageMapData[String(fipsId).padStart(5, "0")] : undefined);
 
       const newProps = { ...(feature.properties || {}) } as Partial<WageFeatureProperties>;
-      let color = COLORS.NONE; 
-      let userLevel = 0;
-
       if (countyWages) {
-          Object.assign(newProps, countyWages);
-          if (debouncedSalary >= countyWages.l4) { color = COLORS.L4; userLevel = 4; }
-          else if (debouncedSalary >= countyWages.l3) { color = COLORS.L3; userLevel = 3; }
-          else if (debouncedSalary >= countyWages.l2) { color = COLORS.L2; userLevel = 2; }
-          else if (debouncedSalary >= countyWages.l1) { color = COLORS.L1; userLevel = 1; }
-          newProps.userLevel = userLevel;
+        Object.assign(newProps, countyWages);
       }
-      
-      newProps.calculatedColor = color;
+
       return { ...feature, properties: newProps };
     });
 
     return { type: "FeatureCollection", features: processedFeatures };
-  }, [geoJson, wageMapData, debouncedSalary]);
+  }, [geoJson, wageMapData]);
+
+  const fillColorExpression = useMemo<ExpressionSpecification>(
+    () => [
+      "case",
+      ["!", ["has", "l1"]],
+      COLORS.NONE,
+      ["<=", debouncedSalary, 0],
+      COLORS.NONE,
+      [">=", debouncedSalary, ["get", "l4"]],
+      COLORS.L4,
+      [">=", debouncedSalary, ["get", "l3"]],
+      COLORS.L3,
+      [">=", debouncedSalary, ["get", "l2"]],
+      COLORS.L2,
+      [">=", debouncedSalary, ["get", "l1"]],
+      COLORS.L1,
+      COLORS.NONE,
+    ],
+    [debouncedSalary]
+  );
 
   const locationList = useMemo(() => {
     if (Object.keys(wageMapData).length === 0) return [];
@@ -226,8 +237,8 @@ export default function WageMap({ socCode, jobTitle, userSalary }: { socCode: st
   }, [wageMapData]);
 
   const handleJumpToState = (stateCode: string) => {
-      if (!mergedData || !mapRef.current) return;
-      const stateFeatures = mergedData.features.filter((f) => (f.properties as Partial<WageFeatureProperties>).s === stateCode);
+      if (!geoData || !mapRef.current) return;
+      const stateFeatures = geoData.features.filter((f) => (f.properties as Partial<WageFeatureProperties>).s === stateCode);
       if (stateFeatures.length > 0) {
           const [minLng, minLat, maxLng, maxLat] = bbox({ type: "FeatureCollection", features: stateFeatures });
           mapRef.current.fitBounds([[minLng, minLat], [maxLng, maxLat]], { padding: 40, duration: 1500 });
@@ -236,23 +247,26 @@ export default function WageMap({ socCode, jobTitle, userSalary }: { socCode: st
   };
 
   const handleJumpToCounty = (fips: string) => {
-      if (!mergedData || !mapRef.current) return;
+      if (!geoData) return;
       const targetFips = Number.parseInt(fips, 10);
-      const feature = mergedData.features.find((f) => {
+      const feature = geoData.features.find((f) => {
         const featureId = f.id != null ? String(f.id) : "";
         const numericId = Number.parseInt(featureId, 10);
         return numericId === targetFips || featureId === fips;
       });
       if (feature) {
           const [minLng, minLat, maxLng, maxLat] = bbox(feature);
-          const isMobile = window.matchMedia("(max-width: 639px)").matches;
-          mapRef.current.fitBounds([[minLng, minLat], [maxLng, maxLat]], { padding: isMobile ? 32 : { top: 320, bottom: 50, left: 50, right: 50 }, maxZoom: 9.5, duration: 2000 });
+          if (mapRef.current && !mapError) {
+            const isMobile = window.matchMedia("(max-width: 639px)").matches;
+            mapRef.current.fitBounds([[minLng, minLat], [maxLng, maxLat]], { padding: isMobile ? 32 : { top: 320, bottom: 50, left: 50, right: 50 }, maxZoom: 9.5, duration: 2000 });
+          }
           setSelectedInfo({ longitude: (minLng + maxLng) / 2, latitude: (minLat + maxLat) / 2, properties: feature.properties as WageFeatureProperties });
           setHoverInfo(null);
       }
   };
 
   const activePopup = selectedInfo || hoverInfo;
+  const activePopupLevel = activePopup ? getWageLevel(debouncedSalary, activePopup.properties) : 0;
   const mapStatusMessage = status === "loading"
     ? "Updating wage data."
     : status === "error"
@@ -284,12 +298,12 @@ export default function WageMap({ socCode, jobTitle, userSalary }: { socCode: st
                     value={selectedState}
                     disabled={status !== "ready"}
                     onChange={(e) => { setSelectedState(e.target.value); setSelectedCountyFips(""); if(e.target.value) handleJumpToState(e.target.value); }}
-                    className="block min-h-12 w-full appearance-none rounded-xl border border-[var(--border-subtle)] bg-[var(--background-alt)] p-3 pr-8 text-sm font-medium text-[var(--foreground)] outline-none transition-all focus:border-[var(--brand-primary)] focus:bg-white focus:ring-4 focus:ring-[var(--ring-subtle)] disabled:opacity-50"
+                    className="select-clean h-12 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--background-alt)] px-3 py-2.5 pr-9 text-sm font-medium text-[var(--foreground)] outline-none transition-all focus:border-[var(--brand-primary)] focus:bg-white focus:ring-4 focus:ring-[var(--ring-subtle)] disabled:opacity-50"
                   >
                       <option value="">Select State</option>
                       {locationList.map((loc) => (<option key={loc.state} value={loc.state}>{loc.state}</option>))}
                   </select>
-                  <ChevronDown className="absolute right-3 top-3.5 w-4 h-4 text-[var(--foreground-muted)] pointer-events-none" />
+                  <ChevronDown className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--foreground-muted)]" aria-hidden="true" />
               </div>
               <div className="relative group w-full sm:flex-1 md:w-56 md:flex-none">
                   <select
@@ -297,12 +311,12 @@ export default function WageMap({ socCode, jobTitle, userSalary }: { socCode: st
                     value={selectedCountyFips}
                     disabled={!selectedState || status !== "ready"}
                     onChange={(e) => { setSelectedCountyFips(e.target.value); if(e.target.value) handleJumpToCounty(e.target.value); }}
-                    className="block min-h-12 w-full appearance-none rounded-xl border border-[var(--border-subtle)] bg-[var(--background-alt)] p-3 pr-8 text-sm font-medium text-[var(--foreground)] outline-none transition-all focus:border-[var(--brand-primary)] focus:bg-white focus:ring-4 focus:ring-[var(--ring-subtle)] disabled:opacity-50"
+                    className="select-clean h-12 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--background-alt)] px-3 py-2.5 pr-9 text-sm font-medium text-[var(--foreground)] outline-none transition-all focus:border-[var(--brand-primary)] focus:bg-white focus:ring-4 focus:ring-[var(--ring-subtle)] disabled:opacity-50"
                   >
                       <option value="">Select County</option>
                       {selectedState && locationList.find(l => l.state === selectedState)?.counties.map((c) => (<option key={c.fips} value={c.fips}>{c.name}</option>))}
                   </select>
-                  <ChevronDown className="absolute right-3 top-3.5 w-4 h-4 text-[var(--foreground-muted)] pointer-events-none" />
+                  <ChevronDown className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--foreground-muted)]" aria-hidden="true" />
               </div>
           </div>
       </div>
@@ -329,6 +343,25 @@ export default function WageMap({ socCode, jobTitle, userSalary }: { socCode: st
           </div>
         )}
 
+
+        {mapError && status !== "error" && (
+          <div className="absolute inset-0 flex flex-col items-center justify-center bg-white/95 z-40 px-4 text-center backdrop-blur-md">
+            <AlertCircle className="w-10 h-10 text-[var(--brand-accent)] mb-3" aria-hidden="true" />
+            <p className="text-[var(--foreground)] font-bold text-lg">Interactive map unavailable</p>
+            <p className="text-sm text-[var(--foreground-muted)] mt-1.5 max-w-md">{mapError}</p>
+            {activePopup && (
+              <div className="mt-4 w-full max-w-sm rounded-2xl border border-[var(--border-subtle)] bg-white p-4 text-left shadow-sm">
+                <p className="font-bold text-[var(--foreground)]">{activePopup.properties.c}, {activePopup.properties.s}</p>
+                <div className="mt-2 space-y-1.5">
+                  <LevelRow level={4} amount={activePopup.properties.l4} activeLevel={activePopupLevel} tone="success" />
+                  <LevelRow level={3} amount={activePopup.properties.l3} activeLevel={activePopupLevel} tone="primary" />
+                  <LevelRow level={2} amount={activePopup.properties.l2} activeLevel={activePopupLevel} tone="accent" />
+                  <LevelRow level={1} amount={activePopup.properties.l1} activeLevel={activePopupLevel} tone="warning" />
+                </div>
+              </div>
+            )}
+          </div>
+        )}
 
         {/* Re-designed Probability Legend */}
         {status === "ready" && (
@@ -390,6 +423,9 @@ export default function WageMap({ socCode, jobTitle, userSalary }: { socCode: st
             mapStyle="mapbox://styles/mapbox/light-v11"
             mapboxAccessToken={TOKEN}
             interactiveLayerIds={['county-fill']}
+            onError={() => {
+              setMapError("Map tiles or WebGL rendering could not initialize. Use the state and county selectors above to check exact thresholds.");
+            }}
             onMove={(evt) => { if (evt.originalEvent && selectedInfo) setSelectedInfo(null); }}
             onMouseMove={(event) => {
                 if (selectedInfo) return; 
@@ -411,8 +447,8 @@ export default function WageMap({ socCode, jobTitle, userSalary }: { socCode: st
             <GeolocateControl position="top-right" />
             <NavigationControl position="top-right" showCompass={false} />
 
-            <Source id="county-wage-source" type="geojson" data={mergedData || { type: "FeatureCollection", features: [] }}>
-                <Layer id="county-fill" type="fill" paint={{ "fill-color": ["get", "calculatedColor"], "fill-opacity": ["case", ["boolean", ["feature-state", "hover"], false], 1, 0.85] }} /> 
+            <Source id="county-wage-source" type="geojson" data={geoData || { type: "FeatureCollection", features: [] }}>
+                <Layer id="county-fill" type="fill" paint={{ "fill-color": fillColorExpression, "fill-opacity": ["case", ["boolean", ["feature-state", "hover"], false], 1, 0.85] }} /> 
                 <Layer id="county-outline" type="line" paint={{ "line-color": "#ffffff", "line-width": 0.5, "line-opacity": 0.3 }} />
                 <Layer id="county-label" type="symbol" minzoom={5.5} layout={{ "text-field": ["get", "c"], "text-font": ["Open Sans Semibold", "Arial Unicode MS Bold"], "text-size": 11, "text-anchor": "center", "text-max-width": 6 }} paint={{ "text-color": "#0f172a", "text-halo-color": "#ffffff", "text-halo-width": 2 }} />
             </Source>
@@ -441,10 +477,10 @@ export default function WageMap({ socCode, jobTitle, userSalary }: { socCode: st
                         </div>
 
                         <div className="space-y-1.5">
-                            <LevelRow level={4} amount={activePopup.properties.l4} activeLevel={activePopup.properties.userLevel} tone="success" />
-                            <LevelRow level={3} amount={activePopup.properties.l3} activeLevel={activePopup.properties.userLevel} tone="primary" />
-                            <LevelRow level={2} amount={activePopup.properties.l2} activeLevel={activePopup.properties.userLevel} tone="accent" />
-                            <LevelRow level={1} amount={activePopup.properties.l1} activeLevel={activePopup.properties.userLevel} tone="warning" />
+                            <LevelRow level={4} amount={activePopup.properties.l4} activeLevel={activePopupLevel} tone="success" />
+                            <LevelRow level={3} amount={activePopup.properties.l3} activeLevel={activePopupLevel} tone="primary" />
+                            <LevelRow level={2} amount={activePopup.properties.l2} activeLevel={activePopupLevel} tone="accent" />
+                            <LevelRow level={1} amount={activePopup.properties.l1} activeLevel={activePopupLevel} tone="warning" />
                         </div>
                         <p className="sr-only">
                           {activePopup.properties.c}, {activePopup.properties.s}. Level 1 ${activePopup.properties.l1.toLocaleString()}, Level 2 ${activePopup.properties.l2.toLocaleString()}, Level 3 ${activePopup.properties.l3.toLocaleString()}, Level 4 ${activePopup.properties.l4.toLocaleString()}.

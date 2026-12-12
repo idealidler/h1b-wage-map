@@ -20,6 +20,8 @@ import {
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
+import { useDebounce } from "@/lib/hooks/useDebounce";
+import { formatSocCode, getEmployerShardKey } from "@/lib/soc";
 
 interface SocOption {
   s: string;
@@ -49,26 +51,6 @@ interface LcaSearchProps {
   inputId?: string;
   spotlight?: boolean;
   onSelectSoc?: (soc: string, title: string) => void;
-}
-
-function useDebounce<T>(value: T, delay: number): T {
-  const [debouncedValue, setDebouncedValue] = useState<T>(value);
-  useEffect(() => {
-    const handler = setTimeout(() => setDebouncedValue(value), delay);
-    return () => clearTimeout(handler);
-  }, [value, delay]);
-  return debouncedValue;
-}
-
-function getShardKey(query: string): string {
-  const prefix = query.slice(0, 2).toUpperCase();
-  if (/^[A-Z]{2}$/.test(prefix)) return prefix;
-  if (/^[A-Z]/.test(prefix)) return `${prefix[0]}_`;
-  return "00";
-}
-
-function formatSocCode(code: string): string {
-  return code.includes(".") ? code : `${code}.00`;
 }
 
 function sortYearsDesc(years: number[]): number[] {
@@ -102,7 +84,7 @@ export default function LcaSearch({ inputId = "employer-search-input", spotlight
   const normalizedCompanySearch = companySearch.trim();
 
   const currentShard =
-    normalizedCompanySearch.length >= 2 ? getShardKey(normalizedCompanySearch) : null;
+    normalizedCompanySearch.length >= 2 ? getEmployerShardKey(normalizedCompanySearch) : null;
   const isSearchingCompanies = loadingShard !== null && loadingShard === currentShard;
   const isDropdownOpen = isCompanyInputFocused && normalizedCompanySearch.length >= 2;
 
@@ -131,7 +113,7 @@ export default function LcaSearch({ inputId = "employer-search-input", spotlight
       return () => clearTimeout(clearTimer);
     }
 
-    const key = getShardKey(query);
+    const key = getEmployerShardKey(query);
     if (loadedShards.has(key)) return;
 
     const startTimer = setTimeout(() => {
@@ -298,7 +280,7 @@ export default function LcaSearch({ inputId = "employer-search-input", spotlight
   };
 
   return (
-    <section className="w-full animate-in fade-in duration-500" aria-label="Employer LCA research">
+    <section className="w-full" aria-label="Employer LCA research">
       {!selectedCompany ? (
         <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start">
           <div className="space-y-4">
@@ -437,7 +419,7 @@ export default function LcaSearch({ inputId = "employer-search-input", spotlight
           </aside>
         </div>
       ) : (
-        <div className="mx-auto max-w-6xl animate-in slide-in-from-bottom-4 space-y-4 duration-500">
+        <div className="mx-auto max-w-6xl space-y-4">
           <div className="sticky top-2 z-20 rounded-[var(--radius-surface)] border border-[var(--border-subtle)] bg-[var(--surface-floating)] p-4 shadow-[var(--shadow-floating)] backdrop-blur-xl sm:p-5">
             <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
               <div className="min-w-0">

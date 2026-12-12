@@ -1,7 +1,12 @@
+export interface FaqItem {
+  q: string;
+  a: string;
+}
+
 export const FEDERAL_REGISTER_RULE_URL =
   "https://www.federalregister.gov/documents/2025/12/29/2025-23853/weighted-selection-process-for-registrants-and-petitioners-seeking-to-file-cap-subject-h-1b";
 
-export const FEDERAL_REGISTER_FAQ = [
+export const FEDERAL_REGISTER_FAQ: FaqItem[] = [
   {
     q: "What is the new H-1B “weighted selection process”?",
     a: "Instead of a pure lottery, USCIS gives multiple entries to applicants with higher wage levels. Under the final rule, each unique beneficiary is entered into the H-1B pool once, but the number of entries depends on the wage level. If the proffered wage corresponds to OEWS Wage Level IV, the beneficiary gets 4 entries. Level III gives 3 entries, Level II gives 2 entries, and Level I gives 1 entry.",

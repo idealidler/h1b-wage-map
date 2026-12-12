@@ -3,6 +3,8 @@
 import { useState, useEffect, useRef, useMemo, KeyboardEvent } from "react";
 import { Search, X, Loader2 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import { useDebounce } from "@/lib/hooks/useDebounce";
+import { formatSocCode } from "@/lib/soc";
 
 interface Job { code: string; base_soc: string; title: string; }
 
@@ -11,15 +13,6 @@ interface JobSearchProps {
   initialValue?: string;
   inputId?: string;
   ariaDescribedBy?: string;
-}
-
-function useDebounce<T>(value: T, delay: number): T {
-  const [debouncedValue, setDebouncedValue] = useState<T>(value);
-  useEffect(() => {
-    const handler = setTimeout(() => setDebouncedValue(value), delay);
-    return () => clearTimeout(handler);
-  }, [value, delay]);
-  return debouncedValue;
 }
 
 export default function JobSearch({
@@ -105,7 +98,7 @@ export default function JobSearch({
   }, [activeIndex]);
 
   const handleSelect = (job: Job) => {
-    const formattedCode = job.code.includes('.') ? job.code : `${job.code}.00`;
+    const formattedCode = formatSocCode(job.code);
     setQuery(`${formattedCode} - ${job.title}`); 
     onSelect(formattedCode, job.title); 
     setIsOpen(false);
@@ -115,9 +108,9 @@ export default function JobSearch({
     <div className={`relative w-full ${isOpen ? "z-30" : "z-0"}`} ref={wrapperRef}>
       <div className="relative group">
         {isLoading ? (
-          <Loader2 className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-[var(--foreground-muted)] animate-spin" />
+          <Loader2 className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-[var(--foreground-muted)] animate-spin" aria-hidden="true" />
         ) : (
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-[var(--foreground-muted)] group-focus-within:text-[var(--brand-primary)] transition-colors duration-200" />
+          <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-[var(--foreground-muted)] group-focus-within:text-[var(--brand-primary)] transition-colors duration-200" aria-hidden="true" />
         )}
         <input
           id={inputId}
@@ -127,6 +120,7 @@ export default function JobSearch({
           aria-controls={listboxId}
           aria-autocomplete="list"
           aria-busy={isLoading}
+          aria-activedescendant={isOpen && activeIndex >= 0 ? `soc-option-${activeIndex}` : undefined}
           aria-describedby={ariaDescribedBy}
           placeholder="Search occupation or SOC code"
           className="w-full pl-12 pr-11 py-3.5 min-h-[52px] border border-[var(--border-subtle)] rounded-2xl bg-white shadow-[0_2px_8px_rgba(15,23,42,0.04)] focus:ring-4 focus:ring-[var(--ring-subtle)] focus:border-[var(--brand-primary)] focus:outline-none text-[17px] text-[var(--foreground)] transition-all duration-300 font-bold placeholder:text-[var(--foreground-muted)] placeholder:font-medium"
@@ -164,12 +158,13 @@ export default function JobSearch({
                   Top matches
                 </li>
                 {filtered.map((job, idx) => {
-                  const formattedCode = job.code.includes('.') ? job.code : `${job.code}.00`;
+                  const formattedCode = formatSocCode(job.code);
                   const isActive = idx === activeIndex;
 
                   return (
                     <li
                       key={`${job.code}-${idx}`}
+                      id={`soc-option-${idx}`}
                       role="option"
                       aria-selected={isActive}
                       className={`px-3 py-3 rounded-xl cursor-pointer transition-all duration-150 flex justify-between items-center gap-4 ${

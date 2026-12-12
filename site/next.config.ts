@@ -87,7 +87,7 @@ const nextConfig: NextConfig = {
       },
       {
         // Versioned county geometry GeoJSON
-        source: "/county-geometry-v1.geojson",
+        source: "/county-geometry-v2.geojson",
         headers: [
           {
             key: "Cache-Control",

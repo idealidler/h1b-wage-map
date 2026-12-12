@@ -24,27 +24,33 @@ Open `http://localhost:3000`.
 - `npm run start`: serve production build
 - `npm run clean`: remove `.next` cache/build output
 - `npm run lint`: run ESLint
+- `npm test`: run unit tests (`node --test`)
+- `npm run validate:data`: validate generated OFLC wage files
 
 ## Current Routes
 
 - `/`: Hero page
-  - wage map workspace
+  - wage map workspace (`src/components/WageWorkspace.tsx`)
   - SOC by employer flow (embedded)
   - data sources section
+- `/faq`: FY 2027 H-1B weighted selection FAQ
+- `/find`: permanent redirect to `/#find-soc-employer`
 - `/sitemap.xml`: generated from `src/app/sitemap.ts`
 
 ## Core Components
 
+- `src/components/WageWorkspace.tsx`: benchmark state, URL sync, and employer spotlight
 - `src/components/WageMap.tsx`: map rendering, county popup logic, wage level UI
 - `src/components/LcaSearch.tsx`: employer -> title -> SOC flow
 - `src/components/JobSearch.tsx`: SOC/job search input on hero page
-- `src/components/Navbar.tsx`: top-level navigation
+- `src/components/Navbar.tsx`: top-level desktop & mobile navigation
 
 ## Data Sources in App
 
-- `public/jobs/*.json`: county wage data by base SOC code
+- `public/jobs-2026-27/*.json`: county wage data by base SOC code
 - `public/db/*.json`: employer title-to-SOC historical mapping shards
 - `public/soc_data.json`: SOC reference used by the occupation search
+- `public/county-geometry-v2.geojson`: simplified U.S. county boundaries
 
 ## Project Layout
 
@@ -52,17 +58,29 @@ Open `http://localhost:3000`.
 site/
   src/
     app/
-      page.tsx           # Hero + map + employer flow
+      page.tsx           # Server shell + hero + data sources
       layout.tsx
+      error.tsx
+      not-found.tsx
+      faq/
+        layout.tsx
+        page.tsx
       globals.css
     components/
+      WageWorkspace.tsx
       WageMap.tsx
       LcaSearch.tsx
       JobSearch.tsx
       Navbar.tsx
+    lib/
+      soc.ts
+      federalRegisterFaq.ts
+      hooks/
+        useDebounce.ts
   public/
-    jobs/
+    jobs-2026-27/
     db/
+    county-geometry-v2.geojson
     soc_data.json
 ```
 

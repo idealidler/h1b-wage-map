@@ -82,6 +82,16 @@ textarea {
   font: inherit;
 }
 
+.select-clean {
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+}
+
+.select-clean::picker-icon {
+  display: none;
+}
+
 .skip-link {
   position: fixed;
   top: 0.75rem;

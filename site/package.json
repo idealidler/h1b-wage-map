@@ -9,6 +9,7 @@
     "build": "next build --webpack",
     "start": "next start",
     "lint": "eslint",
+    "test": "node --experimental-strip-types --test src/lib/*.test.ts",
     "validate:data": "python3 ../data-pipeline/validate_data.py"
   },
   "dependencies": {
