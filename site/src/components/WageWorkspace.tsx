@@ -41,8 +41,27 @@ export default function WageWorkspace() {
     Number.isFinite(initialSalary) ? initialSalary : DEFAULT_SALARY
   );
   const hasMounted = useRef(false);
+  const lastWrittenQuery = useRef(searchParams.toString());
   const [employerSpotlight, setEmployerSpotlight] = useState(false);
   const salaryInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    const currentQuery = searchParams.toString();
+    if (currentQuery === lastWrittenQuery.current) return;
+    lastWrittenQuery.current = currentQuery;
+
+    const urlSoc = searchParams.get("soc");
+    const urlTitle = searchParams.get("title");
+    const urlSalary = Number.parseInt(searchParams.get("salary") || "", 10);
+
+    const syncTimer = setTimeout(() => {
+      if (urlSoc) setSelectedSoc(formatSocCode(urlSoc));
+      if (urlTitle) setJobTitle(urlTitle);
+      if (Number.isFinite(urlSalary)) setSalary(urlSalary);
+    }, 0);
+
+    return () => clearTimeout(syncTimer);
+  }, [searchParams]);
 
   useEffect(() => {
     if (!hasMounted.current) {
@@ -59,6 +78,7 @@ export default function WageWorkspace() {
     else params.set("salary", String(salary));
     const nextQuery = params.toString();
     if (nextQuery !== searchParams.toString()) {
+      lastWrittenQuery.current = nextQuery;
       router.replace(`/?${nextQuery}`, { scroll: false });
     }
   }, [jobTitle, router, salary, searchParams, selectedSoc]);
@@ -246,34 +266,16 @@ export default function WageWorkspace() {
             : "border-[var(--border-subtle)] shadow-[0_2px_12px_rgba(15,23,42,0.03)] relative z-0"
         }`}
       >
-        <div className="mb-6 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-          <div className="max-w-3xl">
-            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--brand-primary)]">
-              03 / Research employer patterns
-            </p>
-            <h2 className="mt-1 text-2xl font-bold tracking-tight text-[var(--foreground)] sm:text-3xl">
-              Find the SOC code your employer actually used
-            </h2>
-            <p className="mt-2 text-sm font-medium leading-6 text-[var(--foreground-muted)] sm:text-[15px]">
-              Enter a company name to review historical certified LCA filings by job title. Use the past SOC mappings as a practical reference before comparing wage levels on the map.
-            </p>
-          </div>
-          <div className="grid grid-cols-3 gap-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--background-alt)] p-2 text-center sm:min-w-[360px]">
-            {[
-              ["1", "Search company"],
-              ["2", "Review roles"],
-              ["3", "Open map"],
-            ].map(([step, label]) => (
-              <div key={step} className="rounded-xl bg-white px-2 py-2.5">
-                <span className="mx-auto flex h-6 w-6 items-center justify-center rounded-full bg-[var(--brand-primary-muted)] text-xs font-bold text-[var(--brand-primary)]">
-                  {step}
-                </span>
-                <span className="mt-1 block text-[11px] font-bold leading-tight text-[var(--foreground-muted)]">
-                  {label}
-                </span>
-              </div>
-            ))}
-          </div>
+        <div className="mb-6 max-w-3xl">
+          <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--brand-primary)]">
+            03 / Find SOC by employer
+          </p>
+          <h2 className="mt-1 text-2xl font-bold tracking-tight text-[var(--foreground)] sm:text-3xl">
+            Find the SOC code your employer used
+          </h2>
+          <p className="mt-2 text-sm font-medium leading-6 text-[var(--foreground-muted)] sm:text-[15px]">
+            Search your company name and job title to view historical certified LCA filings and jump directly to the wage map.
+          </p>
         </div>
         <LcaSearch
           inputId="employer-search-input"

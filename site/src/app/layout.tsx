@@ -10,34 +10,35 @@ const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono"
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.wagelevelh1b.com"),
   title: {
-    default: "H-1B Wage Map | OFLC Data Series 07/2026 - 06/2027",
-    template: "%s | H1B Wage Map",
+    default: "H-1B Wage Level Checker & OFLC Wage Map (2026–2027)",
+    template: "%s | H-1B Wage Map",
   },
 
   description:
-    "Interactive H-1B wage map using the latest published U.S. Department of Labor OFLC reference data series for July 2026 through June 2027.",
+    "Check US H-1B prevailing wage levels (Level 1–4), DOL OFLC salary thresholds by county and SOC code, and employer LCA wage filings for 2026–2027.",
 
   alternates: {
     canonical: "/",
   },
 
   keywords: [
+    "H1B wage level",
+    "H1B wage level calculator",
+    "OFLC wage search",
+    "DOL wage levels",
     "H1B wage map",
     "H1B wage level map",
-    "wage map H1B",
-    "wagemap H1B",
-    "H1B map",
+    "LCA wages",
     "H-1B prevailing wage",
-    "SOC code finder",
-    "LCA employer filings",
+    "SOC code lookup",
     "OFLC wage data 2026 2027",
     "county prevailing wage",
   ],
 
   openGraph: {
-    title: "H-1B Wage Map | OFLC Data Series 07/2026 - 06/2027",
+    title: "H-1B Wage Level Checker & OFLC Wage Map (2026–2027)",
     description:
-      "Find SOC codes and explore county-level prevailing wage levels from U.S. Department of Labor OFLC Wage Year 2026-27 data.",
+      "Check H-1B Level 1–4 prevailing wage thresholds across US counties, look up SOC codes, and search historical employer LCA filings for 2026–2027.",
     url: "https://www.wagelevelh1b.com",
     siteName: "H1B Wage Map",
     locale: "en_US",
@@ -47,16 +48,16 @@ export const metadata: Metadata = {
         url: "/og-image.png",
         width: 1200,
         height: 630,
-        alt: "H-1B Wage Level Map Preview",
+        alt: "H-1B Wage Level Checker and County Map Preview",
       },
     ],
   },
 
   twitter: {
     card: "summary_large_image",
-    title: "H-1B Wage Map | OFLC Data Series 07/2026 - 06/2027",
+    title: "H-1B Wage Level Checker & OFLC Wage Map (2026–2027)",
     description:
-      "Explore official county-level prevailing wages, find SOC codes, and compare wage levels.",
+      "Check H-1B Level 1–4 prevailing wages across US counties, look up SOC codes, and search employer LCA filings.",
   },
 
   robots: {
@@ -94,7 +95,7 @@ export default function RootLayout({
       },
       {
         "@type": "SoftwareApplication",
-        name: "H1B Wage Map | OFLC Data Series 07/2026 - 06/2027",
+        name: "H-1B Wage Level Checker & OFLC Wage Map (2026–2027)",
         applicationCategory: "BusinessApplication",
         operatingSystem: "Web",
         offers: {
@@ -103,7 +104,7 @@ export default function RootLayout({
           priceCurrency: "USD",
         },
         description:
-          "An interactive H-1B wage map using official Department of Labor OFLC reference data from July 2026 through June 2027.",
+          "Check US H-1B Level 1–4 prevailing wage thresholds across counties using official Department of Labor OFLC data (July 2026 – June 2027) and employer LCA filings.",
         author: {
           "@type": "Person",
           name: "Akshay Jain",

@@ -9,6 +9,41 @@ export interface WageThresholds {
   l4: number;
 }
 
+export const WAGE_LEVEL_ODDS: Record<1 | 2 | 3 | 4, { label: string; entries: number; estOdds: string }> = {
+  4: { label: "Level IV", entries: 4, estOdds: "~61%" },
+  3: { label: "Level III", entries: 3, estOdds: "~46%" },
+  2: { label: "Level II", entries: 2, estOdds: "~30%" },
+  1: { label: "Level I", entries: 1, estOdds: "~15%" },
+};
+
+export interface WageDistributionSummary {
+  totalCounties: number;
+  level4: number;
+  level3: number;
+  level2: number;
+  level1: number;
+  belowLevel1: number;
+}
+
+export interface EmployerSocOption {
+  s: string;
+  t: string;
+  n: number;
+  y: number[];
+  yc?: Record<string, number>;
+  o?: string[];
+}
+
+export interface ScopedSocOption extends EmployerSocOption {
+  scopedFilings: number;
+  scopedYears: number[];
+}
+
+export interface YearlyTrendPoint {
+  year: number;
+  filings: number;
+}
+
 /** Normalizes an O*NET / SOC code to include the `.00` suffix when omitted. */
 export function formatSocCode(code: string): string {
   const trimmed = code.trim();
@@ -37,4 +72,119 @@ export function getWageLevel(salary: number, thresholds: WageThresholds): 0 | 1 
   if (salary >= thresholds.l2) return 2;
   if (salary >= thresholds.l1) return 1;
   return 0;
+}
+
+/** Computes how much additional salary is required to reach the next OEWS tier, or null at Level IV. */
+export function getNextWageTierDelta(
+  salary: number,
+  thresholds: WageThresholds
+): { nextLevel: 1 | 2 | 3 | 4; gap: number } | null {
+  const safeSalary = Number.isFinite(salary) && salary > 0 ? salary : 0;
+  const current = getWageLevel(safeSalary, thresholds);
+  if (current === 4) return null;
+  if (current === 3) return { nextLevel: 4, gap: Math.max(0, thresholds.l4 - safeSalary) };
+  if (current === 2) return { nextLevel: 3, gap: Math.max(0, thresholds.l3 - safeSalary) };
+  if (current === 1) return { nextLevel: 2, gap: Math.max(0, thresholds.l2 - safeSalary) };
+  return { nextLevel: 1, gap: Math.max(0, thresholds.l1 - safeSalary) };
+}
+
+/** Counts how many counties fall into each OEWS wage tier for a given base salary. */
+export function summarizeWageDistribution(
+  salary: number,
+  counties: WageThresholds[]
+): WageDistributionSummary {
+  const summary: WageDistributionSummary = {
+    totalCounties: counties.length,
+    level4: 0,
+    level3: 0,
+    level2: 0,
+    level1: 0,
+    belowLevel1: 0,
+  };
+
+  for (const county of counties) {
+    const level = getWageLevel(salary, county);
+    if (level === 4) summary.level4 += 1;
+    else if (level === 3) summary.level3 += 1;
+    else if (level === 2) summary.level2 += 1;
+    else if (level === 1) summary.level1 += 1;
+    else summary.belowLevel1 += 1;
+  }
+
+  return summary;
+}
+
+/**
+ * Filters a single employer SOC option strictly by `selectedYears` (empty = all years)
+ * and computes filing counts + year labels for only the selected years.
+ */
+export function scopeEmployerSocOption(
+  option: EmployerSocOption,
+  selectedYears: number[]
+): ScopedSocOption | null {
+  const validOptionYears = option.y.filter((year) => Number.isFinite(year));
+
+  if (selectedYears.length === 0) {
+    return {
+      ...option,
+      scopedFilings: option.n,
+      scopedYears: [...validOptionYears].sort((a, b) => b - a),
+    };
+  }
+
+  const selectedSet = new Set(selectedYears);
+  const matchingYears = validOptionYears.filter((year) => {
+    if (!selectedSet.has(year)) return false;
+    if (!option.yc) return true;
+    return (option.yc[String(year)] ?? 0) > 0;
+  });
+
+  if (matchingYears.length === 0) return null;
+
+  const scopedFilings = option.yc
+    ? matchingYears.reduce((sum, year) => sum + (option.yc?.[String(year)] ?? 0), 0)
+    : option.n;
+
+  return {
+    ...option,
+    scopedFilings,
+    scopedYears: [...matchingYears].sort((a, b) => b - a),
+  };
+}
+
+/**
+ * Aggregates historical LCA filing counts by year (sorted descending: newest FY first)
+ * for either an entire company (`jobTitle === "all"`) or a single job title.
+ */
+export function getEmployerYearlyTrend(
+  companyData: Record<string, EmployerSocOption[]>,
+  years: number[],
+  jobTitle: string = "all"
+): YearlyTrendPoint[] {
+  const sortedYears = [...years].filter((year) => Number.isFinite(year)).sort((a, b) => b - a);
+  const countsByYear = new Map<number, number>(sortedYears.map((year) => [year, 0]));
+
+  const entries =
+    jobTitle && jobTitle !== "all"
+      ? companyData[jobTitle]
+        ? [companyData[jobTitle]]
+        : []
+      : Object.values(companyData);
+
+  for (const options of entries) {
+    for (const option of options) {
+      for (const year of sortedYears) {
+        if (option.yc) {
+          countsByYear.set(year, (countsByYear.get(year) ?? 0) + (option.yc[String(year)] ?? 0));
+        } else if (option.y.includes(year) && option.y.length === 1) {
+          countsByYear.set(year, (countsByYear.get(year) ?? 0) + option.n);
+        }
+      }
+    }
+  }
+
+  return sortedYears.map((year) => ({
+    year,
+    filings: countsByYear.get(year) ?? 0,
+  }));
 }

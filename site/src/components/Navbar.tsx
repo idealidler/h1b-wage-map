@@ -8,53 +8,15 @@ import { useState, useEffect, useRef } from "react";
 
 const navItems = [
   { path: "/", label: "Wage Map", icon: null },
-  { path: "/#find-soc-employer", label: "Find SOC by Employer", icon: Building2 },
+  { path: "/employers", label: "Find SOC by Employer", icon: Building2 },
   { path: "/faq", label: "FAQ", icon: CircleHelp },
 ];
 
 export default function Navbar() {
   const pathname = usePathname();
   const [hoveredPath, setHoveredPath] = useState<string | null>(null);
-  const [activeHash, setActiveHash] = useState<string>("");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const navRef = useRef<HTMLElement>(null);
-
-  useEffect(() => {
-    const handleHashChange = () => setActiveHash(window.location.hash);
-    
-    const handleScroll = () => {
-      if (window.location.pathname !== "/") return;
-      
-      const employerSection = document.getElementById("find-soc-employer");
-      if (employerSection) {
-        const rect = employerSection.getBoundingClientRect();
-        if (rect.top <= window.innerHeight * 0.6 && rect.bottom >= 0) {
-          setActiveHash("#find-soc-employer");
-        } else {
-          setActiveHash("");
-        }
-      }
-    };
-
-    window.addEventListener("hashchange", handleHashChange);
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    
-    // Strict sync on mount and pathname change
-    if (pathname === "/") {
-        handleScroll();
-        if (window.location.hash) {
-          const hash = window.location.hash;
-          setTimeout(() => setActiveHash(hash), 0);
-        }
-    } else {
-      setTimeout(() => setActiveHash(""), 0); // Instantly clear hash highlight if not on home page
-    }
-
-    return () => {
-      window.removeEventListener("hashchange", handleHashChange);
-      window.removeEventListener("scroll", handleScroll);
-    };
-  }, [pathname]);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -77,21 +39,7 @@ export default function Navbar() {
     };
   }, []);
 
-  const markEmployerIntent = () => {
-    if (typeof window === "undefined") return;
-    window.sessionStorage.setItem("focus-employer-soc", "1");
-    // If we are already on the home page, trigger the scroll event immediately
-    if (pathname === "/") {
-      window.dispatchEvent(new Event("focus-employer-soc"));
-    }
-  };
-
-  // Bulletproof Active State Check
-  const getIsActive = (itemPath: string) => {
-    if (itemPath === "/") return pathname === "/" && activeHash !== "#find-soc-employer";
-    if (itemPath === "/#find-soc-employer") return pathname === "/" && activeHash === "#find-soc-employer";
-    return pathname === itemPath;
-  };
+  const getIsActive = (itemPath: string) => pathname === itemPath;
 
   return (
     <nav
@@ -104,14 +52,13 @@ export default function Navbar() {
         {/* Logo */}
         <Link
           href="/"
-          onClick={() => setActiveHash("")}
           className="flex items-center gap-2.5 group rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)]"
           title="Interactive Salary Explorer"
         >
           <div className="bg-[var(--foreground)] p-1.5 rounded-lg shadow-[0_2px_10px_rgba(15,23,42,0.2)] group-hover:scale-105 transition-transform duration-300">
             <MapIcon className="w-4 h-4 text-white" aria-hidden="true" />
           </div>
-          <span className="text-lg font-bold text-[var(--foreground)] tracking-tight">
+          <span className="whitespace-nowrap text-lg font-bold text-[var(--foreground)] tracking-tight">
             H1B Wage<span className="text-[var(--foreground-muted)] font-medium">Map</span>
           </span>
         </Link>
@@ -126,7 +73,6 @@ export default function Navbar() {
               <Link
                 key={item.path}
                 href={item.path}
-                onClick={item.path === "/#find-soc-employer" ? markEmployerIntent : undefined}
                 onMouseEnter={() => setHoveredPath(item.path)}
                 onMouseLeave={() => setHoveredPath(null)}
                 className={`relative px-4 py-2 rounded-full text-sm font-medium transition-colors z-10 flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)] ${
@@ -156,17 +102,14 @@ export default function Navbar() {
         </div>
 
         {/* Mobile Actions */}
-        <div className="flex items-center gap-3 md:hidden">
+        <div className="flex items-center gap-2 sm:gap-3 md:hidden shrink-0">
           <Link
-            href="/#find-soc-employer"
-            onClick={() => {
-              markEmployerIntent();
-              setMobileMenuOpen(false);
-            }}
-            className="flex items-center gap-1.5 text-xs font-semibold text-white bg-[var(--foreground)] px-4 py-2 rounded-full shadow-md hover:bg-slate-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--foreground)]"
+            href="/employers"
+            onClick={() => setMobileMenuOpen(false)}
+            className="whitespace-nowrap flex items-center gap-1.5 text-xs font-semibold text-white bg-[var(--foreground)] px-3.5 py-2 rounded-full shadow-md hover:bg-slate-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--foreground)]"
           >
-            <Building2 className="w-3.5 h-3.5" aria-hidden="true" />
-            Find SOC by Employer
+            <Building2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            Employer SOC
           </Link>
           <button
             type="button"
@@ -201,11 +144,7 @@ export default function Navbar() {
                   <Link
                     key={item.path}
                     href={item.path}
-                    onClick={() => {
-                      if (item.path === "/") setActiveHash("");
-                      if (item.path === "/#find-soc-employer") markEmployerIntent();
-                      setMobileMenuOpen(false);
-                    }}
+                    onClick={() => setMobileMenuOpen(false)}
                     className={`flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-colors ${
                       isActive
                         ? "bg-[var(--surface-muted)] text-[var(--foreground)] border border-[var(--border-subtle)]"

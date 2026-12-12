@@ -30,9 +30,10 @@ Open `http://localhost:3000`.
 ## Current Routes
 
 - `/`: Hero page
-  - wage map workspace (`src/components/WageWorkspace.tsx`)
+  - wage map workspace & calculator summary (`src/components/WageWorkspace.tsx`)
   - SOC by employer flow (embedded)
   - data sources section
+- `/employers`: Dedicated H-1B employer LCA & SOC lookup page
 - `/faq`: FY 2027 H-1B weighted selection FAQ
 - `/find`: permanent redirect to `/#find-soc-employer`
 - `/sitemap.xml`: generated from `src/app/sitemap.ts`

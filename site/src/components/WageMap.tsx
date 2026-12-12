@@ -5,9 +5,15 @@ import Map, { Source, Layer, Popup, NavigationControl, GeolocateControl, MapRef 
 import type { ExpressionSpecification } from "mapbox-gl";
 import "mapbox-gl/dist/mapbox-gl.css";
 import bbox from "@turf/bbox"; 
-import { ChevronDown, MapPin, Loader2, AlertCircle, ExternalLink, CheckCircle2 } from "lucide-react";
+import { ChevronDown, MapPin, Loader2, AlertCircle, ExternalLink, CheckCircle2, Calculator, X } from "lucide-react";
 import { useDebounce } from "@/lib/hooks/useDebounce";
-import { getBaseSocCode, getWageLevel } from "@/lib/soc";
+import {
+  getBaseSocCode,
+  getNextWageTierDelta,
+  getWageLevel,
+  summarizeWageDistribution,
+  WAGE_LEVEL_ODDS,
+} from "@/lib/soc";
 
 const TOKEN = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
 const LOCAL_GEOJSON_URL = "/county-geometry-v2.geojson";
@@ -267,6 +273,15 @@ export default function WageMap({ socCode, jobTitle, userSalary }: { socCode: st
 
   const activePopup = selectedInfo || hoverInfo;
   const activePopupLevel = activePopup ? getWageLevel(debouncedSalary, activePopup.properties) : 0;
+  const selectedCountyProps = selectedInfo?.properties ?? null;
+  const selectedCountyLevel = selectedCountyProps ? getWageLevel(debouncedSalary, selectedCountyProps) : 0;
+  const selectedCountyNextDelta = selectedCountyProps
+    ? getNextWageTierDelta(debouncedSalary, selectedCountyProps)
+    : null;
+  const wageDistribution = useMemo(
+    () => summarizeWageDistribution(debouncedSalary, Object.values(wageMapData)),
+    [debouncedSalary, wageMapData]
+  );
   const mapStatusMessage = status === "loading"
     ? "Updating wage data."
     : status === "error"
@@ -491,6 +506,143 @@ export default function WageMap({ socCode, jobTitle, userSalary }: { socCode: st
             )}
         </Map>
       </div>
+
+      {status === "ready" && (
+        <section
+          aria-label="Wage level calculator result"
+          aria-live="polite"
+          className="rounded-[var(--radius-surface)] border border-[var(--border-subtle)] bg-[var(--surface-raised)] p-4 shadow-[var(--shadow-surface)] sm:p-5"
+        >
+          {selectedCountyProps ? (
+            <div className="space-y-4">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div className="space-y-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--brand-primary)]">
+                      <Calculator className="h-3.5 w-3.5" aria-hidden="true" />
+                      Your Wage Level Result
+                    </span>
+                    <span className="rounded-md border border-[var(--border-subtle)] bg-[var(--surface-muted)] px-2 py-0.5 font-mono text-[11px] font-bold text-[var(--foreground-muted)]">
+                      SOC {socCode}
+                    </span>
+                  </div>
+                  <h3 className="text-lg font-bold tracking-tight text-[var(--foreground)]">
+                    {selectedCountyProps.c}, {selectedCountyProps.s}
+                  </h3>
+                  <p className="text-xs font-medium text-[var(--foreground-muted)]">
+                    At <span className="font-mono font-bold text-[var(--foreground)]">${debouncedSalary.toLocaleString()}</span> base salary
+                    {selectedCountyNextDelta
+                      ? ` · $${selectedCountyNextDelta.gap.toLocaleString()} below Level ${selectedCountyNextDelta.nextLevel}`
+                      : " · Highest OEWS tier reached"}
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  {selectedCountyLevel >= 1 ? (
+                    <span
+                      className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-bold ${
+                        selectedCountyLevel === 4
+                          ? "border-emerald-200 bg-emerald-50 text-[var(--brand-success)]"
+                          : selectedCountyLevel === 3
+                            ? "border-blue-200 bg-[var(--brand-primary-muted)] text-[var(--brand-primary)]"
+                            : selectedCountyLevel === 2
+                              ? "border-amber-200 bg-amber-50 text-[var(--brand-accent)]"
+                              : "border-red-200 bg-red-50 text-[var(--brand-warning)]"
+                      }`}
+                    >
+                      <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                      {WAGE_LEVEL_ODDS[selectedCountyLevel as 1 | 2 | 3 | 4].label} ({WAGE_LEVEL_ODDS[selectedCountyLevel as 1 | 2 | 3 | 4].entries}x · {WAGE_LEVEL_ODDS[selectedCountyLevel as 1 | 2 | 3 | 4].estOdds} est. odds)
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center gap-1.5 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2 text-xs font-bold text-[var(--brand-warning)]">
+                      <AlertCircle className="h-4 w-4" aria-hidden="true" />
+                      Below Level I
+                    </span>
+                  )}
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedInfo(null);
+                      setSelectedCountyFips("");
+                    }}
+                    className="inline-flex items-center gap-1 rounded-xl border border-[var(--border-subtle)] bg-white px-3 py-2 text-xs font-bold text-[var(--foreground-muted)] transition-colors hover:bg-[var(--surface-muted)] hover:text-[var(--foreground)]"
+                  >
+                    <X className="h-3.5 w-3.5" aria-hidden="true" />
+                    Clear county
+                  </button>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
+                {(
+                  [
+                    { level: 1, amount: selectedCountyProps.l1, entries: "1x", tone: "border-[var(--brand-warning)] bg-red-50/40" },
+                    { level: 2, amount: selectedCountyProps.l2, entries: "2x", tone: "border-[var(--brand-accent)] bg-amber-50/40" },
+                    { level: 3, amount: selectedCountyProps.l3, entries: "3x", tone: "border-[var(--brand-primary)] bg-[var(--brand-primary-muted)]/60" },
+                    { level: 4, amount: selectedCountyProps.l4, entries: "4x", tone: "border-[var(--brand-success)] bg-emerald-50/50" },
+                  ] as const
+                ).map((tier) => {
+                  const isQualified = selectedCountyLevel === tier.level;
+                  return (
+                    <div
+                      key={tier.level}
+                      className={`rounded-xl border px-3.5 py-3 transition-colors ${
+                        isQualified
+                          ? `${tier.tone} shadow-sm`
+                          : "border-[var(--border-subtle)] bg-[var(--background-alt)]"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between text-xs font-bold">
+                        <span className="text-[var(--foreground)]">Level {tier.level}</span>
+                        <span className="text-[var(--foreground-muted)]">{tier.entries}</span>
+                      </div>
+                      <p className="mt-1 font-mono text-base font-bold text-[var(--foreground)]">
+                        ${tier.amount.toLocaleString()}
+                      </p>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          ) : (
+            <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+              <div className="space-y-1">
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--brand-primary)]">
+                  <Calculator className="h-3.5 w-3.5" aria-hidden="true" />
+                  National Wage Level Calculator
+                </span>
+                <h3 className="text-base font-bold tracking-tight text-[var(--foreground)] sm:text-lg">
+                  {jobTitle || socCode} at <span className="font-mono">${debouncedSalary.toLocaleString()}</span> across {wageDistribution.totalCounties.toLocaleString()} counties
+                </h3>
+                <p className="text-xs font-medium text-[var(--foreground-muted)]">
+                  Select a State &amp; County above or click any county on the map to inspect exact Level I–IV thresholds.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-5 lg:shrink-0">
+                {[
+                  { label: "Level IV (4x)", count: wageDistribution.level4, color: "text-[var(--brand-success)]" },
+                  { label: "Level III (3x)", count: wageDistribution.level3, color: "text-[var(--brand-primary)]" },
+                  { label: "Level II (2x)", count: wageDistribution.level2, color: "text-[var(--brand-accent)]" },
+                  { label: "Level I (1x)", count: wageDistribution.level1, color: "text-[var(--brand-warning)]" },
+                  { label: "Below L1", count: wageDistribution.belowLevel1, color: "text-[var(--foreground-muted)]" },
+                ].map((bucket) => (
+                  <div
+                    key={bucket.label}
+                    className="rounded-xl border border-[var(--border-subtle)] bg-[var(--background-alt)] px-3 py-2 text-center"
+                  >
+                    <p className={`font-mono text-sm font-bold ${bucket.color}`}>{bucket.count.toLocaleString()}</p>
+                    <p className="mt-0.5 text-[10px] font-bold uppercase tracking-wider text-[var(--foreground-muted)]">
+                      {bucket.label}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </section>
+      )}
 
       {status === "ready" && (
         <section role="group" aria-label="Estimated registration odds legend" className="rounded-[var(--radius-surface)] border border-[var(--border-subtle)] bg-[var(--surface-floating)] p-3 shadow-[var(--shadow-surface)] sm:hidden">

@@ -148,10 +148,20 @@ def process_files():
                 
                 if key not in master_counts: master_counts[key] = {}
                 if soc_key not in master_counts[key]:
-                    master_counts[key][soc_key] = {'name': str(row['soc_title']), 'count': 0, 'years': set()}
+                    master_counts[key][soc_key] = {
+                        'name': str(row['soc_title']),
+                        'count': 0,
+                        'years': set(),
+                        'year_counts': {},
+                    }
                 
-                master_counts[key][soc_key]['count'] += int(row['count'])
+                row_count = int(row['count'])
+                master_counts[key][soc_key]['count'] += row_count
                 master_counts[key][soc_key]['years'].add(year)
+                year_key = str(year)
+                master_counts[key][soc_key]['year_counts'][year_key] = (
+                    master_counts[key][soc_key]['year_counts'].get(year_key, 0) + row_count
+                )
             
             del df; del grouped; gc.collect()
 
@@ -170,8 +180,12 @@ def process_files():
         for code, data in soc_candidates.items():
             onet_titles = ONET_MAP.get(code, [])
             candidate_list.append({
-                "s": code, "t": data['name'], "n": data['count'], 
-                "y": sorted(list(data['years'])), "o": onet_titles
+                "s": code,
+                "t": data['name'],
+                "n": data['count'],
+                "y": sorted(list(data['years'])),
+                "yc": {k: data['year_counts'][k] for k in sorted(data['year_counts'])},
+                "o": onet_titles,
             })
         
         candidate_list.sort(key=lambda x: x['n'], reverse=True)
@@ -193,7 +207,7 @@ def process_files():
     count = 0
     for key, data in shards.items():
         with open(f'{OUTPUT_DIR}/{key}.json', 'w') as f:
-            json.dump(data, f)
+            json.dump(data, f, separators=(',', ':'))
         count += 1
         
     print(f"✅ DONE! Created {count} database shards in {OUTPUT_DIR}")

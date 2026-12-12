@@ -66,12 +66,12 @@ const nextConfig: NextConfig = {
         ],
       },
       {
-        // Generated employer and SOC reference data is versioned/static.
+        // Generated employer reference data updates quarterly when new DOL LCA data arrives.
         source: "/db/:path*",
         headers: [
           {
             key: "Cache-Control",
-            value: "public, max-age=31536000, immutable",
+            value: "public, max-age=3600, stale-while-revalidate=86400",
           },
         ],
       },
