@@ -9,6 +9,8 @@ An interactive geospatial intelligence tool designed to help H-1B applicants und
 
 **[🔴 Live Site](https://www.wagelevelh1b.com)**
 
+![H-1B Wage Map Preview](site/public/og-image.png)
+
 ## 🧐 The Context (Wage-Level Selection)
 The US Department of Homeland Security (DHS) is shifting the H-1B lottery from a random selection to a **Wage-Level Weighted Selection** (effective February 27, 2026 for the FY 2027 cap season). Each unique beneficiary receives weighted entries based on their OEWS wage level:
 * **Level IV:** 4 entries (~61% estimated registration odds)
