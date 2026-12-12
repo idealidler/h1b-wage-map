@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Map as MapIcon, Building2, CircleHelp } from "lucide-react";
-import { motion } from "framer-motion";
-import { useState, useEffect } from "react";
+import { Map as MapIcon, Building2, CircleHelp, Menu, X } from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
+import { useState, useEffect, useRef } from "react";
 
 const navItems = [
   { path: "/", label: "Wage Map", icon: null },
@@ -16,6 +16,8 @@ export default function Navbar() {
   const pathname = usePathname();
   const [hoveredPath, setHoveredPath] = useState<string | null>(null);
   const [activeHash, setActiveHash] = useState<string>("");
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const navRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     const handleHashChange = () => setActiveHash(window.location.hash);
@@ -54,6 +56,27 @@ export default function Navbar() {
     };
   }, [pathname]);
 
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMobileMenuOpen(false);
+    };
+    const handleClickOutside = (event: MouseEvent) => {
+      if (navRef.current && !navRef.current.contains(event.target as Node)) {
+        setMobileMenuOpen(false);
+      }
+    };
+    const handlePopState = () => setMobileMenuOpen(false);
+
+    window.addEventListener("keydown", handleKeyDown);
+    document.addEventListener("mousedown", handleClickOutside);
+    window.addEventListener("popstate", handlePopState);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      document.removeEventListener("mousedown", handleClickOutside);
+      window.removeEventListener("popstate", handlePopState);
+    };
+  }, []);
+
   const markEmployerIntent = () => {
     if (typeof window === "undefined") return;
     window.sessionStorage.setItem("focus-employer-soc", "1");
@@ -72,6 +95,7 @@ export default function Navbar() {
 
   return (
     <nav
+      ref={navRef}
       aria-label="Primary"
       className="sticky top-0 z-[100] w-full border-b border-[var(--border-subtle)] bg-white/80 backdrop-blur-xl transition-all"
     >
@@ -135,14 +159,68 @@ export default function Navbar() {
         <div className="flex items-center gap-3 md:hidden">
           <Link
             href="/#find-soc-employer"
-            onClick={markEmployerIntent}
+            onClick={() => {
+              markEmployerIntent();
+              setMobileMenuOpen(false);
+            }}
             className="flex items-center gap-1.5 text-xs font-semibold text-white bg-[var(--foreground)] px-4 py-2 rounded-full shadow-md hover:bg-slate-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--foreground)]"
           >
             <Building2 className="w-3.5 h-3.5" aria-hidden="true" />
             Find SOC by Employer
           </Link>
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen((prev) => !prev)}
+            aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+            aria-expanded={mobileMenuOpen}
+            aria-controls="mobile-nav-menu"
+            className="p-2 text-[var(--foreground-muted)] hover:bg-[var(--surface-muted)] hover:text-[var(--foreground)] rounded-full transition-colors border border-transparent"
+          >
+            {mobileMenuOpen ? <X className="w-5 h-5" aria-hidden="true" /> : <Menu className="w-5 h-5" aria-hidden="true" />}
+          </button>
         </div>
       </div>
+
+      {/* Mobile Navigation Drawer */}
+      <AnimatePresence>
+        {mobileMenuOpen && (
+          <motion.div
+            id="mobile-nav-menu"
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.18 }}
+            className="md:hidden border-t border-[var(--border-subtle)] bg-white/95 backdrop-blur-xl px-4 py-3 shadow-lg"
+          >
+            <div className="flex flex-col gap-1">
+              {navItems.map((item) => {
+                const isActive = getIsActive(item.path);
+                const Icon = item.icon ?? MapIcon;
+
+                return (
+                  <Link
+                    key={item.path}
+                    href={item.path}
+                    onClick={() => {
+                      if (item.path === "/") setActiveHash("");
+                      if (item.path === "/#find-soc-employer") markEmployerIntent();
+                      setMobileMenuOpen(false);
+                    }}
+                    className={`flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-colors ${
+                      isActive
+                        ? "bg-[var(--surface-muted)] text-[var(--foreground)] border border-[var(--border-subtle)]"
+                        : "text-[var(--foreground-muted)] hover:bg-[var(--background-alt)] hover:text-[var(--foreground)]"
+                    }`}
+                  >
+                    <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
+                    {item.label}
+                  </Link>
+                );
+              })}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </nav>
   );
 }

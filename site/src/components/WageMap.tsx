@@ -39,14 +39,14 @@ async function fetchWithTimeout(input: RequestInfo | URL, init?: RequestInit): P
 }
 
 async function fetchJsonWithRetry<T>(url: string, errorMessage: string): Promise<T> {
-  const readJson = async (requestUrl: string, cache: RequestCache) => {
-    const response = await fetchWithTimeout(requestUrl, { cache });
+  const readJson = async (requestUrl: string, cache?: RequestCache) => {
+    const response = await fetchWithTimeout(requestUrl, cache ? { cache } : undefined);
     if (!response.ok) throw new Error(errorMessage);
     return (await response.json()) as T;
   };
 
   try {
-    return await readJson(url, "no-cache");
+    return await readJson(url);
   } catch {
     const separator = url.includes("?") ? "&" : "?";
     return readJson(`${url}${separator}retry=${Date.now()}`, "reload");
