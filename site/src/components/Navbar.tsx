@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Map as MapIcon, Building2, CircleHelp, Menu, X } from "lucide-react";
+import { Map as MapIcon, Building2, CircleHelp, Megaphone, Menu, X } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useState, useEffect, useRef } from "react";
+import WageRuleTrigger from "@/components/WageRuleTrigger";
 
 const navItems = [
   { path: "/", label: "Wage Map", icon: null },
@@ -99,6 +100,13 @@ export default function Navbar() {
               </Link>
             );
           })}
+
+          <WageRuleTrigger
+            className="ml-1.5 inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border border-amber-300/80 bg-amber-50/90 px-3 py-1.5 text-xs font-bold text-amber-950 transition-colors hover:border-amber-400 hover:bg-amber-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+          >
+            <span className="h-1.5 w-1.5 rounded-full bg-amber-500" aria-hidden="true" />
+            <span>2027 Wage Rule</span>
+          </WageRuleTrigger>
         </div>
 
         {/* Mobile Actions */}
@@ -156,6 +164,14 @@ export default function Navbar() {
                   </Link>
                 );
               })}
+
+              <WageRuleTrigger
+                onBeforeOpen={() => setMobileMenuOpen(false)}
+                className="mt-1 flex cursor-pointer items-center gap-3 rounded-xl border border-amber-200/80 bg-amber-50/80 px-3.5 py-2.5 text-left text-sm font-semibold text-amber-950 transition-colors hover:bg-amber-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+              >
+                <Megaphone className="h-4 w-4 shrink-0 text-amber-700" aria-hidden="true" />
+                <span>2027 Wage Rule Update</span>
+              </WageRuleTrigger>
             </div>
           </motion.div>
         )}

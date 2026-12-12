@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ExternalLink, Github, Linkedin, Map as MapIcon } from "lucide-react";
+import WageRuleTrigger from "@/components/WageRuleTrigger";
 
 const POPULAR_SOCS = [
   { code: "15-1252.00", short: "15-1252", title: "Software Developers" },
@@ -48,6 +49,12 @@ export default function SiteFooter() {
                 <Link href="/faq" className="hover:text-[var(--brand-primary)] transition-colors">
                   FY 2027 Rule FAQ
                 </Link>
+              </li>
+              <li>
+                <WageRuleTrigger className="cursor-pointer inline-flex items-center gap-1.5 text-left hover:text-[var(--brand-primary)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)] rounded-sm">
+                  <span className="h-1.5 w-1.5 rounded-full bg-amber-500" aria-hidden="true" />
+                  <span>2027 H-1B Wage Rule Notice</span>
+                </WageRuleTrigger>
               </li>
               <li>
                 <a

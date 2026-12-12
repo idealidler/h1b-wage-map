@@ -162,7 +162,7 @@ export default function WageWorkspace() {
       {/* Core Controls */}
       <section
         id="wage-map-workspace"
-        className="rounded-[var(--radius-surface)] border border-[var(--border-subtle)] bg-[var(--surface-raised)] p-5 shadow-[var(--shadow-surface)] sm:p-6"
+        className="scroll-mt-20 rounded-[var(--radius-surface)] border border-[var(--border-subtle)] bg-[var(--surface-raised)] p-5 shadow-[var(--shadow-surface)] sm:p-6"
       >
         <div className="mb-5 flex flex-col gap-2 border-b border-[var(--border-subtle)] pb-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
