@@ -9,25 +9,25 @@ An interactive geospatial intelligence tool designed to help H-1B applicants und
 
 **[🔴 Live Site](https://www.wagelevelh1b.com)**
 
-<img width="2880" height="1800" alt="App Screenshot" src="https://github.com/user-attachments/assets/0e49c694-55f2-467c-900c-65150a77a682" />
-
 ## 🧐 The Context (Wage-Level Selection)
-The US Department of Homeland Security (DHS) is shifting the H-1B lottery from a random selection to a **Wage-Level Weighted Selection**.
-* **Level 4 (Senior)** roles will have significantly higher odds (+107%).
-* **Level 1 (Entry)** roles will have significantly lower odds (-48%).
+The US Department of Homeland Security (DHS) is shifting the H-1B lottery from a random selection to a **Wage-Level Weighted Selection** (effective February 27, 2026 for the FY 2027 cap season). Each unique beneficiary receives weighted entries based on their OEWS wage level:
+* **Level IV:** 4 entries (~61% estimated registration odds)
+* **Level III:** 3 entries (~46% estimated registration odds)
+* **Level II:** 2 entries (~30% estimated registration odds)
+* **Level I:** 1 entry (~15% estimated registration odds)
 
-Applicants currently have to blindly guess which job titles or locations yield the best odds. This tool solves that opacity.
+Applicants currently have to guess which job titles or locations align with higher wage levels. This tool makes official Department of Labor thresholds and historical employer filings easy to inspect.
 
 ## ✨ Key Features
 
 ### 1. 🗺️ Interactive Wage Map
-* **Real-time Odds Calculation:** Visualizes "Safety Levels" (Green/Safe vs. Red/Risky) across 3,200+ US counties.
-* **Smart Zoom:** Instantly drill down from State to County level.
-* **Hybrid/Remote Logic:** Built-in compliance alerts for "Lowest Wage Rule" scenarios.
+* **Real-time Wage Level Mapping:** Color-codes **3,131 US counties** across **848 SOC codes** (Level IV through Level I) based on your occupation and target base salary.
+* **Smart Zoom & Threshold Popups:** Drill down from State to County and inspect exact Level I–IV dollar thresholds.
+* **Shareable Benchmarks:** Syncs selected occupation, title, and salary to URL query parameters for quick sharing.
 
 ### 2. 🏢 Employer Filing Database (LCA Search)
-* **Historical Data:** Search past H-1B LCA filings (FY 2022–2026) to see exactly what SOC codes companies like Google, Amazon, or Tesla actually use.
-* **O*NET Mapping:** Automatically links internal job titles (e.g., "BI Analyst") to official government SOC codes.
+* **Historical Filings:** Search past certified H-1B LCA filings (FY 2022–2026) by company name and filter by job title to see which SOC codes employers actually used, alongside filing counts and years.
+* **One-Click Map Jump:** Select any employer's historical SOC mapping to open its county wage map immediately.
 
 ### 3. 📖 FY 2027 Weighted Selection FAQ (`/faq`)
 * **Policy Breakdown:** Clear answers on the DHS weighted selection rule, OEWS wage level selection, salary ranges, multi-location rules, and compliance requirements.
@@ -76,7 +76,7 @@ To render 3,100+ counties smoothly:
     ```
 
 3.  **Set up Environment Variables**
-    Create a `site/.env.local` file:
+    Create an `.env.local` file inside `site/`:
     ```bash
     NEXT_PUBLIC_MAPBOX_TOKEN=pk.your_mapbox_token_here
     ```
