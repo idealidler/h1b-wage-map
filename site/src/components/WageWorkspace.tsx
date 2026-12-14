@@ -162,31 +162,31 @@ export default function WageWorkspace() {
       {/* Core Controls */}
       <section
         id="wage-map-workspace"
-        className="scroll-mt-20 rounded-[var(--radius-surface)] border border-[var(--border-subtle)] bg-[var(--surface-raised)] p-5 shadow-[var(--shadow-surface)] sm:p-6"
+        className="scroll-mt-20 rounded-[var(--radius-surface)] border border-[var(--border-subtle)] bg-[var(--surface-raised)] p-4 shadow-[var(--shadow-surface)] sm:p-6"
       >
-        <div className="mb-5 flex flex-col gap-2 border-b border-[var(--border-subtle)] pb-4 sm:flex-row sm:items-end sm:justify-between">
-          <div>
+        <div className="mb-3.5 sm:mb-5 border-b border-[var(--border-subtle)] pb-3 sm:pb-4">
+          <div className="flex items-center justify-between gap-2">
             <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--brand-primary)]">
               01 / Define your benchmark
             </p>
-            <h2 className="mt-1 text-lg font-bold tracking-tight text-[var(--foreground)] sm:text-xl">
-              Set the role and compensation
-            </h2>
-            <p className="mt-1 text-sm font-medium text-[var(--foreground-muted)]">
-              Choose an official occupation and enter annual base pay to compare county wage levels.
-            </p>
+            <button
+              type="button"
+              onClick={resetBenchmark}
+              className="inline-flex min-h-[44px] sm:min-h-0 shrink-0 items-center gap-1.5 px-2 -mr-2 sm:mr-0 sm:px-0 text-xs font-bold text-[var(--foreground-muted)] transition-colors hover:text-[var(--foreground)]"
+            >
+              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+              Reset benchmark
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={resetBenchmark}
-            className="inline-flex items-center gap-1.5 self-start text-xs font-bold text-[var(--foreground-muted)] transition-colors hover:text-[var(--foreground)] sm:self-auto"
-          >
-            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-            Reset benchmark
-          </button>
+          <h2 className="mt-0.5 sm:mt-1 text-base sm:text-xl font-bold tracking-tight text-[var(--foreground)]">
+            Set the role and compensation
+          </h2>
+          <p className="mt-0.5 sm:mt-1 text-xs sm:text-sm font-medium text-[var(--foreground-muted)]">
+            Choose an official occupation and enter annual base pay to compare county wage levels.
+          </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
           <div className="space-y-2.5">
             <label htmlFor="soc-search-input" className="text-[13px] font-bold text-[var(--foreground)] ml-1">
               Job Title or SOC Code
@@ -208,7 +208,7 @@ export default function WageWorkspace() {
               <button
                 type="button"
                 onClick={triggerEmployerFocus}
-                className="text-[var(--brand-primary)] font-bold hover:underline transition-colors outline-none"
+                className="text-[var(--brand-primary)] font-bold hover:underline transition-colors outline-none py-1 sm:py-0"
               >
                 Use Employer Data
               </button>
@@ -231,10 +231,16 @@ export default function WageWorkspace() {
                 ref={salaryInputRef}
                 type="text"
                 inputMode="numeric"
+                enterKeyHint="done"
                 pattern="[0-9]*"
                 aria-describedby="salary-help"
                 value={salary === "" ? "" : salary.toLocaleString()}
                 onChange={handleSalaryChange}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.currentTarget.blur();
+                  }
+                }}
                 className="w-full pl-9 pr-4 py-3.5 min-h-[52px] bg-white border border-[var(--border-subtle)] focus:ring-4 focus:ring-[var(--ring-subtle)] focus:border-[var(--brand-primary)] rounded-2xl outline-none text-[var(--foreground)] font-bold text-[17px] transition-all duration-300 shadow-[0_2px_8px_rgba(15,23,42,0.04)] placeholder:text-slate-400 placeholder:font-medium"
                 placeholder="120,000"
               />

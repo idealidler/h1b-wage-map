@@ -28,6 +28,7 @@ export default function JobSearch({
   const [activeIndex, setActiveIndex] = useState(-1);
   
   const wrapperRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
   const debouncedQuery = useDebounce(query, 150);
   const listboxId = "soc-job-search-results";
@@ -66,11 +67,11 @@ export default function JobSearch({
   }, [query, initialValue]);
 
   useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
+    function handleClickOutside(event: PointerEvent) {
       if (wrapperRef.current && !wrapperRef.current.contains(event.target as Node)) setIsOpen(false);
     }
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+    document.addEventListener("pointerdown", handleClickOutside);
+    return () => document.removeEventListener("pointerdown", handleClickOutside);
   }, []);
 
   const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
@@ -113,9 +114,14 @@ export default function JobSearch({
           <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-[var(--foreground-muted)] group-focus-within:text-[var(--brand-primary)] transition-colors duration-200" aria-hidden="true" />
         )}
         <input
+          ref={inputRef}
           id={inputId}
           type="text"
           role="combobox"
+          enterKeyHint="search"
+          autoComplete="off"
+          autoCorrect="off"
+          spellCheck={false}
           aria-expanded={isOpen}
           aria-controls={listboxId}
           aria-autocomplete="list"
@@ -123,7 +129,7 @@ export default function JobSearch({
           aria-activedescendant={isOpen && activeIndex >= 0 ? `soc-option-${activeIndex}` : undefined}
           aria-describedby={ariaDescribedBy}
           placeholder="Search occupation or SOC code"
-          className="w-full pl-12 pr-11 py-3.5 min-h-[52px] border border-[var(--border-subtle)] rounded-2xl bg-white shadow-[0_2px_8px_rgba(15,23,42,0.04)] focus:ring-4 focus:ring-[var(--ring-subtle)] focus:border-[var(--brand-primary)] focus:outline-none text-[17px] text-[var(--foreground)] transition-all duration-300 font-bold placeholder:text-[var(--foreground-muted)] placeholder:font-medium"
+          className="w-full pl-12 pr-12 py-3.5 min-h-[52px] border border-[var(--border-subtle)] rounded-2xl bg-white shadow-[0_2px_8px_rgba(15,23,42,0.04)] focus:ring-4 focus:ring-[var(--ring-subtle)] focus:border-[var(--brand-primary)] focus:outline-none text-[17px] text-[var(--foreground)] transition-all duration-300 font-bold placeholder:text-[var(--foreground-muted)] placeholder:font-medium"
           value={query} 
           onChange={(e) => setQuery(e.target.value)} 
           onKeyDown={handleKeyDown} 
@@ -131,9 +137,16 @@ export default function JobSearch({
         />
         {query.length > 0 && !isLoading && (
             <button
+              type="button"
               aria-label="Clear search"
-              onClick={() => { setQuery(""); setIsOpen(false); onSelect("", ""); setActiveIndex(-1); }}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--foreground-muted)] hover:text-[var(--foreground)] hover:bg-[var(--surface-muted)] transition-all duration-200 rounded-full p-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)]"
+              onClick={() => {
+                setQuery("");
+                setIsOpen(false);
+                onSelect("", "");
+                setActiveIndex(-1);
+                inputRef.current?.focus();
+              }}
+              className="absolute right-1 top-1/2 -translate-y-1/2 flex h-11 w-11 items-center justify-center text-[var(--foreground-muted)] hover:text-[var(--foreground)] hover:bg-[var(--surface-muted)] transition-all duration-200 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)]"
             >
                 <X className="h-4 w-4" />
             </button>
@@ -150,7 +163,7 @@ export default function JobSearch({
             id={listboxId}
             role="listbox"
             ref={listRef}
-            className="absolute w-full mt-2 bg-white/95 backdrop-blur-xl border border-[var(--border-subtle)] rounded-2xl shadow-lg max-h-[320px] overflow-y-auto z-[100] p-1.5 flex flex-col gap-0.5"
+            className="absolute w-full mt-2 bg-white/95 backdrop-blur-xl border border-[var(--border-subtle)] rounded-2xl shadow-lg max-h-[min(320px,38dvh)] overflow-y-auto overscroll-contain z-[100] p-1.5 flex flex-col gap-0.5"
           >
             {filtered.length > 0 ? (
               <>

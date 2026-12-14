@@ -23,7 +23,7 @@ export const metadata: Metadata = {
 
 export default function EmployersPage() {
   return (
-    <main id="main-content" tabIndex={-1} className="dashboard-canvas min-h-screen flex flex-col font-sans">
+    <main id="main-content" tabIndex={-1} className="dashboard-canvas min-h-dvh flex flex-col font-sans">
       <Navbar />
 
       <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-10 flex-grow flex flex-col gap-6 w-full">

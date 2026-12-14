@@ -29,49 +29,49 @@ export default function Home() {
   const socCount = getManifestSocCount();
 
   return (
-    <main id="main-content" tabIndex={-1} className="dashboard-canvas min-h-screen flex flex-col relative font-sans">
+    <main id="main-content" tabIndex={-1} className="dashboard-canvas min-h-dvh flex flex-col relative font-sans">
       <Navbar />
       <DataNoticeBanner dolWageUrl={DOL_WAGE_URL} />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8 flex flex-col gap-5 flex-grow w-full">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 sm:py-8 flex flex-col gap-3.5 sm:gap-5 flex-grow w-full">
         {/* Page Header */}
-        <section className="border-b border-[var(--border-subtle)] pb-6 pt-1 sm:pb-7" aria-labelledby="page-title">
-          <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4">
+        <section className="border-b border-[var(--border-subtle)] pb-4 pt-0.5 sm:pb-7 sm:pt-1" aria-labelledby="page-title">
+          <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-3 sm:gap-4">
             <div>
-              <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2 text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--foreground-muted)]">
-                <span className="inline-flex items-center gap-2 text-[var(--brand-primary)]">
+              <div className="mb-1.5 sm:mb-4 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.14em] sm:tracking-[0.16em] text-[var(--foreground-muted)]">
+                <span className="inline-flex items-center gap-1.5 sm:gap-2 text-[var(--brand-primary)]">
                   <MapIcon className="h-3.5 w-3.5" aria-hidden="true" />
                   Wage intelligence workspace
                 </span>
                 <span className="h-1 w-1 rounded-full bg-[var(--border-strong)]" aria-hidden="true" />
                 <span>Data series 07/2026 - 06/2027</span>
               </div>
-              <h1 id="page-title" className="text-3xl font-bold tracking-[-0.02em] text-[var(--foreground)] sm:text-4xl">
+              <h1 id="page-title" className="text-2xl font-bold tracking-[-0.02em] text-[var(--foreground)] sm:text-4xl">
                 H-1B Wage Map 🇺🇸
               </h1>
-              <p className="mt-2 max-w-3xl text-[15px] font-medium leading-7 text-[var(--foreground-muted)]">
+              <p className="mt-1 sm:mt-2 max-w-3xl text-sm sm:text-[15px] font-medium leading-snug sm:leading-7 text-[var(--foreground-muted)]">
                 Find your SOC code and check prevailing wage levels across U.S. counties to determine your lottery selection odds.
               </p>
             </div>
-            <div className="flex flex-col items-start gap-3 lg:items-end">
-              <div className="grid grid-cols-3 gap-4 text-left lg:text-right">
+            <div className="flex flex-row items-center justify-between gap-3 lg:flex-col lg:items-end">
+              <div className="grid grid-cols-3 gap-3 sm:gap-4 text-left lg:text-right">
                 <div>
-                  <p className="font-mono text-lg font-bold tracking-tight text-[var(--foreground)]">
+                  <p className="font-mono text-sm sm:text-lg font-bold tracking-tight text-[var(--foreground)]">
                     {socCount.toLocaleString()}
                   </p>
-                  <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[var(--foreground-muted)]">
+                  <p className="text-[9px] sm:text-[10px] font-bold uppercase tracking-[0.12em] text-[var(--foreground-muted)]">
                     SOC codes
                   </p>
                 </div>
                 <div>
-                  <p className="font-mono text-lg font-bold tracking-tight text-[var(--foreground)]">3,131</p>
-                  <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[var(--foreground-muted)]">
+                  <p className="font-mono text-sm sm:text-lg font-bold tracking-tight text-[var(--foreground)]">3,131</p>
+                  <p className="text-[9px] sm:text-[10px] font-bold uppercase tracking-[0.12em] text-[var(--foreground-muted)]">
                     counties
                   </p>
                 </div>
                 <div>
-                  <p className="font-mono text-lg font-bold tracking-tight text-[var(--foreground)]">07/26</p>
-                  <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[var(--foreground-muted)]">
+                  <p className="font-mono text-sm sm:text-lg font-bold tracking-tight text-[var(--foreground)]">07/26</p>
+                  <p className="text-[9px] sm:text-[10px] font-bold uppercase tracking-[0.12em] text-[var(--foreground-muted)]">
                     series start
                   </p>
                 </div>

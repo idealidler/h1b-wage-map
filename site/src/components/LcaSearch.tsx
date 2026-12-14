@@ -75,10 +75,12 @@ export default function LcaSearch({
   const [isTrendDropdownOpen, setIsTrendDropdownOpen] = useState(false);
   const [trendTitleQuery, setTrendTitleQuery] = useState("");
   const [hoveredTrendYear, setHoveredTrendYear] = useState<number | null>(null);
+  const [pinnedTrendYear, setPinnedTrendYear] = useState<number | null>(null);
   const [visibleCount, setVisibleCount] = useState(10);
 
   const searchContainerRef = useRef<HTMLDivElement>(null);
   const trendDropdownRef = useRef<HTMLDivElement>(null);
+  const trendChartRef = useRef<HTMLDivElement>(null);
   const companyInputRef = useRef<HTMLInputElement>(null);
   const companyListboxId = "company-search-results";
 
@@ -91,23 +93,29 @@ export default function LcaSearch({
   const isDropdownOpen = isCompanyInputFocused && normalizedCompanySearch.length >= 2;
 
   useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
+    function handleClickOutside(event: PointerEvent) {
       if (searchContainerRef.current && !searchContainerRef.current.contains(event.target as Node)) {
         setIsCompanyInputFocused(false);
       }
       if (trendDropdownRef.current && !trendDropdownRef.current.contains(event.target as Node)) {
         setIsTrendDropdownOpen(false);
       }
+      if (trendChartRef.current && !trendChartRef.current.contains(event.target as Node)) {
+        setHoveredTrendYear(null);
+        setPinnedTrendYear(null);
+      }
     }
     function handleEscape(event: KeyboardEvent) {
       if (event.key === "Escape") {
         setIsTrendDropdownOpen(false);
+        setHoveredTrendYear(null);
+        setPinnedTrendYear(null);
       }
     }
-    document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("pointerdown", handleClickOutside);
     window.addEventListener("keydown", handleEscape);
     return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("pointerdown", handleClickOutside);
       window.removeEventListener("keydown", handleEscape);
     };
   }, []);
@@ -402,6 +410,10 @@ export default function LcaSearch({
                 ref={companyInputRef}
                 type="text"
                 role="combobox"
+                enterKeyHint="search"
+                autoComplete="off"
+                autoCorrect="off"
+                spellCheck={false}
                 aria-expanded={isDropdownOpen}
                 aria-controls={companyListboxId}
                 aria-autocomplete="list"
@@ -419,8 +431,11 @@ export default function LcaSearch({
               {companySearch && (
                 <button
                   type="button"
-                  onClick={clearCompanySearch}
-                  className="mr-3 rounded-full p-2 text-[var(--foreground-muted)] transition-colors hover:bg-[var(--surface-muted)] hover:text-[var(--foreground)]"
+                  onClick={() => {
+                    clearCompanySearch();
+                    companyInputRef.current?.focus();
+                  }}
+                  className="mr-1.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[var(--foreground-muted)] transition-colors hover:bg-[var(--surface-muted)] hover:text-[var(--foreground)]"
                   aria-label="Clear employer search"
                 >
                   <X className="h-4 w-4" aria-hidden="true" />
@@ -437,7 +452,7 @@ export default function LcaSearch({
                   transition={{ type: "spring", stiffness: 400, damping: 30 }}
                   id={companyListboxId}
                   role="listbox"
-                  className="absolute left-0 right-0 top-full z-50 mt-2 max-h-[360px] overflow-y-auto rounded-2xl border border-[var(--border-subtle)] bg-white/95 p-1.5 shadow-lg backdrop-blur-xl"
+                  className="absolute left-0 right-0 top-full z-50 mt-2 max-h-[min(360px,38dvh)] overflow-y-auto overscroll-contain rounded-2xl border border-[var(--border-subtle)] bg-white/95 p-1.5 shadow-lg backdrop-blur-xl"
                 >
                   {isSearchingCompanies && (
                     <li className="flex items-center gap-2 px-4 py-5 text-sm font-medium text-[var(--foreground-muted)]" role="status">
@@ -525,7 +540,7 @@ export default function LcaSearch({
                 aria-expanded={showTrend}
                 aria-controls="historical-filing-trend-panel"
                 onClick={() => setShowTrend((prev) => !prev)}
-                className={`inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-bold transition-colors ${
+                className={`inline-flex min-h-[44px] sm:min-h-0 items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-bold transition-colors ${
                   showTrend
                     ? "border-[var(--brand-primary)] bg-[var(--brand-primary)] text-white shadow-sm"
                     : "border-[var(--border-subtle)] bg-white text-[var(--foreground)] hover:border-[var(--brand-primary)] hover:text-[var(--brand-primary)]"
@@ -573,7 +588,7 @@ export default function LcaSearch({
                         aria-controls="trend-title-dropdown"
                         aria-label="Filter trend by job title"
                         onClick={() => setIsTrendDropdownOpen((prev) => !prev)}
-                        className="flex min-h-10 w-full items-center justify-between gap-2 rounded-xl border border-[var(--border-subtle)] bg-white px-3 py-2 text-left text-xs font-semibold text-[var(--foreground)] transition-colors hover:border-[var(--brand-primary)]"
+                        className="flex min-h-11 sm:min-h-10 w-full items-center justify-between gap-2 rounded-xl border border-[var(--border-subtle)] bg-white px-3 py-2 text-left text-xs font-semibold text-[var(--foreground)] transition-colors hover:border-[var(--brand-primary)]"
                       >
                         <span className="truncate">
                           <span className="text-[var(--foreground-muted)] font-bold">Job title: </span>
@@ -598,15 +613,18 @@ export default function LcaSearch({
                             <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--foreground-muted)]" aria-hidden="true" />
                             <input
                               type="text"
-                              autoFocus
+                              enterKeyHint="search"
+                              autoComplete="off"
+                              autoCorrect="off"
+                              spellCheck={false}
                               value={trendTitleQuery}
                               onChange={(e) => setTrendTitleQuery(e.target.value)}
                               placeholder="Search job titles..."
                               aria-label="Search job titles in trend dropdown"
-                              className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--background-alt)] py-1.5 pl-8 pr-3 text-xs font-medium text-[var(--foreground)] outline-none focus:border-[var(--brand-primary)] focus:bg-white"
+                              className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--background-alt)] py-2 sm:py-1.5 pl-8 pr-3 text-base sm:text-xs font-medium text-[var(--foreground)] outline-none focus:border-[var(--brand-primary)] focus:bg-white"
                             />
                           </div>
-                          <ul role="listbox" aria-label="Job titles" className="max-h-60 overflow-y-auto divide-y divide-[var(--border-subtle)]">
+                          <ul role="listbox" aria-label="Job titles" className="max-h-[min(240px,35dvh)] overflow-y-auto overscroll-contain divide-y divide-[var(--border-subtle)]">
                             <li role="option" aria-selected={trendJobTitle === "all"}>
                               <button
                                 type="button"
@@ -679,7 +697,7 @@ export default function LcaSearch({
                     const areaPoints = `${coords[0].xPct},${bottomYPct} ${linePoints} ${coords[coords.length - 1].xPct},${bottomYPct}`;
 
                     return (
-                      <div className="rounded-xl border border-[var(--border-subtle)] bg-white px-3 pt-4 pb-3 sm:px-5 sm:pt-5 sm:pb-4">
+                      <div ref={trendChartRef} className="rounded-xl border border-[var(--border-subtle)] bg-white px-3 pt-4 pb-3 sm:px-5 sm:pt-5 sm:pb-4">
                         <div
                           className="relative h-44 w-full select-none"
                           role="img"
@@ -729,7 +747,8 @@ export default function LcaSearch({
 
                           {/* Interactive point markers, data labels, and minimal tooltips */}
                           {coords.map((point, idx) => {
-                            const isHovered = hoveredTrendYear === point.year;
+                            const activeTrendYear = pinnedTrendYear ?? hoveredTrendYear;
+                            const isHovered = activeTrendYear === point.year;
                             const isLeftEdge = idx === 0 && count > 2;
                             const isRightEdge = idx === count - 1 && count > 2;
                             const tooltipAlignClass = isLeftEdge
@@ -783,14 +802,19 @@ export default function LcaSearch({
 
                                   <button
                                     type="button"
-                                    onMouseEnter={() => setHoveredTrendYear(point.year)}
-                                    onFocus={() => setHoveredTrendYear(point.year)}
+                                    onPointerEnter={(e) => {
+                                      if (e.pointerType === "mouse") setHoveredTrendYear(point.year);
+                                    }}
+                                    onFocus={(e) => {
+                                      if (e.currentTarget.matches(":focus-visible")) setHoveredTrendYear(point.year);
+                                    }}
                                     onBlur={() => setHoveredTrendYear((curr) => (curr === point.year ? null : curr))}
-                                    onClick={() =>
-                                      setHoveredTrendYear((curr) => (curr === point.year ? null : point.year))
-                                    }
+                                    onClick={() => {
+                                      setPinnedTrendYear((curr) => (curr === point.year ? null : point.year));
+                                      setHoveredTrendYear(null);
+                                    }}
                                     aria-label={`FY ${point.year}: ${point.filings.toLocaleString()} filings (${point.sharePct}% of total)`}
-                                    className="group flex h-8 w-8 items-center justify-center rounded-full focus:outline-none"
+                                    className="group flex h-11 w-11 items-center justify-center rounded-full focus:outline-none"
                                   >
                                     <span
                                       className={`block h-3 w-3 rounded-full border-[2.5px] border-[var(--brand-primary)] transition-transform duration-150 ${
@@ -844,16 +868,20 @@ export default function LcaSearch({
                 <Search className="ml-3.5 h-4 w-4 shrink-0 text-[var(--foreground-muted)] transition-colors group-focus-within:text-[var(--brand-primary)]" aria-hidden="true" />
                 <input
                   type="text"
+                  enterKeyHint="search"
+                  autoComplete="off"
+                  autoCorrect="off"
+                  spellCheck={false}
                   value={titleSearch}
                   onChange={(e) => setTitleSearch(e.target.value)}
                   placeholder="Search your job title (e.g. Software Engineer, Data Scientist)"
-                  className="min-h-11 w-full border-0 bg-transparent px-3 py-2.5 text-sm font-semibold text-[var(--foreground)] outline-none focus:ring-0 placeholder:text-slate-400 placeholder:font-medium"
+                  className="min-h-11 w-full border-0 bg-transparent px-3 py-2.5 text-base sm:text-sm font-semibold text-[var(--foreground)] outline-none focus:ring-0 placeholder:text-slate-400 placeholder:font-medium"
                 />
                 {titleSearch && (
                   <button
                     type="button"
                     onClick={() => setTitleSearch("")}
-                    className="mr-2.5 rounded-full p-1.5 text-[var(--foreground-muted)] transition-colors hover:bg-[var(--surface-muted)] hover:text-[var(--foreground)]"
+                    className="mr-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[var(--foreground-muted)] transition-colors hover:bg-[var(--surface-muted)] hover:text-[var(--foreground)]"
                     aria-label="Clear job title filter"
                   >
                     <X className="h-4 w-4" aria-hidden="true" />
@@ -872,7 +900,7 @@ export default function LcaSearch({
                 <select
                   value={sortMode}
                   onChange={(e) => setSortMode(e.target.value as SortMode)}
-                  className="bg-transparent text-sm font-semibold text-[var(--foreground)] outline-none"
+                  className="bg-transparent text-base sm:text-sm font-semibold text-[var(--foreground)] outline-none"
                   aria-label="Sort titles"
                 >
                   <option value="filings">Most filings</option>
@@ -896,7 +924,7 @@ export default function LcaSearch({
                 return (
                   <label
                     key={year}
-                    className={`inline-flex cursor-pointer select-none items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold transition-colors ${
+                    className={`inline-flex min-h-[44px] sm:min-h-0 cursor-pointer select-none items-center gap-1.5 rounded-lg border px-3 py-2 sm:px-2.5 sm:py-1 text-xs font-semibold transition-colors ${
                       isChecked
                         ? "border-[var(--brand-primary)] bg-[var(--brand-primary-muted)] text-[var(--brand-primary)]"
                         : "border-[var(--border-subtle)] bg-white text-[var(--foreground)] hover:bg-[var(--surface-muted)]"
@@ -906,7 +934,7 @@ export default function LcaSearch({
                       type="checkbox"
                       checked={isChecked}
                       onChange={() => toggleYear(year)}
-                      className="h-3.5 w-3.5 rounded accent-[var(--brand-primary)]"
+                      className="h-4 w-4 sm:h-3.5 sm:w-3.5 rounded accent-[var(--brand-primary)]"
                     />
                     <span>{year}</span>
                   </label>
@@ -917,7 +945,7 @@ export default function LcaSearch({
                 <button
                   type="button"
                   onClick={() => setSelectedYears([])}
-                  className="ml-auto text-xs font-bold text-[var(--brand-primary)] hover:underline"
+                  className="ml-auto inline-flex min-h-[44px] sm:min-h-0 items-center px-2 sm:px-0 text-xs font-bold text-[var(--brand-primary)] hover:underline"
                 >
                   All years
                 </button>
@@ -946,12 +974,12 @@ export default function LcaSearch({
                   <button
                     type="button"
                     onClick={() => setExpandedJob(isExpanded ? null : item.title)}
-                    className={`group grid w-full gap-2 px-4 py-3.5 text-left transition-colors md:grid-cols-[minmax(0,1fr)_140px_130px_32px] md:items-center md:gap-4 ${
+                    className={`group grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1.5 px-4 py-3.5 text-left transition-colors md:grid-cols-[minmax(0,1fr)_140px_130px_32px] md:gap-4 ${
                       isExpanded ? "bg-[var(--brand-primary-muted)]/50" : "hover:bg-[var(--background-alt)]"
                     }`}
                     aria-expanded={isExpanded}
                   >
-                    <div className="min-w-0">
+                    <div className="min-w-0 col-span-1">
                       <h4 className="break-words text-[15px] font-bold leading-snug text-[var(--foreground)]">
                         {item.title}
                       </h4>
@@ -959,11 +987,20 @@ export default function LcaSearch({
                         {item.primaryOption.t}
                         {item.options.length > 1 ? ` · ${item.options.length} SOCs filed` : ""}
                       </p>
+                      <div className="mt-1.5 flex flex-wrap items-center gap-2 md:hidden">
+                        <span className="font-mono text-xs font-bold text-[var(--brand-primary)]">
+                          {formatSocCode(item.primaryOption.s)}
+                        </span>
+                        <span className="text-slate-300" aria-hidden="true">&middot;</span>
+                        <span className="text-xs font-semibold text-[var(--foreground-muted)]">
+                          {item.totalFilings.toLocaleString()} filing{item.totalFilings !== 1 ? "s" : ""}
+                        </span>
+                      </div>
                     </div>
-                    <span className="font-mono text-xs font-bold text-[var(--brand-primary)]">
+                    <span className="hidden md:inline font-mono text-xs font-bold text-[var(--brand-primary)]">
                       {formatSocCode(item.primaryOption.s)}
                     </span>
-                    <span className="text-xs font-semibold text-[var(--foreground-muted)]">
+                    <span className="hidden md:inline text-xs font-semibold text-[var(--foreground-muted)]">
                       {item.totalFilings.toLocaleString()} filing{item.totalFilings !== 1 ? "s" : ""}
                     </span>
                     <ChevronDown
@@ -1004,7 +1041,7 @@ export default function LcaSearch({
                               <button
                                 type="button"
                                 onClick={() => goToWageMap(option)}
-                                className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[var(--brand-primary)] px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-[var(--brand-primary-hover)]"
+                                className="inline-flex min-h-[44px] sm:min-h-0 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[var(--brand-primary)] px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-[var(--brand-primary-hover)]"
                               >
                                 Open map
                                 <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />

@@ -154,8 +154,8 @@ export default function WageRuleAnnouncementModal() {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.2 }}
-          className="fixed inset-0 z-[200] flex items-center justify-center bg-[#0f172a]/55 p-3 backdrop-blur-sm sm:p-6"
-          onMouseDown={(event) => {
+          className="fixed inset-0 z-[200] flex items-end justify-center bg-[#0f172a]/55 p-0 backdrop-blur-sm sm:items-center sm:p-6"
+          onPointerDown={(event) => {
             if (event.target === event.currentTarget) {
               dismiss();
             }
@@ -171,7 +171,7 @@ export default function WageRuleAnnouncementModal() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 10, scale: 0.97 }}
             transition={{ type: "spring", stiffness: 360, damping: 28 }}
-            className="flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-[var(--radius-surface)] border border-[var(--border-strong)] bg-white shadow-[var(--shadow-floating)]"
+            className="flex max-h-[88dvh] sm:max-h-[92dvh] w-full max-w-3xl flex-col overflow-hidden rounded-t-2xl sm:rounded-[var(--radius-surface)] border border-[var(--border-strong)] bg-white shadow-[var(--shadow-floating)]"
           >
             {/* Dark Navy Header */}
             <div className="relative bg-[var(--foreground)] px-5 py-3 text-white sm:px-6 sm:py-3">
@@ -194,7 +194,7 @@ export default function WageRuleAnnouncementModal() {
                   onClick={dismiss}
                   aria-label="Close announcement"
                   title="Close announcement"
-                  className="shrink-0 rounded-full p-2 text-slate-300 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
+                  className="-mr-1.5 -mt-1 flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-full text-slate-300 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 sm:mr-0 sm:mt-0"
                 >
                   <X className="h-5 w-5" aria-hidden="true" />
                 </button>
@@ -208,7 +208,7 @@ export default function WageRuleAnnouncementModal() {
             </div>
 
             {/* Scrollable Content Body */}
-            <div className="flex-1 space-y-2.5 overflow-y-auto px-5 py-3 sm:px-6 sm:py-3">
+            <div className="flex-1 space-y-2.5 overflow-y-auto overscroll-contain px-4 py-3 sm:px-6 sm:py-3">
               {/* Visual Centerpiece: Wage Percentile Comparison */}
               <section
                 aria-labelledby="percentile-comparison-heading"
@@ -345,12 +345,12 @@ export default function WageRuleAnnouncementModal() {
             </div>
 
             {/* Sticky Action Footer */}
-            <div className="flex flex-col-reverse gap-2.5 border-t border-[var(--border-subtle)] bg-[var(--background-alt)] px-5 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+            <div className="flex flex-col-reverse gap-2 border-t border-[var(--border-subtle)] bg-[var(--background-alt)] px-4 pt-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))] sm:flex-row sm:items-center sm:justify-between sm:gap-2.5 sm:px-6 sm:py-2.5">
               <a
                 href={WAGE_RULE_2027_FEDERAL_REGISTER_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-white px-4 py-2 text-xs font-bold text-[var(--foreground)] transition-colors hover:border-[var(--brand-primary)] hover:text-[var(--brand-primary)] sm:text-sm"
+                className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-white px-4 py-2 text-xs font-bold text-[var(--foreground)] transition-colors hover:border-[var(--brand-primary)] hover:text-[var(--brand-primary)] sm:text-sm"
               >
                 Learn More
                 <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />

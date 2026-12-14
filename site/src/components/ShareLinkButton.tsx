@@ -25,7 +25,7 @@ export default function ShareLinkButton() {
       type="button"
       onClick={() => void handleCopy()}
       aria-live="polite"
-      className={`btn-secondary !py-2 !px-4 !min-h-[36px] text-sm font-bold transition-all duration-300 ${
+      className={`btn-secondary shrink-0 whitespace-nowrap !py-2 !px-3.5 text-xs sm:text-sm font-bold transition-all duration-300 ${
         status === "copied"
           ? "!bg-[var(--brand-success)] !text-white !border-[var(--brand-success)] shadow-md"
           : status === "error"

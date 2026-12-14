@@ -54,7 +54,7 @@ export default function FaqPage() {
   };
 
   return (
-    <main id="main-content" tabIndex={-1} className="min-h-screen flex flex-col bg-[var(--background-alt)] font-sans">
+    <main id="main-content" tabIndex={-1} className="min-h-dvh flex flex-col bg-[var(--background-alt)] font-sans">
       <Navbar />
 
       <div className="max-w-5xl mx-auto w-full px-4 sm:px-6 py-8 sm:py-12 flex-grow flex flex-col gap-6">
