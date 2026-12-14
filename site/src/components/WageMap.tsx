@@ -134,6 +134,7 @@ async function loadWageData(baseSocCode: string): Promise<Record<string, WageDat
 
 interface WageData { s: string; c: string; l1: number; l2: number; l3: number; l4: number; }
 interface WageFeatureProperties extends WageData {
+  fips?: string;
   userLevel?: number;
 }
 
@@ -237,7 +238,7 @@ export default function WageMap({ socCode, jobTitle, userSalary }: { socCode: st
       const featureId = feature.id != null ? String(feature.id) : "";
       const countyWages = findCountyWagesByFips(wageMapData, featureId);
 
-      const newProps = { ...(feature.properties || {}) } as Partial<WageFeatureProperties>;
+      const newProps = { ...(feature.properties || {}), fips: featureId } as Partial<WageFeatureProperties>;
       if (countyWages) {
         Object.assign(newProps, countyWages);
       }
@@ -695,7 +696,7 @@ export default function WageMap({ socCode, jobTitle, userSalary }: { socCode: st
                     setSelectedInfo({ longitude: lngLat.lng, latitude: lngLat.lat, properties: props });
                     if (props.s) setSelectedState(props.s);
                     if (props.c) setCountyQuery(props.c);
-                    if (f.id != null) setSelectedCountyFips(String(f.id));
+                    setSelectedCountyFips(props.fips || (f.id != null ? String(f.id) : ""));
                     setHoverInfo(null); 
                 } else {
                     setSelectedInfo(null);
@@ -797,8 +798,8 @@ export default function WageMap({ socCode, jobTitle, userSalary }: { socCode: st
                       : effectiveSalary <= 0
                         ? "Enter base salary above"
                         : selectedCountyNextDelta
-                          ? `$${selectedCountyNextDelta.gap.toLocaleString()} below L${selectedCountyNextDelta.nextLevel}`
-                          : "Highest tier"}
+                          ? `At $${effectiveSalary.toLocaleString()} · $${selectedCountyNextDelta.gap.toLocaleString()} below L${selectedCountyNextDelta.nextLevel}`
+                          : `At $${effectiveSalary.toLocaleString()} · Highest tier`}
                   </span>
                 </div>
               </div>
