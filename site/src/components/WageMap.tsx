@@ -31,6 +31,13 @@ const COLORS = {
   NONE: "#f5f7fa",
 };
 
+const MAP_COLOR_KEY = [
+  { level: 4 as const, short: "L4", label: "Level IV", entries: "4x", odds: "~61%", color: COLORS.L4, textColor: "#047857", cardTone: "border-emerald-300 bg-emerald-50/70 text-emerald-900" },
+  { level: 3 as const, short: "L3", label: "Level III", entries: "3x", odds: "~46%", color: COLORS.L3, textColor: "#1d4ed8", cardTone: "border-blue-300 bg-blue-50/70 text-blue-900" },
+  { level: 2 as const, short: "L2", label: "Level II", entries: "2x", odds: "~30%", color: COLORS.L2, textColor: "#b45309", cardTone: "border-amber-300 bg-amber-50/70 text-amber-950" },
+  { level: 1 as const, short: "L1", label: "Level I", entries: "1x", odds: "~15%", color: COLORS.L1, textColor: "#b91c1c", cardTone: "border-red-300 bg-red-50/70 text-red-900" },
+] as const;
+
 let cachedGeoJson: GeoJSON.FeatureCollection | null = null;
 let geoJsonRequest: Promise<GeoJSON.FeatureCollection> | null = null;
 const wageDataCache = new globalThis.Map<string, Record<string, WageData>>();
@@ -136,6 +143,7 @@ interface ActivePopupData {
 
 export default function WageMap({ socCode, jobTitle, userSalary }: { socCode: string; jobTitle?: string; userSalary: number; }) {
   const mapRef = useRef<MapRef>(null);
+  const mapContainerRef = useRef<HTMLDivElement>(null);
   const countyWrapperRef = useRef<HTMLDivElement>(null);
   const countyInputRef = useRef<HTMLInputElement>(null);
   const [geoJson, setGeoJson] = useState<GeoJSON.FeatureCollection | null>(null);
@@ -313,12 +321,23 @@ export default function WageMap({ socCode, jobTitle, userSalary }: { socCode: st
       });
       if (feature) {
           const [minLng, minLat, maxLng, maxLat] = bbox(feature);
+          const isMobile = window.matchMedia("(max-width: 639px)").matches;
           if (mapRef.current && !mapError) {
-            const isMobile = window.matchMedia("(max-width: 639px)").matches;
-            mapRef.current.fitBounds([[minLng, minLat], [maxLng, maxLat]], { padding: isMobile ? 32 : { top: 320, bottom: 50, left: 50, right: 50 }, maxZoom: 9.5, duration: 2000 });
+            mapRef.current.fitBounds([[minLng, minLat], [maxLng, maxLat]], {
+              padding: isMobile
+                ? { top: 24, bottom: 165, left: 24, right: 24 }
+                : { top: 320, bottom: 50, left: 50, right: 50 },
+              maxZoom: 9.5,
+              duration: 1500,
+            });
           }
           setSelectedInfo({ longitude: (minLng + maxLng) / 2, latitude: (minLat + maxLat) / 2, properties: feature.properties as WageFeatureProperties });
           setHoverInfo(null);
+          if (isMobile) {
+            requestAnimationFrame(() => {
+              mapContainerRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+            });
+          }
       }
   };
 
@@ -505,8 +524,44 @@ export default function WageMap({ socCode, jobTitle, userSalary }: { socCode: st
           </div>
       </div>
 
+      {/* Always-visible Map Color Key */}
+      <div
+        role="region"
+        aria-label="Map color key"
+        className="order-3 sm:order-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-xl border border-[var(--border-subtle)] bg-white px-3 py-2 text-[11px] font-semibold text-[var(--foreground)] shadow-[var(--shadow-surface)]"
+      >
+        <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--foreground-muted)]">
+          Map colors
+        </span>
+        {MAP_COLOR_KEY.map((item) => (
+          <span key={item.short} className="inline-flex items-center gap-1.5 whitespace-nowrap">
+            <span
+              className="h-2.5 w-2.5 shrink-0 rounded-sm"
+              style={{ backgroundColor: item.color }}
+              aria-hidden="true"
+            />
+            <span>
+              {item.label} <span className="text-[var(--foreground-muted)]">({item.entries})</span>
+            </span>
+          </span>
+        ))}
+        <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-[var(--foreground-muted)]">
+          <span
+            className="h-2.5 w-2.5 shrink-0 rounded-sm border border-slate-300 bg-[#e2e8f0]"
+            aria-hidden="true"
+          />
+          <span>Below L1 / N/A</span>
+        </span>
+      </div>
+
       {/* Map Container */}
-      <div aria-busy={status === "loading"} aria-label="Interactive county wage map" role="region" className="order-3 sm:order-2 h-[420px] sm:h-[500px] md:h-[650px] w-full rounded-[var(--radius-surface)] overflow-hidden relative bg-[var(--background-alt)] border border-[var(--border-subtle)] shadow-[var(--shadow-surface)]">
+      <div
+        ref={mapContainerRef}
+        aria-busy={status === "loading"}
+        aria-label="Interactive county wage map"
+        role="region"
+        className="order-4 sm:order-3 h-[420px] sm:h-[500px] md:h-[650px] w-full rounded-[var(--radius-surface)] overflow-hidden relative bg-[var(--background-alt)] border border-[var(--border-subtle)] shadow-[var(--shadow-surface)]"
+      >
         <p className="sr-only" aria-live="polite">{mapStatusMessage}</p>
         {!TOKEN && (<div className="absolute inset-0 flex flex-col items-center justify-center bg-white/90 backdrop-blur-sm z-50"><AlertCircle className="w-10 h-10 text-[var(--brand-warning)] mb-3" /><p className="text-[var(--foreground)] font-bold text-lg">Missing Mapbox Token</p></div>)}
         {status === "loading" && (<div className="absolute inset-0 flex flex-col items-center justify-center bg-white/55 z-40 backdrop-blur-[2px]"><Loader2 className="w-8 h-8 text-[var(--brand-primary)] animate-spin mb-3" /><span className="text-sm font-bold text-[var(--foreground)] tracking-wide">Updating wage data...</span><span className="mt-1 text-xs font-medium text-[var(--foreground-muted)]">Your map stays visible while the new role loads.</span></div>)}
@@ -557,37 +612,29 @@ export default function WageMap({ socCode, jobTitle, userSalary }: { socCode: st
               
               
               <div className="grid grid-cols-2 gap-2 sm:block sm:space-y-2.5">
-                  <div className="group flex items-center justify-between gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--background-alt)] p-2 sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0">
-                    <div className="flex items-center gap-2.5">
-                      <span className="h-3 w-3 shrink-0 rounded-md bg-[var(--brand-success)] shadow-sm"></span>
-                      <span className="text-xs font-bold text-[var(--foreground)] sm:text-[13px]">L4 <span className="ml-1 text-[10px] font-medium text-[var(--foreground-muted)] sm:text-xs">4x</span></span>
+                  {MAP_COLOR_KEY.map((item) => (
+                    <div
+                      key={item.short}
+                      className="group flex items-center justify-between gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--background-alt)] p-2 sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0"
+                    >
+                      <div className="flex items-center gap-2.5">
+                        <span
+                          className="h-3 w-3 shrink-0 rounded-md shadow-sm"
+                          style={{ backgroundColor: item.color }}
+                          aria-hidden="true"
+                        />
+                        <span className="text-xs font-bold text-[var(--foreground)] sm:text-[13px]">
+                          {item.short}{" "}
+                          <span className="ml-1 text-[10px] font-medium text-[var(--foreground-muted)] sm:text-xs">
+                            {item.entries}
+                          </span>
+                        </span>
+                      </div>
+                      <span className="text-[12px] font-bold" style={{ color: item.textColor }}>
+                        {item.odds}
+                      </span>
                     </div>
-                    <span className="text-[12px] font-bold text-[var(--brand-success)]">~61%</span>
-                  </div>
-                  
-                  <div className="group flex items-center justify-between gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--background-alt)] p-2 sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0">
-                    <div className="flex items-center gap-2.5">
-                      <span className="h-3 w-3 shrink-0 rounded-md bg-[var(--brand-primary)] shadow-sm"></span>
-                      <span className="text-xs font-bold text-[var(--foreground)] sm:text-[13px]">L3 <span className="ml-1 text-[10px] font-medium text-[var(--foreground-muted)] sm:text-xs">3x</span></span>
-                    </div>
-                    <span className="text-[12px] font-bold text-[var(--brand-primary)]">~46%</span>
-                  </div>
-                  
-                  <div className="group flex items-center justify-between gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--background-alt)] p-2 sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0">
-                    <div className="flex items-center gap-2.5">
-                      <span className="h-3 w-3 shrink-0 rounded-md bg-[var(--brand-accent)] shadow-sm"></span>
-                      <span className="text-xs font-bold text-[var(--foreground)] sm:text-[13px]">L2 <span className="ml-1 text-[10px] font-medium text-[var(--foreground-muted)] sm:text-xs">2x</span></span>
-                    </div>
-                    <span className="text-[12px] font-bold text-[var(--brand-accent)]">~30%</span>
-                  </div>
-                  
-                  <div className="group flex items-center justify-between gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--background-alt)] p-2 sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0">
-                    <div className="flex items-center gap-2.5">
-                      <span className="h-3 w-3 shrink-0 rounded-md bg-[var(--brand-warning)] shadow-sm"></span>
-                      <span className="text-xs font-bold text-[var(--foreground)] sm:text-[13px]">L1 <span className="ml-1 text-[10px] font-medium text-[var(--foreground-muted)] sm:text-xs">1x</span></span>
-                    </div>
-                    <span className="text-[12px] font-bold text-[var(--brand-warning)]">~15%</span>
-                  </div>
+                  ))}
               </div>
               <a
                 href={FR_RULE_URL}
@@ -686,13 +733,101 @@ export default function WageMap({ socCode, jobTitle, userSalary }: { socCode: st
             )}
         </Map>
         )}
+
+        {/* Mobile Floating Selected County Result Dock */}
+        {status === "ready" && selectedCountyProps && !mapError && (
+          <div
+            role="region"
+            aria-label="Selected county quick result"
+            className="sm:hidden absolute inset-x-2.5 bottom-2.5 z-20 rounded-2xl border border-[var(--border-strong)] bg-white/95 p-3 shadow-[var(--shadow-floating)] backdrop-blur-md"
+          >
+            <div className="flex items-start justify-between gap-2">
+              <div className="min-w-0">
+                <p className="truncate text-sm font-bold text-[var(--foreground)]">
+                  {selectedCountyProps.c}, {selectedCountyProps.s}
+                </p>
+                <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[11px] font-bold">
+                  {selectedCountyLevel >= 1 ? (
+                    <span
+                      className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-white"
+                      style={{
+                        backgroundColor:
+                          MAP_COLOR_KEY.find((item) => item.level === selectedCountyLevel)?.color ?? COLORS.L1,
+                      }}
+                    >
+                      {WAGE_LEVEL_ODDS[selectedCountyLevel as 1 | 2 | 3 | 4].label} (
+                      {WAGE_LEVEL_ODDS[selectedCountyLevel as 1 | 2 | 3 | 4].entries}x)
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center rounded-md border border-slate-300 bg-slate-100 px-1.5 py-0.5 text-slate-700">
+                      Below Level I
+                    </span>
+                  )}
+                  <span className="font-medium text-[var(--foreground-muted)]">
+                    {selectedCountyNextDelta
+                      ? `$${selectedCountyNextDelta.gap.toLocaleString()} below L${selectedCountyNextDelta.nextLevel}`
+                      : "Highest tier"}
+                  </span>
+                </div>
+              </div>
+              <button
+                type="button"
+                aria-label="Clear selected county overlay"
+                onClick={() => {
+                  setSelectedInfo(null);
+                  setSelectedCountyFips("");
+                  setCountyQuery("");
+                }}
+                className="-mr-1 -mt-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[var(--foreground-muted)] hover:bg-[var(--surface-muted)] hover:text-[var(--foreground)]"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+
+            <div className="mt-2 grid grid-cols-4 gap-1.5">
+              {[...MAP_COLOR_KEY].reverse().map((item) => {
+                const amount =
+                  item.level === 1
+                    ? selectedCountyProps.l1
+                    : item.level === 2
+                      ? selectedCountyProps.l2
+                      : item.level === 3
+                        ? selectedCountyProps.l3
+                        : selectedCountyProps.l4;
+                const isQualified = selectedCountyLevel === item.level;
+                return (
+                  <div
+                    key={item.short}
+                    className={`rounded-lg border px-1.5 py-1.5 text-center ${
+                      isQualified
+                        ? item.cardTone
+                        : "border-[var(--border-subtle)] bg-[var(--background-alt)] text-[var(--foreground)]"
+                    }`}
+                  >
+                    <div className="flex items-center justify-center gap-1">
+                      <span
+                        className="h-1.5 w-1.5 shrink-0 rounded-full"
+                        style={{ backgroundColor: item.color }}
+                        aria-hidden="true"
+                      />
+                      <span className="text-[10px] font-bold">{item.short}</span>
+                    </div>
+                    <p className="mt-0.5 font-mono text-[11px] font-bold tracking-tight">
+                      ${amount.toLocaleString()}
+                    </p>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
       </div>
 
       {status === "ready" && (
         <section
           aria-label="Wage level calculator result"
           aria-live="polite"
-          className="order-1 sm:order-3 rounded-[var(--radius-surface)] border border-[var(--border-subtle)] bg-[var(--surface-raised)] p-4 shadow-[var(--shadow-surface)] sm:p-5"
+          className="order-1 sm:order-4 rounded-[var(--radius-surface)] border border-[var(--border-subtle)] bg-[var(--surface-raised)] p-4 shadow-[var(--shadow-surface)] sm:p-5"
         >
           {selectedCountyProps ? (
             <div className="space-y-4">
@@ -827,7 +962,7 @@ export default function WageMap({ socCode, jobTitle, userSalary }: { socCode: st
       )}
 
       {status === "ready" && (
-        <section role="group" aria-label="Estimated registration odds legend" className="order-4 rounded-[var(--radius-surface)] border border-[var(--border-subtle)] bg-[var(--surface-floating)] p-3 shadow-[var(--shadow-surface)] sm:hidden">
+        <section role="group" aria-label="Estimated registration odds legend" className="order-5 rounded-[var(--radius-surface)] border border-[var(--border-subtle)] bg-[var(--surface-floating)] p-3 shadow-[var(--shadow-surface)] sm:hidden">
           <div className="flex items-start justify-between gap-3">
             <div>
               <h4 className="text-xs font-bold text-[var(--foreground)]">Estimated registration odds</h4>
@@ -836,16 +971,14 @@ export default function WageMap({ socCode, jobTitle, userSalary }: { socCode: st
             <a href={FR_RULE_URL} target="_blank" rel="noopener noreferrer" className="shrink-0 text-[10px] font-bold text-[var(--brand-primary)] underline underline-offset-2">Rule source</a>
           </div>
           <div className="mt-3 grid grid-cols-4 gap-1.5">
-            {[
-              { level: "L4", entries: "4x", odds: "61%", color: "var(--brand-success)" },
-              { level: "L3", entries: "3x", odds: "46%", color: "var(--brand-primary)" },
-              { level: "L2", entries: "2x", odds: "30%", color: "var(--brand-accent)" },
-              { level: "L1", entries: "1x", odds: "15%", color: "var(--brand-warning)" },
-            ].map((item) => (
-              <div key={item.level} className="rounded-lg border border-[var(--border-subtle)] bg-[var(--background-alt)] px-1.5 py-2 text-center">
-                <span className="block text-[11px] font-bold text-[var(--foreground)]">{item.level}</span>
+            {MAP_COLOR_KEY.map((item) => (
+              <div key={item.short} className="rounded-lg border border-[var(--border-subtle)] bg-[var(--background-alt)] px-1.5 py-2 text-center">
+                <span className="inline-flex items-center justify-center gap-1 text-[11px] font-bold text-[var(--foreground)]">
+                  <span className="h-2 w-2 rounded-sm" style={{ backgroundColor: item.color }} aria-hidden="true" />
+                  {item.short}
+                </span>
                 <span className="mt-0.5 block text-[10px] font-medium text-[var(--foreground-muted)]">{item.entries}</span>
-                <span className="mt-1 block font-mono text-[11px] font-bold" style={{ color: item.color }}>{item.odds}</span>
+                <span className="mt-1 block font-mono text-[11px] font-bold" style={{ color: item.textColor }}>{item.odds}</span>
               </div>
             ))}
           </div>
