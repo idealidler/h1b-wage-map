@@ -8,9 +8,11 @@ import bbox from "@turf/bbox";
 import { ChevronDown, MapPin, Loader2, AlertCircle, ExternalLink, CheckCircle2, Calculator, Search, X } from "lucide-react";
 import { useDebounce } from "@/lib/hooks/useDebounce";
 import {
+  findCountyWagesByFips,
   getBaseSocCode,
   getNextWageTierDelta,
   getWageLevel,
+  hasValidWageThresholds,
   summarizeWageDistribution,
   WAGE_LEVEL_ODDS,
 } from "@/lib/soc";
@@ -233,11 +235,7 @@ export default function WageMap({ socCode, jobTitle, userSalary }: { socCode: st
 
     const processedFeatures = geoJson.features.map((feature) => {
       const featureId = feature.id != null ? String(feature.id) : "";
-      const fipsId = Number.parseInt(featureId, 10);
-      const countyWages =
-        wageMapData[featureId] ||
-        (!Number.isNaN(fipsId) ? wageMapData[String(fipsId)] : undefined) ||
-        (!Number.isNaN(fipsId) ? wageMapData[String(fipsId).padStart(5, "0")] : undefined);
+      const countyWages = findCountyWagesByFips(wageMapData, featureId);
 
       const newProps = { ...(feature.properties || {}) } as Partial<WageFeatureProperties>;
       if (countyWages) {
@@ -250,10 +248,14 @@ export default function WageMap({ socCode, jobTitle, userSalary }: { socCode: st
     return { type: "FeatureCollection", features: processedFeatures };
   }, [geoJson, wageMapData]);
 
+  const effectiveSalary = Number.isFinite(userSalary) && userSalary > 0 ? userSalary : 0;
+
   const fillColorExpression = useMemo<ExpressionSpecification>(
     () => [
       "case",
       ["!", ["has", "l1"]],
+      COLORS.NONE,
+      ["<=", ["get", "l1"], 0],
       COLORS.NONE,
       ["<=", debouncedSalary, 0],
       COLORS.NONE,
@@ -274,7 +276,7 @@ export default function WageMap({ socCode, jobTitle, userSalary }: { socCode: st
     if (Object.keys(wageMapData).length === 0) return [];
     const stateMap: Record<string, { name: string; fips: number }[]> = {};
     Object.entries(wageMapData).forEach(([fips, data]) => {
-        if (!data.s || !data.c) return;
+        if (!data.s || !data.c || !hasValidWageThresholds(data)) return;
         if (!stateMap[data.s]) stateMap[data.s] = [];
         stateMap[data.s].push({ name: data.c, fips: Number(fips) });
     });
@@ -341,16 +343,32 @@ export default function WageMap({ socCode, jobTitle, userSalary }: { socCode: st
       }
   };
 
+  const liveSelectedCountyProps = useMemo(() => {
+    if (selectedCountyFips && Object.keys(wageMapData).length > 0) {
+      const fresh = findCountyWagesByFips(wageMapData, selectedCountyFips);
+      if (fresh) return fresh;
+      if (selectedInfo?.properties) {
+        return { ...selectedInfo.properties, l1: 0, l2: 0, l3: 0, l4: 0 };
+      }
+      return null;
+    }
+    return selectedInfo?.properties ?? null;
+  }, [selectedCountyFips, selectedInfo, wageMapData]);
+
   const activePopup = selectedInfo || hoverInfo;
-  const activePopupLevel = activePopup ? getWageLevel(debouncedSalary, activePopup.properties) : 0;
-  const selectedCountyProps = selectedInfo?.properties ?? null;
-  const selectedCountyLevel = selectedCountyProps ? getWageLevel(debouncedSalary, selectedCountyProps) : 0;
+  const activePopupProps =
+    activePopup && selectedInfo && liveSelectedCountyProps ? liveSelectedCountyProps : activePopup?.properties ?? null;
+  const activePopupHasValidWages = activePopupProps ? hasValidWageThresholds(activePopupProps) : false;
+  const activePopupLevel = activePopupProps ? getWageLevel(effectiveSalary, activePopupProps) : 0;
+  const selectedCountyProps = liveSelectedCountyProps;
+  const selectedHasValidWages = selectedCountyProps ? hasValidWageThresholds(selectedCountyProps) : false;
+  const selectedCountyLevel = selectedCountyProps ? getWageLevel(effectiveSalary, selectedCountyProps) : 0;
   const selectedCountyNextDelta = selectedCountyProps
-    ? getNextWageTierDelta(debouncedSalary, selectedCountyProps)
+    ? getNextWageTierDelta(effectiveSalary, selectedCountyProps)
     : null;
   const wageDistribution = useMemo(
-    () => summarizeWageDistribution(debouncedSalary, Object.values(wageMapData)),
-    [debouncedSalary, wageMapData]
+    () => summarizeWageDistribution(effectiveSalary, Object.values(wageMapData)),
+    [effectiveSalary, wageMapData]
   );
   const mapStatusMessage = status === "loading"
     ? "Updating wage data."
@@ -696,7 +714,7 @@ export default function WageMap({ socCode, jobTitle, userSalary }: { socCode: st
             </Source>
 
             {/* Premium Data Popup (desktop/tablet; mobile uses inline result card above map) */}
-            {activePopup && !isCompactMobile && (
+            {activePopup && activePopupProps && !isCompactMobile && (
                 <Popup 
                   longitude={activePopup.longitude} 
                   latitude={activePopup.latitude} 
@@ -709,23 +727,29 @@ export default function WageMap({ socCode, jobTitle, userSalary }: { socCode: st
                     <div className="p-2 font-sans bg-white">
                         <div className="mb-4 border-b border-[var(--border-subtle)] pb-3">
                           <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--brand-primary)]">Selected geography</p>
-                            <h3 className="font-bold text-[var(--foreground)] text-[17px] leading-tight">{activePopup.properties.c}</h3>
+                            <h3 className="font-bold text-[var(--foreground)] text-[17px] leading-tight">{activePopupProps.c}</h3>
                             <div className="flex items-center justify-between mt-1">
-                                <span className="text-[13px] font-medium text-[var(--foreground-muted)]">{activePopup.properties.s}</span>
+                                <span className="text-[13px] font-medium text-[var(--foreground-muted)]">{activePopupProps.s}</span>
                                 <span className="text-[11px] bg-[var(--surface-muted)] px-2.5 py-1 rounded-md text-[var(--foreground)] font-mono font-bold border border-[var(--border-subtle)]">
-                                  Your Salary: ${debouncedSalary.toLocaleString()}
+                                  Your Salary: ${effectiveSalary.toLocaleString()}
                                 </span>
                             </div>
                         </div>
 
-                        <div className="space-y-1.5">
-                            <LevelRow level={4} amount={activePopup.properties.l4} activeLevel={activePopupLevel} tone="success" />
-                            <LevelRow level={3} amount={activePopup.properties.l3} activeLevel={activePopupLevel} tone="primary" />
-                            <LevelRow level={2} amount={activePopup.properties.l2} activeLevel={activePopupLevel} tone="accent" />
-                            <LevelRow level={1} amount={activePopup.properties.l1} activeLevel={activePopupLevel} tone="warning" />
-                        </div>
+                        {activePopupHasValidWages ? (
+                          <div className="space-y-1.5">
+                              <LevelRow level={4} amount={activePopupProps.l4} activeLevel={activePopupLevel} tone="success" />
+                              <LevelRow level={3} amount={activePopupProps.l3} activeLevel={activePopupLevel} tone="primary" />
+                              <LevelRow level={2} amount={activePopupProps.l2} activeLevel={activePopupLevel} tone="accent" />
+                              <LevelRow level={1} amount={activePopupProps.l1} activeLevel={activePopupLevel} tone="warning" />
+                          </div>
+                        ) : (
+                          <p className="rounded-xl bg-[var(--background-alt)] px-3 py-2 text-xs font-medium text-[var(--foreground-muted)]">
+                            OEWS wage data is not published for this occupation in this county.
+                          </p>
+                        )}
                         <p className="sr-only">
-                          {activePopup.properties.c}, {activePopup.properties.s}. Level 1 ${activePopup.properties.l1.toLocaleString()}, Level 2 ${activePopup.properties.l2.toLocaleString()}, Level 3 ${activePopup.properties.l3.toLocaleString()}, Level 4 ${activePopup.properties.l4.toLocaleString()}.
+                          {activePopupProps.c}, {activePopupProps.s}. Level 1 ${activePopupProps.l1.toLocaleString()}, Level 2 ${activePopupProps.l2.toLocaleString()}, Level 3 ${activePopupProps.l3.toLocaleString()}, Level 4 ${activePopupProps.l4.toLocaleString()}.
                         </p>
 
                     </div>
@@ -747,7 +771,11 @@ export default function WageMap({ socCode, jobTitle, userSalary }: { socCode: st
                   {selectedCountyProps.c}, {selectedCountyProps.s}
                 </p>
                 <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[11px] font-bold">
-                  {selectedCountyLevel >= 1 ? (
+                  {!selectedHasValidWages ? (
+                    <span className="inline-flex items-center rounded-md border border-slate-300 bg-slate-100 px-1.5 py-0.5 text-slate-700">
+                      No OEWS data
+                    </span>
+                  ) : selectedCountyLevel >= 1 ? (
                     <span
                       className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-white"
                       style={{
@@ -764,9 +792,13 @@ export default function WageMap({ socCode, jobTitle, userSalary }: { socCode: st
                     </span>
                   )}
                   <span className="font-medium text-[var(--foreground-muted)]">
-                    {selectedCountyNextDelta
-                      ? `$${selectedCountyNextDelta.gap.toLocaleString()} below L${selectedCountyNextDelta.nextLevel}`
-                      : "Highest tier"}
+                    {!selectedHasValidWages
+                      ? "Thresholds unavailable for this SOC"
+                      : effectiveSalary <= 0
+                        ? "Enter base salary above"
+                        : selectedCountyNextDelta
+                          ? `$${selectedCountyNextDelta.gap.toLocaleString()} below L${selectedCountyNextDelta.nextLevel}`
+                          : "Highest tier"}
                   </span>
                 </div>
               </div>
@@ -846,15 +878,28 @@ export default function WageMap({ socCode, jobTitle, userSalary }: { socCode: st
                     {selectedCountyProps.c}, {selectedCountyProps.s}
                   </h3>
                   <p className="text-xs font-medium text-[var(--foreground-muted)]">
-                    At <span className="font-mono font-bold text-[var(--foreground)]">${debouncedSalary.toLocaleString()}</span> base salary
-                    {selectedCountyNextDelta
-                      ? ` · $${selectedCountyNextDelta.gap.toLocaleString()} below Level ${selectedCountyNextDelta.nextLevel}`
-                      : " · Highest OEWS tier reached"}
+                    {!selectedHasValidWages ? (
+                      "OEWS prevailing wage thresholds are unavailable for this occupation in this county."
+                    ) : (
+                      <>
+                        At <span className="font-mono font-bold text-[var(--foreground)]">${effectiveSalary.toLocaleString()}</span> base salary
+                        {effectiveSalary <= 0
+                          ? " · Enter annual base salary above to calculate your wage level"
+                          : selectedCountyNextDelta
+                            ? ` · $${selectedCountyNextDelta.gap.toLocaleString()} below Level ${selectedCountyNextDelta.nextLevel}`
+                            : " · Highest OEWS tier reached"}
+                      </>
+                    )}
                   </p>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
-                  {selectedCountyLevel >= 1 ? (
+                  {!selectedHasValidWages ? (
+                    <span className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-slate-100 px-3.5 py-2 text-xs font-bold text-slate-700">
+                      <AlertCircle className="h-4 w-4" aria-hidden="true" />
+                      No OEWS data
+                    </span>
+                  ) : selectedCountyLevel >= 1 ? (
                     <span
                       className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-bold ${
                         selectedCountyLevel === 4
@@ -930,7 +975,7 @@ export default function WageMap({ socCode, jobTitle, userSalary }: { socCode: st
                   National Wage Level Calculator
                 </span>
                 <h3 className="text-base font-bold tracking-tight text-[var(--foreground)] sm:text-lg">
-                  {jobTitle || socCode} at <span className="font-mono">${debouncedSalary.toLocaleString()}</span> across {wageDistribution.totalCounties.toLocaleString()} counties
+                  {jobTitle || socCode} at <span className="font-mono">${effectiveSalary.toLocaleString()}</span> across {wageDistribution.totalCounties.toLocaleString()} counties
                 </h3>
                 <p className="text-xs font-medium text-[var(--foreground-muted)]">
                   Select a State &amp; County above or click any county on the map to inspect exact Level I–IV thresholds.

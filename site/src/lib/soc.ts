@@ -64,8 +64,40 @@ export function getEmployerShardKey(query: string): string {
   return "00";
 }
 
-/** Determines the highest OEWS wage level (1–4) satisfied by `salary`, or 0 if below Level 1. */
+/** Returns true when a county has valid positive, non-decreasing OEWS Levels I–IV. */
+export function hasValidWageThresholds(thresholds: WageThresholds): boolean {
+  return (
+    Number.isFinite(thresholds.l1) &&
+    Number.isFinite(thresholds.l2) &&
+    Number.isFinite(thresholds.l3) &&
+    Number.isFinite(thresholds.l4) &&
+    thresholds.l1 > 0 &&
+    thresholds.l2 >= thresholds.l1 &&
+    thresholds.l3 >= thresholds.l2 &&
+    thresholds.l4 >= thresholds.l3
+  );
+}
+
+/** Looks up county wage thresholds by FIPS string/number across padded and unpadded keys. */
+export function findCountyWagesByFips<T extends WageThresholds>(
+  wageMapData: Record<string, T>,
+  fips: string | number | null | undefined
+): T | null {
+  if (fips == null || fips === "") return null;
+  const raw = String(fips).trim();
+  if (!raw) return null;
+  const numeric = Number.parseInt(raw, 10);
+  return (
+    wageMapData[raw] ||
+    (!Number.isNaN(numeric) ? wageMapData[String(numeric)] : undefined) ||
+    (!Number.isNaN(numeric) ? wageMapData[String(numeric).padStart(5, "0")] : undefined) ||
+    null
+  );
+}
+
+/** Determines the highest OEWS wage level (1–4) satisfied by `salary`, or 0 if below Level 1 or unavailable. */
 export function getWageLevel(salary: number, thresholds: WageThresholds): 0 | 1 | 2 | 3 | 4 {
+  if (!hasValidWageThresholds(thresholds)) return 0;
   if (!Number.isFinite(salary) || salary <= 0) return 0;
   if (salary >= thresholds.l4) return 4;
   if (salary >= thresholds.l3) return 3;
@@ -74,27 +106,28 @@ export function getWageLevel(salary: number, thresholds: WageThresholds): 0 | 1 
   return 0;
 }
 
-/** Computes how much additional salary is required to reach the next OEWS tier, or null at Level IV. */
+/** Computes how much additional salary is required to reach the next OEWS tier, or null at Level IV / invalid data. */
 export function getNextWageTierDelta(
   salary: number,
   thresholds: WageThresholds
 ): { nextLevel: 1 | 2 | 3 | 4; gap: number } | null {
+  if (!hasValidWageThresholds(thresholds)) return null;
   const safeSalary = Number.isFinite(salary) && salary > 0 ? salary : 0;
   const current = getWageLevel(safeSalary, thresholds);
   if (current === 4) return null;
-  if (current === 3) return { nextLevel: 4, gap: Math.max(0, thresholds.l4 - safeSalary) };
-  if (current === 2) return { nextLevel: 3, gap: Math.max(0, thresholds.l3 - safeSalary) };
-  if (current === 1) return { nextLevel: 2, gap: Math.max(0, thresholds.l2 - safeSalary) };
-  return { nextLevel: 1, gap: Math.max(0, thresholds.l1 - safeSalary) };
+  if (current === 3) return { nextLevel: 4, gap: Math.max(0, Math.round(thresholds.l4 - safeSalary)) };
+  if (current === 2) return { nextLevel: 3, gap: Math.max(0, Math.round(thresholds.l3 - safeSalary)) };
+  if (current === 1) return { nextLevel: 2, gap: Math.max(0, Math.round(thresholds.l2 - safeSalary)) };
+  return { nextLevel: 1, gap: Math.max(0, Math.round(thresholds.l1 - safeSalary)) };
 }
 
-/** Counts how many counties fall into each OEWS wage tier for a given base salary. */
+/** Counts how many counties with valid OEWS thresholds fall into each wage tier for a given base salary. */
 export function summarizeWageDistribution(
   salary: number,
   counties: WageThresholds[]
 ): WageDistributionSummary {
   const summary: WageDistributionSummary = {
-    totalCounties: counties.length,
+    totalCounties: 0,
     level4: 0,
     level3: 0,
     level2: 0,
@@ -103,6 +136,8 @@ export function summarizeWageDistribution(
   };
 
   for (const county of counties) {
+    if (!hasValidWageThresholds(county)) continue;
+    summary.totalCounties += 1;
     const level = getWageLevel(salary, county);
     if (level === 4) summary.level4 += 1;
     else if (level === 3) summary.level3 += 1;
