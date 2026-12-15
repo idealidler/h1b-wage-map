@@ -1,16 +1,24 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import {
+  WAGE_RULE_2027_AFFECTED,
   WAGE_RULE_2027_DATA_NOTICE,
   WAGE_RULE_2027_DESCRIPTION,
   WAGE_RULE_2027_DISCLAIMER,
+  WAGE_RULE_2027_FAQ,
   WAGE_RULE_2027_FEDERAL_REGISTER_URL,
-  WAGE_RULE_2027_KEY_POINTS,
+  WAGE_RULE_2027_MODAL_DATA_NOTE,
+  WAGE_RULE_2027_MODAL_TAKEAWAY,
+  WAGE_RULE_2027_NOT_AFFECTED,
+  WAGE_RULE_2027_PAGE_PATH,
   WAGE_RULE_2027_PERCENTILES,
+  WAGE_RULE_2027_TIMELINE,
+  WAGE_RULE_2027_TLDR,
 } from "./wageRule2027.ts";
 
-describe("H-1B Wage Rule 2027 announcement content", () => {
-  it("matches the official DOL percentile shifts and Federal Register URL", () => {
+describe("H-1B Wage Rule 2027 content", () => {
+  it("matches the official DOL percentile shifts, route path, and Federal Register URL", () => {
+    assert.equal(WAGE_RULE_2027_PAGE_PATH, "/wage-rule-2027");
     assert.equal(
       WAGE_RULE_2027_FEDERAL_REGISTER_URL,
       "https://www.federalregister.gov/documents/2026/12/11/2026-25225/improving-wage-protections-for-the-temporary-and-permanent-employment-of-certain-foreign-nationals"
@@ -27,18 +35,27 @@ describe("H-1B Wage Rule 2027 announcement content", () => {
     );
   });
 
-  it("includes H-1B-only takeaways, wage data notice, and accurate clarification disclaimer", () => {
-    assert.equal(WAGE_RULE_2027_KEY_POINTS.length, 3);
-    assert.equal(WAGE_RULE_2027_DESCRIPTION.includes("PERM"), false);
-    assert.equal(
-      WAGE_RULE_2027_KEY_POINTS.some((point) =>
-        `${point.title} ${point.body}`.toUpperCase().includes("PERM")
-      ),
-      false
-    );
-    assert.equal(WAGE_RULE_2027_DATA_NOTICE.caveatBody.toUpperCase().includes("PERM"), false);
-    assert.ok(WAGE_RULE_2027_DATA_NOTICE.intro.includes("FLAG system"));
+  it("stays strictly H-1B focused with zero PERM or green card mentions in visible copy", () => {
+    const allCopy = [
+      WAGE_RULE_2027_DESCRIPTION,
+      WAGE_RULE_2027_MODAL_TAKEAWAY,
+      WAGE_RULE_2027_MODAL_DATA_NOTE,
+      WAGE_RULE_2027_DISCLAIMER,
+      ...WAGE_RULE_2027_TLDR.map((i) => `${i.label} ${i.text}`),
+      ...WAGE_RULE_2027_TIMELINE.map((i) => `${i.date} ${i.title} ${i.detail}`),
+      ...WAGE_RULE_2027_AFFECTED,
+      ...WAGE_RULE_2027_NOT_AFFECTED,
+      JSON.stringify(WAGE_RULE_2027_DATA_NOTICE),
+      ...WAGE_RULE_2027_FAQ.map((f) => `${f.q} ${f.a}`),
+    ]
+      .join(" ")
+      .toLowerCase();
+
+    assert.equal(allCopy.includes("perm"), false);
+    assert.equal(allCopy.includes("green card"), false);
+    assert.equal(allCopy.includes("eb-2"), false);
+    assert.equal(allCopy.includes("eb-3"), false);
+    assert.ok(WAGE_RULE_2027_FAQ.length >= 5);
     assert.ok(WAGE_RULE_2027_DISCLAIMER.includes("not automatically downgraded by one tier"));
-    assert.ok(WAGE_RULE_2027_DISCLAIMER.includes("March 2027 H-1B registrations"));
   });
 });

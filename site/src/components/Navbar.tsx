@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { Map as MapIcon, Building2, CircleHelp, Megaphone, Menu, X } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useState, useEffect, useRef } from "react";
-import WageRuleTrigger from "@/components/WageRuleTrigger";
+import { WAGE_RULE_2027_PAGE_PATH } from "@/lib/wageRule2027";
 
 const navItems = [
   { path: "/", label: "Wage Map", icon: null },
@@ -101,12 +101,17 @@ export default function Navbar() {
             );
           })}
 
-          <WageRuleTrigger
-            className="ml-1.5 inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border border-amber-300/80 bg-amber-50/90 px-3 py-1.5 text-xs font-bold text-amber-950 transition-colors hover:border-amber-400 hover:bg-amber-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+          <Link
+            href={WAGE_RULE_2027_PAGE_PATH}
+            className={`ml-1.5 inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ${
+              pathname === WAGE_RULE_2027_PAGE_PATH
+                ? "border-amber-400 bg-amber-100 text-amber-950 shadow-sm"
+                : "border-amber-300/80 bg-amber-50/90 text-amber-950 hover:border-amber-400 hover:bg-amber-100"
+            }`}
           >
             <span className="h-1.5 w-1.5 rounded-full bg-amber-500" aria-hidden="true" />
             <span>2027 Wage Rule</span>
-          </WageRuleTrigger>
+          </Link>
         </div>
 
         {/* Mobile Actions */}
@@ -176,13 +181,23 @@ export default function Navbar() {
                 );
               })}
 
-              <WageRuleTrigger
-                onBeforeOpen={() => setMobileMenuOpen(false)}
-                className="mt-1 flex cursor-pointer items-center gap-3 rounded-xl border border-amber-200/80 bg-amber-50/80 px-3.5 py-2.5 text-left text-sm font-semibold text-amber-950 transition-colors hover:bg-amber-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+              <Link
+                href={WAGE_RULE_2027_PAGE_PATH}
+                onClick={() => setMobileMenuOpen(false)}
+                className={`mt-1 flex min-h-[44px] items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 text-left text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ${
+                  pathname === WAGE_RULE_2027_PAGE_PATH
+                    ? "border-amber-400 bg-amber-100 text-amber-950"
+                    : "border-amber-200/80 bg-amber-50/80 text-amber-950 hover:bg-amber-100"
+                }`}
               >
-                <Megaphone className="h-4 w-4 shrink-0 text-amber-700" aria-hidden="true" />
-                <span>2027 Wage Rule Update</span>
-              </WageRuleTrigger>
+                <span className="flex items-center gap-3">
+                  <Megaphone className="h-4 w-4 shrink-0 text-amber-700" aria-hidden="true" />
+                  <span>All about 2027 Wage Rule</span>
+                </span>
+                <span className="rounded-md bg-white/80 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-900">
+                  March Lottery
+                </span>
+              </Link>
             </div>
           </motion.div>
         )}

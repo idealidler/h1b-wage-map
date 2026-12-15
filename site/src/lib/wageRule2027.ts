@@ -1,3 +1,5 @@
+import type { FaqItem } from "./federalRegisterFaq.ts";
+
 export const WAGE_RULE_2027_STORAGE_KEY = "wage-rule-2027-announcement-dismissed";
 export const WAGE_RULE_2027_OPEN_EVENT = "h1b-wage-rule-2027:open";
 
@@ -6,85 +8,161 @@ export function openWageRuleAnnouncement(): void {
   window.dispatchEvent(new CustomEvent(WAGE_RULE_2027_OPEN_EVENT));
 }
 
+export const WAGE_RULE_2027_PAGE_PATH = "/wage-rule-2027";
 export const WAGE_RULE_2027_FEDERAL_REGISTER_URL =
   "https://www.federalregister.gov/documents/2026/12/11/2026-25225/improving-wage-protections-for-the-temporary-and-permanent-employment-of-certain-foreign-nationals";
 
 export interface WagePercentileShift {
   level: "Level I" | "Level II" | "Level III" | "Level IV";
   shortLabel: "L1" | "L2" | "L3" | "L4";
+  lotteryWeight: string;
   currentLabel: string;
   newLabel: string;
   currentValue: number;
   newValue: number;
+  pointJump: number;
 }
 
 export const WAGE_RULE_2027_PERCENTILES: WagePercentileShift[] = [
   {
     level: "Level I",
     shortLabel: "L1",
+    lotteryWeight: "1x entry",
     currentLabel: "17th",
     newLabel: "34th",
     currentValue: 17,
     newValue: 34,
+    pointJump: 17,
   },
   {
     level: "Level II",
     shortLabel: "L2",
+    lotteryWeight: "2x entries",
     currentLabel: "34th",
     newLabel: "52nd",
     currentValue: 34,
     newValue: 52,
+    pointJump: 18,
   },
   {
     level: "Level III",
     shortLabel: "L3",
+    lotteryWeight: "3x entries",
     currentLabel: "50th",
     newLabel: "70th",
     currentValue: 50,
     newValue: 70,
+    pointJump: 20,
   },
   {
     level: "Level IV",
     shortLabel: "L4",
+    lotteryWeight: "4x entries",
     currentLabel: "67th",
     newLabel: "88th",
     currentValue: 67,
     newValue: 88,
+    pointJump: 21,
   },
 ];
 
 export const WAGE_RULE_2027_DESCRIPTION =
-  "The U.S. Department of Labor has finalized a rule increasing prevailing wage thresholds for H-1B sponsorship.";
+  "DOL is raising Level I–IV prevailing wage percentiles starting February 9, 2027, affecting future H-1B filings and March 2027 lottery weighting.";
 
-export const WAGE_RULE_2027_KEY_POINTS = [
+export const WAGE_RULE_2027_MODAL_TAKEAWAY =
+  "Higher wage cutoffs mean the same offered salary could map to a lower wage tier (fewer weighted lottery entries) once DOL publishes revised 2027 wage figures.";
+
+export const WAGE_RULE_2027_MODAL_DATA_NOTE =
+  "Map currently shows active DOL OFLC wages (07/2026–06/2027) until DOL releases revised 2027 occupation and county figures.";
+
+export const WAGE_RULE_2027_TLDR = [
   {
-    title: "Higher salary thresholds:",
-    body: "Employers may need to offer higher salaries to qualify for the same prevailing wage level.",
+    label: "Higher Wage Floors",
+    text: "Starting February 9, 2027, H-1B OEWS prevailing wage cutoffs rise across all four levels (17th–67th up to 34th–88th percentile).",
   },
   {
-    title: "H-1B lottery implications:",
-    body: "The same offered salary could qualify for a lower wage level under the revised wage data, potentially resulting in fewer weighted lottery entries.",
+    label: "March 2027 Lottery Link",
+    text: "If your base salary clears a lower tier under the new cutoffs, you could receive fewer weighted entries (1x–4x) in the FY 2028 cap lottery.",
   },
   {
-    title: "Effective date:",
-    body: "February 9, 2027. The new methodology applies prospectively to qualifying new filings.",
+    label: "What You See Today",
+    text: "Our map still uses active DOL FLAG data (07/2026–06/2027) because DOL has not yet released the updated February 2027 dollar tables.",
   },
 ] as const;
 
+export const WAGE_RULE_2027_TIMELINE = [
+  {
+    date: "Dec 11, 2026",
+    title: "Final DOL Rule Published",
+    detail: "Published in the Federal Register (FR Doc. 2026-25225, 91 FR 82032) updating BLS OEWS wage percentiles.",
+  },
+  {
+    date: "Feb 9, 2027",
+    title: "New Wage Rule Takes Effect",
+    detail: "Revised 34th / 52nd / 70th / 88th percentile floors apply prospectively to new H-1B LCAs filed on or after this date.",
+  },
+  {
+    date: "March 2027",
+    title: "FY 2028 H-1B Cap Registration",
+    detail: "Weighted lottery selection (1x–4x entries) aligns with OEWS wage levels, subject to USCIS implementation and published DOL wage data.",
+  },
+] as const;
+
+export const WAGE_RULE_2027_AFFECTED = [
+  "March 2027 (FY 2028) H-1B cap registrations and cap-subject petitions filed after the new wage data takes effect.",
+  "New H-1B hires and employer transfers (change of employer) requiring a new LCA filed on or after February 9, 2027.",
+  "H-1B extensions, amendments, or worksite location changes that require filing a new LCA on or after February 9, 2027.",
+  "Roles currently sitting near a Level I, II, or III dollar cutoff where the employer plans a new H-1B filing in 2027.",
+] as const;
+
+export const WAGE_RULE_2027_NOT_AFFECTED = [
+  "Already-certified H-1B LCAs submitted before February 9, 2027 remain valid for their certified validity period.",
+  "Already-approved H-1B petitions (or petitions backed by an LCA certified before February 9, 2027) are not reopened or revoked.",
+  "Current H-1B holders do not lose status or automatically require a mid-petition salary increase on February 9, 2027.",
+  "Occupations where offered pay already exceeds the new local threshold—not every role automatically drops a level.",
+] as const;
+
 export const WAGE_RULE_2027_DATA_NOTICE = {
-  heading: "Important Notice About Wage Data",
+  heading: "About the Wage Data Shown on H1B Wage Map Today",
   intro:
-    "This website currently displays prevailing wage data published by the U.S. Department of Labor (DOL) through its FLAG system. The updated wage thresholds under the new DOL rule have been finalized, but the revised occupation- and location-specific wage figures have not yet been published.",
+    "This website currently displays prevailing wage data published by the U.S. Department of Labor (DOL) through its FLAG system (07/2026–06/2027 series). The updated wage thresholds under the new DOL rule have been finalized, but revised occupation- and county-specific dollar figures have not yet been published.",
   effectiveDateLead: "The new rule takes effect on ",
   effectiveDateHighlight: "February 9, 2027",
   effectiveDateTail:
-    ". DOL is expected to provide updated wage data and implementation guidance ahead of or in connection with the effective date.",
+    ". DOL is expected to publish updated FLAG wage data and implementation guidance ahead of or in connection with the effective date.",
   interimNote:
-    "Until the updated data becomes available, wage estimates displayed on this website continue to reflect the currently published DOL dataset.",
+    "Until updated dollar tables are released, estimates on this website continue to reflect the currently published DOL dataset.",
   caveatLabel: "Please note:",
   caveatBody:
-    "Results based on the current wage data may differ from the revised wage thresholds applicable to future H-1B filings.",
+    "Results based on current wage data may differ from the revised wage thresholds applicable to future H-1B filings.",
 } as const;
 
 export const WAGE_RULE_2027_DISCLAIMER =
-  "Wage levels are not automatically downgraded by one tier. Actual classification depends on the occupation, geographic location, applicable wage data and job requirements. The impact on March 2027 H-1B registrations depends on the applicable USCIS implementation and wage data.";
+  "Wage levels are not automatically downgraded by one tier. Actual classification depends on your SOC occupation, county wage distribution, applicable DOL wage data, and job requirements. Exact impact on March 2027 H-1B registrations also depends on USCIS implementation and published FLAG figures.";
+
+export const WAGE_RULE_2027_FAQ: FaqItem[] = [
+  {
+    q: "Does my H-1B wage level automatically drop by one tier on February 9, 2027?",
+    a: "No. While Level I moves to the current Level II percentile (34th), new Level II (52nd) sits slightly above old Level III (50th), and new Level III (70th) sits above old Level IV (67th). Because dollar jumps vary by occupation and county pay spread, your tier must be checked against the published dollar threshold for your exact SOC and location.",
+  },
+  {
+    q: "How does this affect the March 2027 (FY 2028) H-1B lottery?",
+    a: "USCIS weights H-1B cap registrations from 1 entry (Level I) up to 4 entries (Level IV) based on the highest OEWS wage level your offered base salary meets or exceeds. Because the rule takes effect February 9, 2027—right before March 2027 registration—higher wage floors mean the same salary may qualify for fewer lottery entries unless offered pay increases.",
+  },
+  {
+    q: "Does this affect my current H-1B job or force an immediate raise on February 9, 2027?",
+    a: "No. The rule applies prospectively only. Already-certified H-1B LCAs and approved H-1B petitions from before February 9, 2027 remain valid. The new thresholds only apply when your employer files a new H-1B LCA (such as for a transfer, cap petition, extension, or worksite change) on or after February 9, 2027.",
+  },
+  {
+    q: "When will H1B Wage Map update with the new dollar amounts?",
+    a: "DOL has finalized the percentile formula in Federal Register Document 2026-25225, but has not yet released the occupation-by-county dollar files in its FLAG system. As soon as DOL publishes the updated wage dataset around February 2027, H1B Wage Map will update the county calculations.",
+  },
+  {
+    q: "How can I prepare today using H1B Wage Map?",
+    a: "Look up your official SOC code (or find it from historical company filings on Find SOC by Employer) and check your current county thresholds on the Wage Map. Compare your base salary against today's Level II (34th) and Level III (50th) benchmarks to gauge how close your pay sits to future boundaries.",
+  },
+  {
+    q: "What happens if an H-1B registration lists multiple worksites or a salary range?",
+    a: "Under the H-1B weighted selection rule, employers must use the bottom of any salary range and the lowest qualifying OEWS wage level across all intended work locations. Once selected, the final H-1B petition must match the SOC code, location, and at least the wage level stated on the registration.",
+  },
+];
