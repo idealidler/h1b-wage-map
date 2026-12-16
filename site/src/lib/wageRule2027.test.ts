@@ -12,6 +12,7 @@ import {
   WAGE_RULE_2027_NOT_AFFECTED,
   WAGE_RULE_2027_PAGE_PATH,
   WAGE_RULE_2027_PERCENTILES,
+  WAGE_RULE_2027_RULE_OF_THUMB,
   WAGE_RULE_2027_TIMELINE,
   WAGE_RULE_2027_TLDR,
 } from "./wageRule2027.ts";
@@ -45,6 +46,7 @@ describe("H-1B Wage Rule 2027 content", () => {
       ...WAGE_RULE_2027_TIMELINE.map((i) => `${i.date} ${i.title} ${i.detail}`),
       ...WAGE_RULE_2027_AFFECTED,
       ...WAGE_RULE_2027_NOT_AFFECTED,
+      ...WAGE_RULE_2027_RULE_OF_THUMB.map((r) => `${r.future} ${r.estimate} ${r.note}`),
       JSON.stringify(WAGE_RULE_2027_DATA_NOTICE),
       ...WAGE_RULE_2027_FAQ.map((f) => `${f.q} ${f.a}`),
     ]

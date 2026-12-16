@@ -26,6 +26,7 @@ import {
   WAGE_RULE_2027_FEDERAL_REGISTER_URL,
   WAGE_RULE_2027_NOT_AFFECTED,
   WAGE_RULE_2027_PERCENTILES,
+  WAGE_RULE_2027_RULE_OF_THUMB,
   WAGE_RULE_2027_TIMELINE,
   WAGE_RULE_2027_TLDR,
 } from "@/lib/wageRule2027";
@@ -157,45 +158,117 @@ export default function WageRule2027Page() {
             </div>
           </div>
 
-          <div className="divide-y divide-[var(--border-subtle)] rounded-xl border border-[var(--border-subtle)] bg-white">
-            {WAGE_RULE_2027_PERCENTILES.map((row) => (
-              <div
-                key={row.level}
-                className="flex flex-col gap-2.5 p-3.5 sm:grid sm:grid-cols-[150px_145px_minmax(0,1fr)_88px] sm:items-center sm:gap-4 sm:px-5 sm:py-4"
-              >
-                <div className="flex items-center justify-between sm:block">
-                  <div>
-                    <p className="text-sm font-bold text-[var(--foreground)]">{row.level}</p>
-                    <p className="text-[11px] font-semibold text-[var(--foreground-muted)]">{row.lotteryWeight}</p>
+          <div className="overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-white">
+            {/* Scale Header (0th to 100th percentile reference) */}
+            <div className="hidden sm:grid sm:grid-cols-[132px_185px_minmax(0,1fr)_84px] sm:items-center sm:gap-5 border-b border-[var(--border-subtle)] bg-[var(--background-alt)] px-5 py-2 text-[10px] font-bold uppercase tracking-wider text-[var(--foreground-muted)]">
+              <span>Wage Tier</span>
+              <span>Percentile Shift</span>
+              <div className="flex items-center justify-between font-mono">
+                <span>0th</span>
+                <span>25th</span>
+                <span className="text-[var(--foreground)]">50th (Median)</span>
+                <span>75th</span>
+                <span>100th</span>
+              </div>
+              <span className="text-right">Increase</span>
+            </div>
+
+            <div className="divide-y divide-[var(--border-subtle)]">
+              {WAGE_RULE_2027_PERCENTILES.map((row) => (
+                <div
+                  key={row.level}
+                  className="flex flex-col gap-3 p-3.5 sm:grid sm:grid-cols-[132px_185px_minmax(0,1fr)_84px] sm:items-center sm:gap-5 sm:px-5 sm:py-4"
+                >
+                  <div className="flex items-center justify-between sm:block">
+                    <div>
+                      <p className="text-sm font-bold text-[var(--foreground)]">{row.level}</p>
+                      <p className="text-[11px] font-semibold text-[var(--foreground-muted)]">{row.lotteryWeight}</p>
+                    </div>
+                    <span className="rounded-md bg-[var(--brand-primary-muted)] px-2 py-0.5 font-mono text-xs font-bold text-[var(--brand-primary)] sm:hidden">
+                      +{row.pointJump} pts
+                    </span>
                   </div>
-                  <span className="rounded-md bg-[var(--brand-primary-muted)] px-2 py-0.5 font-mono text-xs font-bold text-[var(--brand-primary)] sm:hidden">
+
+                  <div className="flex items-center gap-1.5 whitespace-nowrap font-mono text-xs sm:text-[13px]">
+                    <span className="font-semibold text-[var(--foreground-muted)]">{row.currentLabel}</span>
+                    <ArrowRight className="h-3.5 w-3.5 shrink-0 text-[var(--foreground-muted)]" aria-hidden="true" />
+                    <span className="font-bold text-[var(--brand-primary)]">{row.newLabel}</span>
+                    <span className="text-[11px] font-sans font-medium text-[var(--foreground-muted)]">
+                      percentile
+                    </span>
+                  </div>
+
+                  {/* Dual Comparison Bars with 50th-percentile guide line */}
+                  <div className="relative space-y-1.5" aria-hidden="true">
+                    <div
+                      className="pointer-events-none absolute inset-y-0 left-1/2 z-10 border-l border-dashed border-slate-300"
+                    />
+                    <div className="flex items-center gap-2">
+                      <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-slate-100">
+                        <div
+                          className="h-full rounded-full bg-slate-400"
+                          style={{ width: `${row.currentValue}%` }}
+                        />
+                      </div>
+                      <span className="w-8 text-right font-mono text-[10px] font-semibold text-[var(--foreground-muted)] sm:hidden">
+                        {row.currentLabel}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-slate-100">
+                        <div
+                          className="h-full rounded-full bg-[var(--brand-primary)]"
+                          style={{ width: `${row.newValue}%` }}
+                        />
+                      </div>
+                      <span className="w-8 text-right font-mono text-[10px] font-bold text-[var(--brand-primary)] sm:hidden">
+                        {row.newLabel}
+                      </span>
+                    </div>
+                  </div>
+
+                  <span className="hidden justify-self-end rounded-md bg-[var(--brand-primary-muted)] px-2.5 py-1 font-mono text-xs font-bold text-[var(--brand-primary)] sm:inline-block">
                     +{row.pointJump} pts
                   </span>
                 </div>
+              ))}
+            </div>
+          </div>
 
-                <div className="flex items-center gap-2 font-mono text-sm">
-                  <span className="font-semibold text-[var(--foreground-muted)]">{row.currentLabel}</span>
-                  <ArrowRight className="h-3.5 w-3.5 text-[var(--foreground-muted)]" aria-hidden="true" />
-                  <span className="font-bold text-[var(--brand-primary)]">{row.newLabel}</span>
-                  <span className="text-xs font-medium text-[var(--foreground-muted)]">percentile</span>
-                </div>
-
-                <div className="relative h-2.5 w-full rounded-full bg-slate-100" aria-hidden="true">
-                  <div
-                    className="absolute inset-y-0 left-0 rounded-full bg-[var(--brand-primary)]"
-                    style={{ width: `${row.newValue}%` }}
-                  />
-                  <div
-                    className="absolute inset-y-0 left-0 rounded-full bg-slate-300"
-                    style={{ width: `${row.currentValue}%` }}
-                  />
-                </div>
-
-                <span className="hidden justify-self-end rounded-md bg-[var(--brand-primary-muted)] px-2.5 py-1 font-mono text-xs font-bold text-[var(--brand-primary)] sm:inline-block">
-                  +{row.pointJump} pts
-                </span>
+          {/* Practical Rule of Thumb Card */}
+          <div className="rounded-xl border border-blue-200/80 bg-[var(--brand-primary-muted)]/45 p-4 space-y-3">
+            <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--brand-primary)]">
+                  Rule of Thumb &middot; Rough Estimate Only
+                </p>
+                <h3 className="text-sm font-bold text-[var(--foreground)] sm:text-base">
+                  How to estimate future 2027 levels using today&apos;s Wage Map
+                </h3>
               </div>
-            ))}
+              <span className="self-start rounded-md border border-blue-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-[var(--foreground-muted)] sm:self-auto">
+                Not official 2027 numbers
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
+              {WAGE_RULE_2027_RULE_OF_THUMB.map((tip) => (
+                <div
+                  key={tip.future}
+                  className="rounded-xl border border-blue-200/70 bg-white px-3.5 py-2.5 shadow-2xs"
+                >
+                  <p className="font-mono text-[11px] font-bold text-[var(--brand-primary)]">{tip.future}</p>
+                  <p className="mt-1 text-xs font-bold text-[var(--foreground)]">{tip.estimate}</p>
+                  <p className="mt-0.5 text-[11px] font-medium leading-snug text-[var(--foreground-muted)]">
+                    {tip.note}
+                  </p>
+                </div>
+              ))}
+            </div>
+
+            <p className="text-[11px] font-medium leading-relaxed text-[var(--foreground-muted)]">
+              <strong className="font-bold text-[var(--foreground)]">Estimate tip:</strong> Check your role on the map today—if your salary clears <strong className="text-[var(--foreground)]">Level III</strong> today, it gives you a rough ballpark around future <strong className="text-[var(--foreground)]">Level II</strong> until DOL publishes official February 2027 dollar tables.
+            </p>
           </div>
 
           <p className="rounded-xl border border-amber-200/80 bg-amber-50/75 px-3.5 py-2.5 text-xs font-medium leading-relaxed text-amber-950">

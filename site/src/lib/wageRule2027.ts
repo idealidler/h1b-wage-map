@@ -140,6 +140,29 @@ export const WAGE_RULE_2027_DATA_NOTICE = {
 export const WAGE_RULE_2027_DISCLAIMER =
   "Wage levels are not automatically downgraded by one tier. Actual classification depends on your SOC occupation, county wage distribution, applicable DOL wage data, and job requirements. Exact impact on March 2027 H-1B registrations also depends on USCIS implementation and published FLAG figures.";
 
+export const WAGE_RULE_2027_RULE_OF_THUMB = [
+  {
+    future: "Feb 2027 Level I (34th)",
+    estimate: "≈ Today's Level II (34th) on the map",
+    note: "Exact percentile match today (same 34th percentile anchor).",
+  },
+  {
+    future: "Feb 2027 Level II (52nd)",
+    estimate: "Slightly above Today's Level III (50th)",
+    note: "Crosses just past the local median salary.",
+  },
+  {
+    future: "Feb 2027 Level III (70th)",
+    estimate: "Slightly above Today's Level IV (67th)",
+    note: "Requires pay above what clears Level IV today.",
+  },
+  {
+    future: "Feb 2027 Level IV (88th)",
+    estimate: "Well above Today's Level IV (67th)",
+    note: "No direct column today; significantly higher top-tier cutoff.",
+  },
+] as const;
+
 export const WAGE_RULE_2027_FAQ: FaqItem[] = [
   {
     q: "Does my H-1B wage level automatically drop by one tier on February 9, 2027?",
