@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { Map as MapIcon, Building2, CircleHelp, Megaphone, Menu, X } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useState, useEffect, useRef } from "react";
+import BrandMark from "@/components/BrandMark";
 import { WAGE_RULE_2027_PAGE_PATH } from "@/lib/wageRule2027";
 
 const navItems = [
@@ -56,9 +57,7 @@ export default function Navbar() {
           className="flex items-center gap-2.5 group rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)]"
           title="Interactive Salary Explorer"
         >
-          <div className="bg-[var(--foreground)] p-1.5 rounded-lg shadow-[0_2px_10px_rgba(15,23,42,0.2)] group-hover:scale-105 transition-transform duration-300">
-            <MapIcon className="w-4 h-4 text-white" aria-hidden="true" />
-          </div>
+          <BrandMark className="h-7 w-7 shrink-0 rounded-lg shadow-[0_2px_10px_rgba(15,23,42,0.2)] transition-transform duration-300 group-hover:scale-105" />
           <span className="whitespace-nowrap text-lg font-bold text-[var(--foreground)] tracking-tight">
             H1B Wage<span className="text-[var(--foreground-muted)] font-medium">Map</span>
           </span>

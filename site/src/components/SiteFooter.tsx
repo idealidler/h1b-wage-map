@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { ExternalLink, Github, Linkedin, Map as MapIcon } from "lucide-react";
+import { ExternalLink, Github, Linkedin } from "lucide-react";
+import BrandMark from "@/components/BrandMark";
 import { WAGE_RULE_2027_PAGE_PATH } from "@/lib/wageRule2027";
 
 const POPULAR_SOCS = [
@@ -17,9 +18,7 @@ export default function SiteFooter() {
           {/* Brand & Data Context */}
           <div className="space-y-2.5">
             <Link href="/" className="inline-flex items-center gap-2 text-sm font-bold text-[var(--foreground)]">
-              <span className="bg-[var(--foreground)] p-1 rounded-md">
-                <MapIcon className="w-3.5 h-3.5 text-white" aria-hidden="true" />
-              </span>
+              <BrandMark className="h-6 w-6 shrink-0 rounded-md" />
               <span>
                 H1B Wage<span className="text-[var(--foreground-muted)] font-medium">Map</span>
               </span>
