@@ -1032,7 +1032,7 @@ export default function WageMap({ socCode, jobTitle, userSalary }: { socCode: st
                       activePopupHasValidProjected && effectiveSalary > 0 && (
                         <div className="mt-2.5 flex items-center justify-between gap-2 rounded-lg border border-blue-200/80 bg-[var(--brand-primary-muted)]/35 px-2.5 py-1.5 text-[11px] font-bold">
                           <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--brand-primary)]">
-                            Estimated Tier
+                            New Est. Tier
                           </span>
                           <span className={`inline-flex items-center gap-1 rounded px-1.5 py-0.5 border ${getTierBadgeStyle(activePopupProjectedLevel)}`}>
                             {getWageLevelOdds(activePopupProjectedLevel)
@@ -1049,7 +1049,7 @@ export default function WageMap({ socCode, jobTitle, userSalary }: { socCode: st
                           </span>
                           <ArrowRight className="h-3 w-3 shrink-0 text-[var(--foreground-muted)]" aria-hidden="true" />
                           <span className={`inline-flex items-center gap-1 rounded px-1.5 py-0.5 border whitespace-nowrap ${getTierBadgeStyle(activePopupProjectedLevel)}`}>
-                            {getWageLevelOdds(activePopupProjectedLevel) ? `Estimated: L${activePopupProjectedLevel} (${getWageLevelOdds(activePopupProjectedLevel)!.estOdds})` : "Estimated: <L1"}
+                            {getWageLevelOdds(activePopupProjectedLevel) ? `New Est.: L${activePopupProjectedLevel} (${getWageLevelOdds(activePopupProjectedLevel)!.estOdds})` : "New Est.: <L1"}
                           </span>
                         </div>
                       )
@@ -1065,7 +1065,7 @@ export default function WageMap({ socCode, jobTitle, userSalary }: { socCode: st
                             <span className="w-[62px] text-right">Current</span>
                           )}
                           {activePopupHasValidProjected && (
-                            <span className="w-[68px] text-right text-[var(--brand-primary)]">Estimated</span>
+                            <span className="w-[68px] text-right text-[var(--brand-primary)]">New Est.</span>
                           )}
                         </div>
                       </div>
@@ -1149,8 +1149,8 @@ export default function WageMap({ socCode, jobTitle, userSalary }: { socCode: st
                         style={{ backgroundColor: getSolidTierColor(selectedCountyProjectedLevel) }}
                       >
                         {getWageLevelOdds(selectedCountyProjectedLevel)
-                          ? `Estimated: L${selectedCountyProjectedLevel} (${getWageLevelOdds(selectedCountyProjectedLevel)!.estOdds})`
-                          : "Estimated: <L1"}
+                          ? `New Est.: L${selectedCountyProjectedLevel} (${getWageLevelOdds(selectedCountyProjectedLevel)!.estOdds})`
+                          : "New Est.: <L1"}
                       </span>
                     )
                   ) : !selectedHasValidWages ? (
@@ -1175,8 +1175,8 @@ export default function WageMap({ socCode, jobTitle, userSalary }: { socCode: st
                             style={{ backgroundColor: getSolidTierColor(selectedCountyProjectedLevel) }}
                           >
                             {getWageLevelOdds(selectedCountyProjectedLevel)
-                              ? `Estimated: L${selectedCountyProjectedLevel} (${getWageLevelOdds(selectedCountyProjectedLevel)!.estOdds})`
-                              : "Estimated: <L1"}
+                              ? `New Est.: L${selectedCountyProjectedLevel} (${getWageLevelOdds(selectedCountyProjectedLevel)!.estOdds})`
+                              : "New Est.: <L1"}
                           </span>
                         </>
                       )}
@@ -1251,7 +1251,7 @@ export default function WageMap({ socCode, jobTitle, userSalary }: { socCode: st
                         </p>
                         {selectedHasValidProjected && projAmount > 0 && (
                           <p className="font-mono text-[9px] font-semibold text-[var(--brand-primary)]">
-                            Est: ${Math.round(projAmount / 1000)}k
+                            New Est. ${Math.round(projAmount / 1000)}k
                           </p>
                         )}
                       </>
@@ -1336,7 +1336,7 @@ export default function WageMap({ socCode, jobTitle, userSalary }: { socCode: st
                   <div className="flex flex-col gap-2 rounded-2xl border border-blue-200/90 bg-[var(--brand-primary-muted)]/35 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
                     <div>
                       <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--brand-primary)]">
-                        Estimated Feb 9, 2027 (Projected)
+                        New Est. Feb 9, 2027 (Projected)
                       </p>
                       <p className="mt-0.5 text-lg font-bold text-[var(--foreground)]">
                         {getWageLevelOdds(selectedCountyProjectedLevel)?.label ?? "Below Estimated Level I"}
@@ -1380,7 +1380,7 @@ export default function WageMap({ socCode, jobTitle, userSalary }: { socCode: st
                     {/* Estimated Feb 2027 */}
                     <div className="rounded-xl border border-blue-200/90 bg-white px-3.5 py-2.5">
                       <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--brand-primary)]">
-                        Estimated (Feb 9, 2027 Rule)
+                        New Est. (Feb 9, 2027 Rule)
                       </p>
                       {selectedHasValidProjected ? (
                         <div className="mt-1 flex flex-wrap items-baseline justify-between gap-2">
@@ -1502,7 +1502,7 @@ export default function WageMap({ socCode, jobTitle, userSalary }: { socCode: st
                           {selectedHasValidProjected && tier.proj > 0 && (
                             <div className="mt-1.5 flex flex-col gap-0.5 border-t border-[var(--border-subtle)]/80 pt-1.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-1">
                               <span className="text-[10px] font-semibold text-[var(--foreground-muted)] whitespace-nowrap">
-                                Estimated
+                                New Est.
                               </span>
                               <span className="font-mono text-xs font-bold text-[var(--brand-primary)] whitespace-nowrap">
                                 ${tier.proj.toLocaleString()}{" "}
@@ -1529,7 +1529,7 @@ export default function WageMap({ socCode, jobTitle, userSalary }: { socCode: st
                           )}
                           {isQualifiedProjected && (
                             <span className="rounded bg-[var(--brand-primary)] px-1.5 py-0.5 text-[9px] font-bold text-white">
-                              Estimated
+                              New Est.
                             </span>
                           )}
                         </div>
@@ -1568,7 +1568,7 @@ export default function WageMap({ socCode, jobTitle, userSalary }: { socCode: st
             <div className="mt-3.5 flex items-start gap-2 rounded-xl border border-amber-200/80 bg-amber-50/55 px-3 py-2 text-[11px] font-medium leading-relaxed text-amber-950">
               <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-700" aria-hidden="true" />
               <p>
-                <strong className="font-bold">Projection notice:</strong> &ldquo;Estimated&rdquo; Feb 2027 dollar floors are modeled from DOL&apos;s published 2026–27 OEWS dataset using a truncated log-normal inversion to the new 34th / ~52nd / ~70th / 88th percentile anchors (FR Doc. 2026-25225). Lottery percentages reuse DHS&apos;s baseline per-tier odds (~61% / ~46% / ~30% / ~15%); actual FY 2028 pool-wide odds will vary with total registrations and employer offers.{" "}
+                <strong className="font-bold">Projection notice:</strong> &ldquo;New Est.&rdquo; Feb 2027 dollar floors are modeled from DOL&apos;s published 2026–27 OEWS dataset using a truncated log-normal inversion to the new 34th / ~52nd / ~70th / 88th percentile anchors (FR Doc. 2026-25225). Lottery percentages reuse DHS&apos;s baseline per-tier odds (~61% / ~46% / ~30% / ~15%); actual FY 2028 pool-wide odds will vary with total registrations and employer offers.{" "}
                 <Link href="/wage-rule-2027" className="font-bold text-[var(--brand-primary)] underline underline-offset-2">
                   Read rule details &amp; model
                 </Link>
@@ -1671,7 +1671,7 @@ function LevelRow({
             <span className="text-[9px] font-bold uppercase tracking-wide text-[var(--foreground)]">Now</span>
           )}
           {isProjectedActive && (
-            <span className="text-[9px] font-bold uppercase tracking-wide text-[var(--brand-primary)]">Estimated</span>
+            <span className="text-[9px] font-bold uppercase tracking-wide text-[var(--brand-primary)]">New Est.</span>
           )}
         </div>
         <div className="flex items-center gap-3 font-mono text-[11px]">
