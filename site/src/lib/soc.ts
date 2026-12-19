@@ -9,12 +9,42 @@ export interface WageThresholds {
   l4: number;
 }
 
-export const WAGE_LEVEL_ODDS: Record<1 | 2 | 3 | 4, { label: string; entries: number; estOdds: string }> = {
-  4: { label: "Level IV", entries: 4, estOdds: "~61%" },
-  3: { label: "Level III", entries: 3, estOdds: "~46%" },
-  2: { label: "Level II", entries: 2, estOdds: "~30%" },
-  1: { label: "Level I", entries: 1, estOdds: "~15%" },
+export const WAGE_LEVEL_ODDS: Record<1 | 2 | 3 | 4, { label: string; shortLabel: string; entries: number; estOdds: string; oddsPct: number }> = {
+  4: { label: "Level IV", shortLabel: "L4", entries: 4, estOdds: "~61%", oddsPct: 61 },
+  3: { label: "Level III", shortLabel: "L3", entries: 3, estOdds: "~46%", oddsPct: 46 },
+  2: { label: "Level II", shortLabel: "L2", entries: 2, estOdds: "~30%", oddsPct: 30 },
+  1: { label: "Level I", shortLabel: "L1", entries: 1, estOdds: "~15%", oddsPct: 15 },
 };
+
+export function getWageLevelOdds(level: 0 | 1 | 2 | 3 | 4) {
+  return level === 0 ? null : WAGE_LEVEL_ODDS[level];
+}
+
+export type WageImpactBucket =
+  | "holds"
+  | "drop1"
+  | "drop2plus"
+  | "dropsBelowL1"
+  | "belowCurrentL1"
+  | "unavailable";
+
+export interface WageLevelComparison {
+  currentLevel: 0 | 1 | 2 | 3 | 4;
+  projectedLevel: 0 | 1 | 2 | 3 | 4;
+  levelDelta: number;
+  entriesDelta: number;
+  oddsPctDelta: number;
+  impactBucket: WageImpactBucket;
+}
+
+export interface WageImpactSummary {
+  totalCounties: number;
+  holds: number;
+  drop1: number;
+  drop2plus: number;
+  dropsBelowL1: number;
+  belowCurrentL1: number;
+}
 
 export interface WageDistributionSummary {
   totalCounties: number;
@@ -147,6 +177,96 @@ export function summarizeWageDistribution(
   }
 
   return summary;
+}
+
+/** Compares a salary's current OEWS wage level against its projected Feb 2027 level. */
+export function compareWageLevels(
+  salary: number,
+  currentThresholds: WageThresholds,
+  projectedThresholds: WageThresholds
+): WageLevelComparison {
+  if (
+    !Number.isFinite(salary) ||
+    salary <= 0 ||
+    !hasValidWageThresholds(currentThresholds) ||
+    !hasValidWageThresholds(projectedThresholds)
+  ) {
+    return {
+      currentLevel: 0,
+      projectedLevel: 0,
+      levelDelta: 0,
+      entriesDelta: 0,
+      oddsPctDelta: 0,
+      impactBucket: "unavailable",
+    };
+  }
+
+  const currentLevel = getWageLevel(salary, currentThresholds);
+  const projectedLevel = getWageLevel(salary, projectedThresholds);
+  const currentOdds = getWageLevelOdds(currentLevel)?.oddsPct ?? 0;
+  const projectedOdds = getWageLevelOdds(projectedLevel)?.oddsPct ?? 0;
+
+  let impactBucket: WageImpactBucket;
+  if (currentLevel === 0) {
+    impactBucket = "belowCurrentL1";
+  } else if (projectedLevel === 0) {
+    impactBucket = "dropsBelowL1";
+  } else if (projectedLevel >= currentLevel) {
+    impactBucket = "holds";
+  } else if (currentLevel - projectedLevel === 1) {
+    impactBucket = "drop1";
+  } else {
+    impactBucket = "drop2plus";
+  }
+
+  return {
+    currentLevel,
+    projectedLevel,
+    levelDelta: projectedLevel - currentLevel,
+    entriesDelta: projectedLevel - currentLevel,
+    oddsPctDelta: projectedOdds - currentOdds,
+    impactBucket,
+  };
+}
+
+/** Counts how many counties fall into each Feb 2027 tier-change bucket for a given salary. */
+export function summarizeWageImpact(
+  salary: number,
+  currentMap: Record<string, WageThresholds>,
+  projectedMap: Record<string, WageThresholds>
+): WageImpactSummary {
+  const summary: WageImpactSummary = {
+    totalCounties: 0,
+    holds: 0,
+    drop1: 0,
+    drop2plus: 0,
+    dropsBelowL1: 0,
+    belowCurrentL1: 0,
+  };
+
+  for (const [fips, currentThresholds] of Object.entries(currentMap)) {
+    const projectedThresholds = findCountyWagesByFips(projectedMap, fips);
+    if (!projectedThresholds) continue;
+    if (!hasValidWageThresholds(currentThresholds) || !hasValidWageThresholds(projectedThresholds)) continue;
+
+    summary.totalCounties += 1;
+    const comparison = compareWageLevels(salary, currentThresholds, projectedThresholds);
+    if (comparison.impactBucket === "holds") summary.holds += 1;
+    else if (comparison.impactBucket === "drop1") summary.drop1 += 1;
+    else if (comparison.impactBucket === "drop2plus") summary.drop2plus += 1;
+    else if (comparison.impactBucket === "dropsBelowL1") summary.dropsBelowL1 += 1;
+    else summary.belowCurrentL1 += 1;
+  }
+
+  return summary;
+}
+
+/** Computes a compact rounded percentage increase string (e.g. "+22%"). */
+export function formatThresholdIncreasePct(current: number, projected: number): string {
+  if (!Number.isFinite(current) || !Number.isFinite(projected) || current <= 0) return "";
+  const pct = Math.round(((projected - current) / current) * 100);
+  if (pct === 0) return "0%";
+  return pct > 0 ? `+${pct}%` : `${pct}%`;
 }
 
 /**

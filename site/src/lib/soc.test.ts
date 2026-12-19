@@ -1,8 +1,10 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import {
+  compareWageLevels,
   findCountyWagesByFips,
   formatSocCode,
+  formatThresholdIncreasePct,
   getBaseSocCode,
   getEmployerShardKey,
   getEmployerYearlyTrend,
@@ -11,6 +13,7 @@ import {
   hasValidWageThresholds,
   scopeEmployerSocOption,
   summarizeWageDistribution,
+  summarizeWageImpact,
 } from "./soc.ts";
 
 describe("SOC and wage helpers", () => {
@@ -141,5 +144,93 @@ describe("SOC and wage helpers", () => {
       { year: 2025, filings: 0 },
       { year: 2024, filings: 4 },
     ]);
+  });
+
+  it("compares current and projected Feb 2027 wage levels and impact buckets", () => {
+    const current = { l1: 100000, l2: 125000, l3: 150000, l4: 175000 };
+    const projected = { l1: 124000, l2: 153000, l3: 182000, l4: 211000 };
+
+    // Holds Level IV
+    assert.deepEqual(compareWageLevels(220000, current, projected), {
+      currentLevel: 4,
+      projectedLevel: 4,
+      levelDelta: 0,
+      entriesDelta: 0,
+      oddsPctDelta: 0,
+      impactBucket: "holds",
+    });
+
+    // Drops 1 tier (L3 46% -> L2 30%)
+    assert.deepEqual(compareWageLevels(160000, current, projected), {
+      currentLevel: 3,
+      projectedLevel: 2,
+      levelDelta: -1,
+      entriesDelta: -1,
+      oddsPctDelta: -16,
+      impactBucket: "drop1",
+    });
+
+    // Drops 2 tiers (L4 61% -> L2 30%)
+    assert.deepEqual(compareWageLevels(176000, current, projected), {
+      currentLevel: 4,
+      projectedLevel: 2,
+      levelDelta: -2,
+      entriesDelta: -2,
+      oddsPctDelta: -31,
+      impactBucket: "drop2plus",
+    });
+
+    // Drops below new Level I floor
+    assert.deepEqual(compareWageLevels(110000, current, projected), {
+      currentLevel: 1,
+      projectedLevel: 0,
+      levelDelta: -1,
+      entriesDelta: -1,
+      oddsPctDelta: -15,
+      impactBucket: "dropsBelowL1",
+    });
+
+    // Already below current Level I
+    assert.deepEqual(compareWageLevels(90000, current, projected), {
+      currentLevel: 0,
+      projectedLevel: 0,
+      levelDelta: 0,
+      entriesDelta: 0,
+      oddsPctDelta: 0,
+      impactBucket: "belowCurrentL1",
+    });
+
+    // Invalid salary / missing data
+    assert.equal(compareWageLevels(0, current, projected).impactBucket, "unavailable");
+    assert.equal(compareWageLevels(150000, current, { l1: 0, l2: 0, l3: 0, l4: 0 }).impactBucket, "unavailable");
+  });
+
+  it("summarizes national Feb 2027 county impact buckets and percentage changes", () => {
+    const currentMap = {
+      "06085": { l1: 152796, l2: 187075, l3: 221374, l4: 255652 },
+      "53033": { l1: 111612, l2: 143104, l3: 174595, l4: 206086 },
+      "48113": { l1: 95201, l2: 116896, l3: 138590, l4: 160284 },
+      "00000": { l1: 0, l2: 0, l3: 0, l4: 0 },
+    };
+    const projectedMap = {
+      "06085": { l1: 186289, l2: 225355, l3: 264421, l4: 303487 },
+      "53033": { l1: 140821, l2: 177604, l3: 214386, l4: 251169 },
+      "48113": { l1: 116325, l2: 141085, l3: 165844, l4: 190604 },
+      "00000": { l1: 0, l2: 0, l3: 0, l4: 0 },
+    };
+
+    const summary = summarizeWageImpact(145000, currentMap, projectedMap);
+    assert.deepEqual(summary, {
+      totalCounties: 3,
+      holds: 0,
+      drop1: 2, // 53033: L2->L1, 48113: L3->L2
+      drop2plus: 0,
+      dropsBelowL1: 0,
+      belowCurrentL1: 1, // 06085: below current L1
+    });
+
+    assert.equal(formatThresholdIncreasePct(152796, 186289), "+22%");
+    assert.equal(formatThresholdIncreasePct(100000, 100000), "0%");
+    assert.equal(formatThresholdIncreasePct(0, 100000), "");
   });
 });

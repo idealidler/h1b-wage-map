@@ -400,6 +400,69 @@ export default function WageRule2027Page() {
           </div>
         </section>
 
+        {/* Mathematical Model & Estimated Dataset Methodology */}
+        <section
+          aria-labelledby="projection-model-heading"
+          className="card-container border-l-4 border-l-[var(--brand-primary)] p-5 sm:p-6 space-y-3"
+        >
+          <div className="space-y-1">
+            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--brand-primary)]">
+              Map Estimate Methodology
+            </p>
+            <h2 id="projection-model-heading" className="text-lg font-bold text-[var(--foreground)] sm:text-xl">
+              How Our &ldquo;Est. Feb 2027&rdquo; Wage Dataset Is Modeled
+            </h2>
+            <p className="text-xs font-medium leading-relaxed text-[var(--foreground-muted)] sm:text-[13px]">
+              To help you compare current and projected H-1B tiers before DOL publishes official February 2027 FLAG dollar tables, H1B Wage Map generates a parallel estimated dataset across all 848 SOC codes and 2.65M occupation-county records using a truncated log-normal inversion:
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+            <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--background-alt)] px-3.5 py-3">
+              <p className="font-mono text-[11px] font-bold text-[var(--brand-primary)]">1. Invert 2026–27 OEWS</p>
+              <p className="mt-1 text-xs font-medium leading-snug text-[var(--foreground)]">
+                Recovers each county-role&apos;s log-normal shape (μ, σ) from DOL&apos;s lower-third mean (L1) and upper-two-thirds mean (L4).
+              </p>
+            </div>
+            <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--background-alt)] px-3.5 py-3">
+              <p className="font-mono text-[11px] font-bold text-[var(--brand-primary)]">2. Apply 34th / 88th Floors</p>
+              <p className="mt-1 text-xs font-medium leading-snug text-[var(--foreground)]">
+                Computes projected Level I at the 34th percentile and Level IV at the 88th percentile per FR Doc. 2026-25225.
+              </p>
+            </div>
+            <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--background-alt)] px-3.5 py-3">
+              <p className="font-mono text-[11px] font-bold text-[var(--brand-primary)]">3. INA Equal Thirds</p>
+              <p className="mt-1 text-xs font-medium leading-snug text-[var(--foreground)]">
+                Splits the new spread evenly into Level II (~52nd) and Level III (~70th) using the statutory INA § 212(p)(4) formula.
+              </p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {[
+              { tier: "Level I", delta: "+19.2%", range: "IQR +14.3% to +25.2%" },
+              { tier: "Level II", delta: "+18.1%", range: "IQR +13.6% to +23.3%" },
+              { tier: "Level III", delta: "+17.3%", range: "IQR +13.0% to +22.1%" },
+              { tier: "Level IV", delta: "+16.6%", range: "IQR +12.6% to +21.2%" },
+            ].map((stat) => (
+              <div
+                key={stat.tier}
+                className="rounded-xl border border-[var(--border-subtle)] bg-white px-3 py-2 text-center"
+              >
+                <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--foreground-muted)]">
+                  Median {stat.tier} Shift
+                </p>
+                <p className="mt-0.5 font-mono text-sm font-bold text-[var(--brand-primary)]">{stat.delta}</p>
+                <p className="mt-0.5 text-[10px] font-medium text-[var(--foreground-muted)]">{stat.range}</p>
+              </div>
+            ))}
+          </div>
+
+          <p className="text-[11px] font-medium leading-relaxed text-[var(--foreground-muted)]">
+            <strong className="font-bold text-[var(--foreground)]">Caveat:</strong> Real BLS/OFLC microdata can differ slightly from a log-normal curve in heavily clustered pay bands, and DHS&apos;s baseline per-tier lottery percentages (~61% / ~46% / ~30% / ~15%) will shift in FY 2028 based on total registrations and how employers adjust offered pay.
+          </p>
+        </section>
+
         {/* Practical Q&A Accordion */}
         <section aria-labelledby="wage-rule-faq-heading" className="space-y-4">
           <div className="flex items-center justify-between gap-4">

@@ -19,6 +19,32 @@ GEOGRAPHY_FILE = INPUT_DIR / "Geography.csv"
 OCCUPATION_FILE = INPUT_DIR / "oes_soc_occs.csv"
 FIPS_URL = "https://raw.githubusercontent.com/kjhealy/fips-codes/master/county_fips_master.csv"
 
+# Explicit crosswalk for GeoJSON county FIPS codes that do not inner-join cleanly
+# against kjhealy/fips-codes (legacy CT county boundaries replaced by Planning
+# Regions, renamed/merged AK/SD/VA FIPS, and spacing/accent mismatches in LA/NM).
+LEGACY_AND_UNMATCHED_FIPS_OVERRIDES = [
+    # Connecticut (8 legacy county FIPS -> primary DOL Planning Region area)
+    {"fips": "09001", "Area": "14860", "CountyTownName": "Fairfield County", "StateAb": "CT"},
+    {"fips": "09003", "Area": "25540", "CountyTownName": "Hartford County", "StateAb": "CT"},
+    {"fips": "09005", "Area": "900001", "CountyTownName": "Litchfield County", "StateAb": "CT"},
+    {"fips": "09007", "Area": "25540", "CountyTownName": "Middlesex County", "StateAb": "CT"},
+    {"fips": "09009", "Area": "35300", "CountyTownName": "New Haven County", "StateAb": "CT"},
+    {"fips": "09011", "Area": "35980", "CountyTownName": "New London County", "StateAb": "CT"},
+    {"fips": "09013", "Area": "25540", "CountyTownName": "Tolland County", "StateAb": "CT"},
+    {"fips": "09015", "Area": "900001", "CountyTownName": "Windham County", "StateAb": "CT"},
+    # Alaska (legacy Valdez-Cordova split + Wade Hampton renamed Kusilvak)
+    {"fips": "02261", "Area": "200006", "CountyTownName": "Valdez-Cordova Census Area", "StateAb": "AK"},
+    {"fips": "02270", "Area": "200006", "CountyTownName": "Kusilvak Census Area (Legacy)", "StateAb": "AK"},
+    # Louisiana (LaSalle vs "La Salle" spacing mismatch)
+    {"fips": "22059", "Area": "2200002", "CountyTownName": "LaSalle Parish", "StateAb": "LA"},
+    # New Mexico (Dona Ana vs "Doña Ana" accent mismatch)
+    {"fips": "35013", "Area": "29740", "CountyTownName": "Dona Ana County", "StateAb": "NM"},
+    # South Dakota (Shannon renamed Oglala Lakota; legacy GeoJSON FIPS 46113)
+    {"fips": "46113", "Area": "4600003", "CountyTownName": "Oglala Lakota County (Legacy)", "StateAb": "SD"},
+    # Virginia (Bedford independent city merged into Bedford County; legacy FIPS 51515)
+    {"fips": "51515", "Area": "31340", "CountyTownName": "Bedford City (Legacy)", "StateAb": "VA"},
+]
+
 
 def require_columns(frame, required, source):
     missing = sorted(set(required) - set(frame.columns))
@@ -69,6 +95,24 @@ final_df = pd.merge(
     right_on=['state_name', 'county_name'],
     how='inner'
 )
+
+# Append explicit overrides for CT Planning Regions, renamed/legacy FIPS, and LA/NM mismatches
+existing_pairs = set(zip(final_df['SocCode'].astype(str), final_df['fips'].astype(str).str.zfill(5)))
+override_rows = []
+for ov in LEGACY_AND_UNMATCHED_FIPS_OVERRIDES:
+    area_facts = df_fact[df_fact['Area'] == ov['Area']]
+    for _, fact_row in area_facts.iterrows():
+        pair = (str(fact_row['SocCode']), ov['fips'])
+        if pair in existing_pairs:
+            continue
+        row_dict = fact_row.to_dict()
+        row_dict['fips'] = ov['fips']
+        row_dict['CountyTownName'] = ov['CountyTownName']
+        row_dict['StateAb'] = ov['StateAb']
+        override_rows.append(row_dict)
+if override_rows:
+    final_df = pd.concat([final_df, pd.DataFrame(override_rows)], ignore_index=True)
+    print(f"Applied {len(override_rows)} legacy/unmatched county override records (CT, AK, LA, NM, SD, VA).")
 
 print(f"Total Mapped Records: {len(final_df)}")
 if len(final_df) == 0:

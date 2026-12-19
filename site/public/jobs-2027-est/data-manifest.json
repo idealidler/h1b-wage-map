@@ -1,0 +1,49 @@
+{
+  "dataset": "Estimated Feb 2027 H-1B Prevailing Wages (Projected)",
+  "effective_period": "Projected effective Feb 9, 2027 (FR Doc. 2026-25225)",
+  "is_estimate": true,
+  "base_dataset": "OFLC Wage Year 2026-27",
+  "base_effective_period": "July 2026 - June 2027",
+  "rule_citation": "91 FR 82032 (FR Doc. 2026-25225, published Dec 11, 2026)",
+  "methodology": {
+    "model": "Truncated Log-Normal Inversion + INA 212(p)(4) Equal Thirds",
+    "baseline_lower_tail_share": 0.33,
+    "projected_level1_percentile": 34,
+    "projected_level4_percentile": 88,
+    "projected_level2_approx_percentile": 52,
+    "projected_level3_approx_percentile": 70,
+    "top_code_reference_annual": 239200
+  },
+  "soc_count": 848,
+  "total_records": 2666960,
+  "valid_records": 2629984,
+  "flat_records": 3145,
+  "unique_wage_tuples_solved": 320261,
+  "projected_increase_summary": {
+    "l1": {
+      "mean_pct_increase": 20.58,
+      "median_pct_increase": 19.21,
+      "p25_pct_increase": 14.23,
+      "p75_pct_increase": 25.15
+    },
+    "l2": {
+      "mean_pct_increase": 18.93,
+      "median_pct_increase": 18.06,
+      "p25_pct_increase": 13.54,
+      "p75_pct_increase": 23.24
+    },
+    "l3": {
+      "mean_pct_increase": 17.94,
+      "median_pct_increase": 17.23,
+      "p25_pct_increase": 12.99,
+      "p75_pct_increase": 22.0
+    },
+    "l4": {
+      "mean_pct_increase": 17.24,
+      "median_pct_increase": 16.6,
+      "p25_pct_increase": 12.56,
+      "p75_pct_increase": 21.13
+    }
+  },
+  "generated_at_utc": "2026-12-19T17:50:01.975983+00:00"
+}
