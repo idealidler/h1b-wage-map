@@ -60,6 +60,7 @@ export const metadata: Metadata = {
     title: "H-1B Wage Level Checker & OFLC Wage Map (2026–2027)",
     description:
       "Check H-1B Level 1–4 prevailing wages across US counties, look up SOC codes, and search employer LCA filings.",
+    images: ["/og-image.png"],
   },
 
   robots: {

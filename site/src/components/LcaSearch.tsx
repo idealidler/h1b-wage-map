@@ -1,12 +1,10 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import {
   ArrowLeft,
-  ArrowUpRight,
   Building2,
   CalendarDays,
-  ChevronDown,
   ChevronRight,
   Info,
   Loader2,
@@ -21,23 +19,21 @@ import { useDebounce } from "@/lib/hooks/useDebounce";
 import {
   type EmployerSocOption,
   type ScopedSocOption,
+  foldToAsciiUpper,
   formatSocCode,
   getEmployerShardKey,
   getEmployerYearlyTrend,
   scopeEmployerSocOption,
 } from "@/lib/soc";
+import EmployerTrendChart from "@/components/lca/EmployerTrendChart";
+import EmployerRoleRow, { type TitleInsight } from "@/components/lca/EmployerRoleRow";
+
+const LCA_DATA_VERSION = "2026-q3";
 
 interface CompanyMap {
   [company: string]: {
     [title: string]: EmployerSocOption[];
   };
-}
-
-interface TitleInsight {
-  title: string;
-  options: ScopedSocOption[];
-  totalFilings: number;
-  primaryOption: ScopedSocOption;
 }
 
 type SortMode = "filings" | "alphabetical";
@@ -54,6 +50,8 @@ export default function LcaSearch({
   onSelectSoc,
 }: LcaSearchProps) {
   const router = useRouter();
+  const instanceId = useId();
+  const companyListboxId = `${instanceId}-company-results`;
 
   const [dataCache, setDataCache] = useState<CompanyMap>({});
   const [loadedShards, setLoadedShards] = useState<Set<string>>(new Set());
@@ -73,7 +71,6 @@ export default function LcaSearch({
   const [showTrend, setShowTrend] = useState(false);
   const [trendJobTitle, setTrendJobTitle] = useState<string>("all");
   const [isTrendDropdownOpen, setIsTrendDropdownOpen] = useState(false);
-  const [trendTitleQuery, setTrendTitleQuery] = useState("");
   const [hoveredTrendYear, setHoveredTrendYear] = useState<number | null>(null);
   const [pinnedTrendYear, setPinnedTrendYear] = useState<number | null>(null);
   const [visibleCount, setVisibleCount] = useState(10);
@@ -82,7 +79,6 @@ export default function LcaSearch({
   const trendDropdownRef = useRef<HTMLDivElement>(null);
   const trendChartRef = useRef<HTMLDivElement>(null);
   const companyInputRef = useRef<HTMLInputElement>(null);
-  const companyListboxId = "company-search-results";
 
   const debouncedCompanySearch = useDebounce(companySearch, 200);
   const normalizedCompanySearch = companySearch.trim();
@@ -138,14 +134,16 @@ export default function LcaSearch({
     const key = getEmployerShardKey(query);
     if (loadedShards.has(key)) return;
 
+    let settled = false;
     const startTimer = setTimeout(() => {
+      if (settled) return;
       setLoadingShard(key);
       setCompanyError(null);
     }, 0);
 
     const abortController = new AbortController();
 
-    fetch(`/db/${key}.json?v=2026-q3`, { signal: abortController.signal })
+    fetch(`/db/${key}.json?v=${LCA_DATA_VERSION}`, { signal: abortController.signal })
       .then((res) => {
         if (!res.ok) throw new Error("Failed to load employer data");
         return res.json();
@@ -163,6 +161,8 @@ export default function LcaSearch({
         setCompanyError("Could not load employer data right now. Please try again.");
       })
       .finally(() => {
+        settled = true;
+        clearTimeout(startTimer);
         setLoadingShard((prev) => (prev === key ? null : prev));
       });
 
@@ -180,10 +180,10 @@ export default function LcaSearch({
   const filteredCompanies = useMemo(() => {
     if (!normalizedCompanySearch || normalizedCompanySearch.length < 2) return [];
 
-    const searchUpper = normalizedCompanySearch.toUpperCase();
+    const searchFolded = foldToAsciiUpper(normalizedCompanySearch);
 
     return Object.keys(dataCache)
-      .filter((company) => company.includes(searchUpper))
+      .filter((company) => foldToAsciiUpper(company).includes(searchFolded))
       .map((companyName) => {
         const totalFilings = Object.values(dataCache[companyName]).reduce(
           (acc, titleOptions) => acc + titleOptions.reduce((sum, option) => sum + option.n, 0),
@@ -297,46 +297,40 @@ export default function LcaSearch({
       .sort((a, b) => b.total - a.total || a.title.localeCompare(b.title));
   }, [selectedCompany, dataCache]);
 
-  const filteredTrendTitleOptions = useMemo(() => {
-    const query = trendTitleQuery.trim().toUpperCase();
-    const matches = query
-      ? trendTitleOptions.filter((item) => item.title.includes(query))
-      : trendTitleOptions;
-    return matches.slice(0, 40);
-  }, [trendTitleOptions, trendTitleQuery]);
-
   const trendSeries = useMemo(() => {
     if (!selectedCompany || !dataCache[selectedCompany] || availableYears.length === 0) return [];
     return getEmployerYearlyTrend(dataCache[selectedCompany], availableYears, trendJobTitle);
   }, [selectedCompany, dataCache, availableYears, trendJobTitle]);
-
-  const trendTotal = useMemo(
-    () => trendSeries.reduce((sum, point) => sum + point.filings, 0),
-    [trendSeries]
-  );
 
   const companyAllYearsTotal = useMemo(
     () => trendTitleOptions.reduce((sum, item) => sum + item.total, 0),
     [trendTitleOptions]
   );
 
-  const trendMax = useMemo(
-    () => Math.max(1, ...trendSeries.map((point) => point.filings)),
-    [trendSeries]
-  );
+  const resetTrendState = () => {
+    setShowTrend(false);
+    setTrendJobTitle("all");
+    setIsTrendDropdownOpen(false);
+    setHoveredTrendYear(null);
+    setPinnedTrendYear(null);
+  };
 
   const openCompany = (companyName: string) => {
     setSelectedCompany(companyName);
     setExpandedJob(null);
     setTitleSearch("");
     setSelectedYears([]);
-    setShowTrend(false);
-    setTrendJobTitle("all");
-    setIsTrendDropdownOpen(false);
-    setTrendTitleQuery("");
-    setHoveredTrendYear(null);
+    resetTrendState();
     setCompanySearch("");
     setIsCompanyInputFocused(false);
+  };
+
+  const closeCompany = () => {
+    setSelectedCompany("");
+    setTitleSearch("");
+    setSelectedYears([]);
+    resetTrendState();
+    setExpandedJob(null);
   };
 
   const clearCompanySearch = () => {
@@ -418,7 +412,9 @@ export default function LcaSearch({
                 aria-controls={companyListboxId}
                 aria-autocomplete="list"
                 aria-busy={isSearchingCompanies}
-                aria-activedescendant={activeCompanyIndex >= 0 ? `company-option-${activeCompanyIndex}` : undefined}
+                aria-activedescendant={
+                  activeCompanyIndex >= 0 ? `${instanceId}-company-option-${activeCompanyIndex}` : undefined
+                }
                 aria-describedby={`${inputId}-name-note`}
                 value={companySearch}
                 onChange={(e) => setCompanySearch(e.target.value)}
@@ -461,12 +457,17 @@ export default function LcaSearch({
                     </li>
                   )}
                   {filteredCompanies.length > 0 && !isSearchingCompanies && (
-                    <li className="px-3 pb-1.5 pt-2 text-[10px] font-bold uppercase tracking-widest text-[var(--foreground-muted)]">
+                    <li role="presentation" className="px-3 pb-1.5 pt-2 text-[10px] font-bold uppercase tracking-widest text-[var(--foreground-muted)]">
                       Matching employers
                     </li>
                   )}
                   {filteredCompanies.map((company, index) => (
-                    <li key={company.name} id={`company-option-${index}`} role="option" aria-selected={activeCompanyIndex === index}>
+                    <li
+                      key={company.name}
+                      id={`${instanceId}-company-option-${index}`}
+                      role="option"
+                      aria-selected={activeCompanyIndex === index}
+                    >
                       <button
                         type="button"
                         onClick={() => openCompany(company.name)}
@@ -514,16 +515,7 @@ export default function LcaSearch({
             <div className="min-w-0">
               <button
                 type="button"
-                onClick={() => {
-                  setSelectedCompany("");
-                  setTitleSearch("");
-                  setSelectedYears([]);
-                  setShowTrend(false);
-                  setTrendJobTitle("all");
-                  setIsTrendDropdownOpen(false);
-                  setTrendTitleQuery("");
-                  setExpandedJob(null);
-                }}
+                onClick={closeCompany}
                 className="group mb-2 inline-flex items-center gap-1.5 text-sm font-bold text-[var(--brand-primary)] transition-colors hover:text-[var(--brand-primary-hover)]"
               >
                 <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-0.5" aria-hidden="true" />
@@ -557,306 +549,28 @@ export default function LcaSearch({
 
           <AnimatePresence initial={false}>
             {showTrend && (
-              <motion.section
-                id="historical-filing-trend-panel"
-                role="region"
-                aria-label="Historical filing trend"
-                initial={{ opacity: 0, y: -6 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -6 }}
-                transition={{ duration: 0.18 }}
-              >
-                <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--background-alt)] p-4 sm:p-5 space-y-4">
-                  <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                    <div className="min-w-0">
-                      <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--brand-primary)]">
-                        Historical Filing Trend
-                      </p>
-                      <h4 className="mt-0.5 break-words text-base font-bold text-[var(--foreground)]">
-                        {trendJobTitle === "all" ? "All job titles" : trendJobTitle} &middot;{" "}
-                        <span className="font-mono text-[var(--brand-primary)]">
-                          {trendTotal.toLocaleString()}
-                        </span>{" "}
-                        total filing{trendTotal !== 1 ? "s" : ""}
-                      </h4>
-                    </div>
-
-                    <div className="relative w-full sm:w-80 shrink-0" ref={trendDropdownRef}>
-                      <button
-                        type="button"
-                        aria-expanded={isTrendDropdownOpen}
-                        aria-controls="trend-title-dropdown"
-                        aria-label="Filter trend by job title"
-                        onClick={() => setIsTrendDropdownOpen((prev) => !prev)}
-                        className="flex min-h-11 sm:min-h-10 w-full items-center justify-between gap-2 rounded-xl border border-[var(--border-subtle)] bg-white px-3 py-2 text-left text-xs font-semibold text-[var(--foreground)] transition-colors hover:border-[var(--brand-primary)]"
-                      >
-                        <span className="truncate">
-                          <span className="text-[var(--foreground-muted)] font-bold">Job title: </span>
-                          {trendJobTitle === "all"
-                            ? `All job titles (${companyAllYearsTotal.toLocaleString()})`
-                            : trendJobTitle}
-                        </span>
-                        <ChevronDown
-                          className={`h-4 w-4 shrink-0 text-[var(--foreground-muted)] transition-transform ${
-                            isTrendDropdownOpen ? "rotate-180" : ""
-                          }`}
-                          aria-hidden="true"
-                        />
-                      </button>
-
-                      {isTrendDropdownOpen && (
-                        <div
-                          id="trend-title-dropdown"
-                          className="absolute right-0 top-full z-40 mt-1.5 w-full rounded-xl border border-[var(--border-subtle)] bg-white p-2 shadow-xl"
-                        >
-                          <div className="relative mb-1.5">
-                            <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--foreground-muted)]" aria-hidden="true" />
-                            <input
-                              type="text"
-                              enterKeyHint="search"
-                              autoComplete="off"
-                              autoCorrect="off"
-                              spellCheck={false}
-                              value={trendTitleQuery}
-                              onChange={(e) => setTrendTitleQuery(e.target.value)}
-                              placeholder="Search job titles..."
-                              aria-label="Search job titles in trend dropdown"
-                              className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--background-alt)] py-2 sm:py-1.5 pl-8 pr-3 text-base sm:text-xs font-medium text-[var(--foreground)] outline-none focus:border-[var(--brand-primary)] focus:bg-white"
-                            />
-                          </div>
-                          <ul role="listbox" aria-label="Job titles" className="max-h-[min(240px,35dvh)] overflow-y-auto overscroll-contain divide-y divide-[var(--border-subtle)]">
-                            <li role="option" aria-selected={trendJobTitle === "all"}>
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setTrendJobTitle("all");
-                                  setIsTrendDropdownOpen(false);
-                                  setTrendTitleQuery("");
-                                }}
-                                className={`flex w-full items-center justify-between gap-2 px-2.5 py-2 text-left text-xs transition-colors ${
-                                  trendJobTitle === "all"
-                                    ? "bg-[var(--brand-primary-muted)] font-bold text-[var(--brand-primary)]"
-                                    : "font-semibold text-[var(--foreground)] hover:bg-[var(--background-alt)]"
-                                }`}
-                              >
-                                <span>All job titles</span>
-                                <span className="font-mono text-[11px] text-[var(--foreground-muted)]">
-                                  {companyAllYearsTotal.toLocaleString()}
-                                </span>
-                              </button>
-                            </li>
-                            {filteredTrendTitleOptions.map((item) => (
-                              <li key={item.title} role="option" aria-selected={trendJobTitle === item.title}>
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    setTrendJobTitle(item.title);
-                                    setIsTrendDropdownOpen(false);
-                                    setTrendTitleQuery("");
-                                  }}
-                                  className={`flex w-full items-center justify-between gap-2 px-2.5 py-2 text-left text-xs transition-colors ${
-                                    trendJobTitle === item.title
-                                      ? "bg-[var(--brand-primary-muted)] font-bold text-[var(--brand-primary)]"
-                                      : "font-medium text-[var(--foreground)] hover:bg-[var(--background-alt)]"
-                                  }`}
-                                >
-                                  <span className="truncate">{item.title}</span>
-                                  <span className="shrink-0 font-mono text-[11px] text-[var(--foreground-muted)]">
-                                    {item.total.toLocaleString()}
-                                  </span>
-                                </button>
-                              </li>
-                            ))}
-                            {filteredTrendTitleOptions.length === 0 && (
-                              <li className="px-2.5 py-4 text-center text-xs text-[var(--foreground-muted)]">
-                                No matching job titles
-                              </li>
-                            )}
-                          </ul>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-
-                  {trendSeries.length > 0 && (() => {
-                    const topPadPct = 22;
-                    const bottomYPct = 88;
-                    const usablePct = bottomYPct - topPadPct;
-                    const count = trendSeries.length;
-                    const coords = trendSeries.map((point, idx) => {
-                      const xPct = ((idx + 0.5) / count) * 100;
-                      const yPct =
-                        trendMax > 0
-                          ? bottomYPct - (point.filings / trendMax) * usablePct
-                          : bottomYPct;
-                      const sharePct =
-                        trendTotal > 0 ? Math.round((point.filings / trendTotal) * 1000) / 10 : 0;
-                      return { ...point, xPct, yPct, sharePct };
-                    });
-                    const linePoints = coords.map((c) => `${c.xPct},${c.yPct}`).join(" ");
-                    const areaPoints = `${coords[0].xPct},${bottomYPct} ${linePoints} ${coords[coords.length - 1].xPct},${bottomYPct}`;
-
-                    return (
-                      <div ref={trendChartRef} className="rounded-xl border border-[var(--border-subtle)] bg-white px-3 pt-4 pb-3 sm:px-5 sm:pt-5 sm:pb-4">
-                        <div
-                          className="relative h-44 w-full select-none"
-                          role="img"
-                          aria-label={`Filing trend line chart: ${coords
-                            .map((c) => `FY ${c.year}: ${c.filings.toLocaleString()} filings`)
-                            .join(", ")}`}
-                          onMouseLeave={() => setHoveredTrendYear(null)}
-                        >
-                          {/* Subtle horizontal dashed gridlines */}
-                          {[topPadPct, topPadPct + usablePct / 2, bottomYPct].map((yVal) => (
-                            <div
-                              key={yVal}
-                              aria-hidden="true"
-                              className="pointer-events-none absolute left-0 right-0 border-t border-dashed border-slate-200/90"
-                              style={{ top: `${yVal}%` }}
-                            />
-                          ))}
-
-                          {/* Non-distorting SVG line & gradient area */}
-                          <svg
-                            viewBox="0 0 100 100"
-                            preserveAspectRatio="none"
-                            className="pointer-events-none absolute inset-0 h-full w-full overflow-visible"
-                            aria-hidden="true"
-                          >
-                            <defs>
-                              <linearGradient id="trendAreaGradient" x1="0" y1="0" x2="0" y2="1">
-                                <stop offset="0%" stopColor="var(--brand-primary)" stopOpacity="0.18" />
-                                <stop offset="100%" stopColor="var(--brand-primary)" stopOpacity="0.01" />
-                              </linearGradient>
-                            </defs>
-                            {coords.length > 1 && (
-                              <>
-                                <polygon points={areaPoints} fill="url(#trendAreaGradient)" />
-                                <polyline
-                                  points={linePoints}
-                                  fill="none"
-                                  stroke="var(--brand-primary)"
-                                  strokeWidth="2.5"
-                                  strokeLinecap="round"
-                                  strokeLinejoin="round"
-                                  vectorEffect="non-scaling-stroke"
-                                />
-                              </>
-                            )}
-                          </svg>
-
-                          {/* Interactive point markers, data labels, and minimal tooltips */}
-                          {coords.map((point, idx) => {
-                            const activeTrendYear = pinnedTrendYear ?? hoveredTrendYear;
-                            const isHovered = activeTrendYear === point.year;
-                            const isLeftEdge = idx === 0 && count > 2;
-                            const isRightEdge = idx === count - 1 && count > 2;
-                            const tooltipAlignClass = isLeftEdge
-                              ? "left-0 translate-x-0"
-                              : isRightEdge
-                                ? "right-0 translate-x-0"
-                                : "left-1/2 -translate-x-1/2";
-
-                            return (
-                              <div key={point.year}>
-                                {isHovered && (
-                                  <div
-                                    aria-hidden="true"
-                                    className="pointer-events-none absolute top-[10%] bottom-[12%] border-l border-dashed border-[var(--brand-primary)]/40"
-                                    style={{ left: `${point.xPct}%` }}
-                                  />
-                                )}
-
-                                {/* Data label directly above each dot */}
-                                <span
-                                  aria-hidden="true"
-                                  className={`pointer-events-none absolute -translate-x-1/2 whitespace-nowrap font-mono text-[11px] font-bold transition-opacity ${
-                                    isHovered
-                                      ? "opacity-0"
-                                      : "text-[var(--foreground)] opacity-100"
-                                  }`}
-                                  style={{
-                                    left: `${point.xPct}%`,
-                                    top: `calc(${point.yPct}% - 22px)`,
-                                  }}
-                                >
-                                  {point.filings.toLocaleString()}
-                                </span>
-
-                                {/* Interactive dot + minimal tooltip */}
-                                <div
-                                  className="absolute -translate-x-1/2 -translate-y-1/2 z-20"
-                                  style={{ left: `${point.xPct}%`, top: `${point.yPct}%` }}
-                                >
-                                  {isHovered && (
-                                    <div
-                                      role="tooltip"
-                                      className={`pointer-events-none absolute bottom-full mb-2.5 z-30 whitespace-nowrap rounded-lg bg-[var(--foreground)] px-2.5 py-1.5 text-[11px] font-semibold text-white shadow-lg ${tooltipAlignClass}`}
-                                    >
-                                      <span className="font-bold">FY {point.year}</span>
-                                      <span className="mx-1.5 text-slate-400">&middot;</span>
-                                      <span className="font-mono">{point.filings.toLocaleString()}</span>{" "}
-                                      <span className="text-slate-300">({point.sharePct}%)</span>
-                                    </div>
-                                  )}
-
-                                  <button
-                                    type="button"
-                                    onPointerEnter={(e) => {
-                                      if (e.pointerType === "mouse") setHoveredTrendYear(point.year);
-                                    }}
-                                    onFocus={(e) => {
-                                      if (e.currentTarget.matches(":focus-visible")) setHoveredTrendYear(point.year);
-                                    }}
-                                    onBlur={() => setHoveredTrendYear((curr) => (curr === point.year ? null : curr))}
-                                    onClick={() => {
-                                      setPinnedTrendYear((curr) => (curr === point.year ? null : point.year));
-                                      setHoveredTrendYear(null);
-                                    }}
-                                    aria-label={`FY ${point.year}: ${point.filings.toLocaleString()} filings (${point.sharePct}% of total)`}
-                                    className="group flex h-11 w-11 items-center justify-center rounded-full focus:outline-none"
-                                  >
-                                    <span
-                                      className={`block h-3 w-3 rounded-full border-[2.5px] border-[var(--brand-primary)] transition-transform duration-150 ${
-                                        isHovered
-                                          ? "scale-125 bg-[var(--brand-primary)] ring-4 ring-[var(--ring-subtle)]"
-                                          : "bg-white group-hover:scale-125"
-                                      }`}
-                                    />
-                                  </button>
-                                </div>
-                              </div>
-                            );
-                          })}
-                        </div>
-
-                        {/* X-axis FY labels aligned directly under each point */}
-                        <div
-                          className="mt-1 grid gap-2 text-center"
-                          style={{ gridTemplateColumns: `repeat(${count}, minmax(0, 1fr))` }}
-                        >
-                          {coords.map((point) => (
-                            <span
-                              key={point.year}
-                              className={`text-xs font-bold transition-colors ${
-                                hoveredTrendYear === point.year
-                                  ? "text-[var(--brand-primary)]"
-                                  : "text-[var(--foreground-muted)]"
-                              }`}
-                            >
-                              FY {point.year}
-                            </span>
-                          ))}
-                        </div>
-                      </div>
-                    );
-                  })()}
-
-                  <p className="text-[11px] font-medium text-[var(--foreground-muted)]">
-                    Note: Reflects certified DOL LCA disclosures in this database (FY 2026 includes filings through Q3).
-                  </p>
-                </div>
-              </motion.section>
+              <EmployerTrendChart
+                trendSeries={trendSeries}
+                trendTitleOptions={trendTitleOptions}
+                trendJobTitle={trendJobTitle}
+                onChangeTrendJobTitle={setTrendJobTitle}
+                companyAllYearsTotal={companyAllYearsTotal}
+                hoveredTrendYear={hoveredTrendYear}
+                pinnedTrendYear={pinnedTrendYear}
+                onHoverTrendYear={setHoveredTrendYear}
+                onTogglePinTrendYear={(year) => {
+                  setPinnedTrendYear((curr) => (curr === year ? null : year));
+                  setHoveredTrendYear(null);
+                }}
+                onClearTrendFocus={() => {
+                  setHoveredTrendYear(null);
+                  setPinnedTrendYear(null);
+                }}
+                dropdownOpen={isTrendDropdownOpen}
+                onToggleDropdown={setIsTrendDropdownOpen}
+                dropdownRef={trendDropdownRef}
+                chartRef={trendChartRef}
+              />
             )}
           </AnimatePresence>
 
@@ -967,94 +681,15 @@ export default function LcaSearch({
               <span className="sr-only">Expand</span>
             </div>
 
-            {visibleTitles.map((item) => {
-              const isExpanded = expandedJob === item.title;
-              return (
-                <div key={item.title} className="border-b border-[var(--border-subtle)] last:border-b-0">
-                  <button
-                    type="button"
-                    onClick={() => setExpandedJob(isExpanded ? null : item.title)}
-                    className={`group grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1.5 px-4 py-3.5 text-left transition-colors md:grid-cols-[minmax(0,1fr)_140px_130px_32px] md:gap-4 ${
-                      isExpanded ? "bg-[var(--brand-primary-muted)]/50" : "hover:bg-[var(--background-alt)]"
-                    }`}
-                    aria-expanded={isExpanded}
-                  >
-                    <div className="min-w-0 col-span-1">
-                      <h4 className="break-words text-[15px] font-bold leading-snug text-[var(--foreground)]">
-                        {item.title}
-                      </h4>
-                      <p className="mt-0.5 text-xs font-medium text-[var(--foreground-muted)]">
-                        {item.primaryOption.t}
-                        {item.options.length > 1 ? ` · ${item.options.length} SOCs filed` : ""}
-                      </p>
-                      <div className="mt-1.5 flex flex-wrap items-center gap-2 md:hidden">
-                        <span className="font-mono text-xs font-bold text-[var(--brand-primary)]">
-                          {formatSocCode(item.primaryOption.s)}
-                        </span>
-                        <span className="text-slate-300" aria-hidden="true">&middot;</span>
-                        <span className="text-xs font-semibold text-[var(--foreground-muted)]">
-                          {item.totalFilings.toLocaleString()} filing{item.totalFilings !== 1 ? "s" : ""}
-                        </span>
-                      </div>
-                    </div>
-                    <span className="hidden md:inline font-mono text-xs font-bold text-[var(--brand-primary)]">
-                      {formatSocCode(item.primaryOption.s)}
-                    </span>
-                    <span className="hidden md:inline text-xs font-semibold text-[var(--foreground-muted)]">
-                      {item.totalFilings.toLocaleString()} filing{item.totalFilings !== 1 ? "s" : ""}
-                    </span>
-                    <ChevronDown
-                      className={`h-4 w-4 justify-self-end text-[var(--foreground-muted)] transition-transform duration-200 ${
-                        isExpanded ? "rotate-180 text-[var(--brand-primary)]" : ""
-                      }`}
-                      aria-hidden="true"
-                    />
-                  </button>
-
-                  <AnimatePresence initial={false}>
-                    {isExpanded && (
-                      <motion.div
-                        initial={{ height: 0, opacity: 0 }}
-                        animate={{ height: "auto", opacity: 1 }}
-                        exit={{ height: 0, opacity: 0 }}
-                        transition={{ duration: 0.2, ease: [0.04, 0.62, 0.23, 0.98] }}
-                      >
-                        <div className="divide-y divide-[var(--border-subtle)] border-t border-[var(--border-subtle)] bg-[var(--background-alt)] px-4">
-                          {item.options.map((option, optionIndex) => (
-                            <div
-                              key={`${item.title}-${option.s}-${optionIndex}`}
-                              className="flex flex-col gap-3 py-3 sm:flex-row sm:items-center sm:justify-between"
-                            >
-                              <div className="min-w-0">
-                                <p className="text-sm font-bold text-[var(--foreground)]">
-                                  <span className="font-mono text-[var(--brand-primary)]">
-                                    {formatSocCode(option.s)}
-                                  </span>{" "}
-                                  &mdash; {option.t}
-                                </p>
-                                <p className="mt-0.5 text-xs font-medium text-[var(--foreground-muted)]">
-                                  {option.scopedFilings.toLocaleString()} filing{option.scopedFilings !== 1 ? "s" : ""}
-                                  {option.scopedYears.length > 0 ? ` · Years: ${option.scopedYears.join(", ")}` : ""}
-                                </p>
-                              </div>
-
-                              <button
-                                type="button"
-                                onClick={() => goToWageMap(option)}
-                                className="inline-flex min-h-[44px] sm:min-h-0 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[var(--brand-primary)] px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-[var(--brand-primary-hover)]"
-                              >
-                                Open map
-                                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                              </button>
-                            </div>
-                          ))}
-                        </div>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </div>
-              );
-            })}
+            {visibleTitles.map((item) => (
+              <EmployerRoleRow
+                key={item.title}
+                item={item}
+                isExpanded={expandedJob === item.title}
+                onToggleExpand={() => setExpandedJob(expandedJob === item.title ? null : item.title)}
+                onOpenWageMap={goToWageMap}
+              />
+            ))}
 
             {preparedTitles.length === 0 && (
               <div className="px-4 py-10 text-center">

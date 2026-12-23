@@ -23,7 +23,7 @@ Applicants currently have to guess which job titles or locations align with high
 ## ✨ Key Features
 
 ### 1. 🗺️ Interactive Wage Map
-* **Real-time Wage Level Mapping:** Color-codes **3,131 US counties** across **848 SOC codes** (Level IV through Level I) based on your occupation and target base salary.
+* **Real-time Wage Level Mapping:** Color-codes **3,145 U.S. county records** across **848 SOC codes** (Level IV through Level I) based on your occupation and target base salary.
 * **Smart Zoom & Threshold Popups:** Drill down from State to County and inspect exact Level I–IV dollar thresholds.
 * **Shareable Benchmarks:** Syncs selected occupation, title, and salary to URL query parameters for quick sharing.
 
@@ -111,7 +111,7 @@ To render 3,100+ counties smoothly:
 
 **This tool is for informational purposes only and does not constitute legal advice.**
 
-* **Wage Data:** Official U.S. Department of Labor OFLC FLC Data Center.
+* **Wage Data:** Official U.S. Department of Labor OFLC ([FLAG Wage Search](https://flag.dol.gov/wage-data/wage-search)).
     * *Reference Dataset:* **OFLC data series 07/2026 - 06/2027**.
 * **LCA Data:** OFLC Historical Disclosure Data (FY 2022 – 2026).
 * **Data Updates:**

@@ -56,6 +56,16 @@ const nextConfig: NextConfig = {
         ],
       },
       {
+        // Parallel projected Feb 2027 estimate files (versioned by directory name)
+        source: "/jobs-2027-est/:path*",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=31536000, immutable",
+          },
+        ],
+      },
+      {
         // TARGET 2: Images and Icons (svg, ico, png, etc)
         source: "/:all*(svg|jpg|png|ico)",
         headers: [
@@ -77,7 +87,7 @@ const nextConfig: NextConfig = {
       },
       {
         // Small reference files are replaced by new names when data changes.
-        source: "/:path*(soc_data|job-index).json",
+        source: "/:path*(soc_data|soc_search_index|counties|job-index).json",
         headers: [
           {
             key: "Cache-Control",
@@ -86,8 +96,17 @@ const nextConfig: NextConfig = {
         ],
       },
       {
-        // Versioned county geometry GeoJSON
+        // Versioned county geometry (GeoJSON legacy + TopoJSON v3)
         source: "/county-geometry-v2.geojson",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=31536000, immutable",
+          },
+        ],
+      },
+      {
+        source: "/county-geometry-v3.topojson",
         headers: [
           {
             key: "Cache-Control",

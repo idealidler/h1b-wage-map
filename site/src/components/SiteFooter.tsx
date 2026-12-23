@@ -45,6 +45,16 @@ export default function SiteFooter() {
                 </Link>
               </li>
               <li>
+                <Link href="/states" className="hover:text-[var(--brand-primary)] transition-colors">
+                  Wages by State (50 + DC)
+                </Link>
+              </li>
+              <li>
+                <Link href="/soc" className="hover:text-[var(--brand-primary)] transition-colors">
+                  Top 50 H-1B SOC Codes
+                </Link>
+              </li>
+              <li>
                 <Link href="/faq" className="hover:text-[var(--brand-primary)] transition-colors">
                   FY 2027 Rule FAQ
                 </Link>
@@ -60,12 +70,12 @@ export default function SiteFooter() {
               </li>
               <li>
                 <a
-                  href="https://www.flcdatacenter.com/"
+                  href="https://flag.dol.gov/wage-data/wage-search"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1 hover:text-[var(--brand-primary)] transition-colors"
                 >
-                  DOL FLC Data Center
+                  DOL Wage Search (FLAG)
                   <ExternalLink className="h-3 w-3" aria-hidden="true" />
                 </a>
               </li>

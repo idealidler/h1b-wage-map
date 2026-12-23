@@ -39,7 +39,7 @@ export const WAGE_RULE_2027_PERCENTILES: WagePercentileShift[] = [
     shortLabel: "L2",
     lotteryWeight: "2x entries",
     currentLabel: "34th",
-    newLabel: "52nd",
+    newLabel: "~52nd",
     currentValue: 34,
     newValue: 52,
     pointJump: 18,
@@ -49,7 +49,7 @@ export const WAGE_RULE_2027_PERCENTILES: WagePercentileShift[] = [
     shortLabel: "L3",
     lotteryWeight: "3x entries",
     currentLabel: "50th",
-    newLabel: "70th",
+    newLabel: "~70th",
     currentValue: 50,
     newValue: 70,
     pointJump: 20,
@@ -73,7 +73,7 @@ export const WAGE_RULE_2027_MODAL_TAKEAWAY =
   "Higher wage cutoffs mean the same offered salary could map to a lower wage tier (fewer weighted lottery entries) once DOL publishes revised 2027 wage figures.";
 
 export const WAGE_RULE_2027_MODAL_DATA_NOTE =
-  "Map currently shows active DOL OFLC wages (07/2026–06/2027) until DOL releases revised 2027 occupation and county figures.";
+  "Map shows active DOL OFLC wages (07/2026–06/2027) alongside an optional Est. Feb 2027 modeled toggle until DOL publishes official 2027 figures.";
 
 export const WAGE_RULE_2027_TLDR = [
   {
@@ -86,7 +86,7 @@ export const WAGE_RULE_2027_TLDR = [
   },
   {
     label: "What You See Today",
-    text: "Our map still uses active DOL FLAG data (07/2026–06/2027) because DOL has not yet released the updated February 2027 dollar tables.",
+    text: "Our map defaults to active DOL FLAG data (07/2026–06/2027) and adds a parallel Est. Feb 2027 modeled view so you can compare both until DOL publishes official 2027 dollar tables.",
   },
 ] as const;
 
@@ -99,7 +99,7 @@ export const WAGE_RULE_2027_TIMELINE = [
   {
     date: "Feb 9, 2027",
     title: "New Wage Rule Takes Effect",
-    detail: "Revised 34th / 52nd / 70th / 88th percentile floors apply prospectively to new H-1B LCAs filed on or after this date.",
+    detail: "Revised 34th / ~52nd / ~70th / 88th percentile floors (Level II and III interpolated in equal thirds per INA § 212(p)(4)) apply prospectively to new H-1B LCAs filed on or after this date.",
   },
   {
     date: "March 2027",
@@ -125,16 +125,16 @@ export const WAGE_RULE_2027_NOT_AFFECTED = [
 export const WAGE_RULE_2027_DATA_NOTICE = {
   heading: "About the Wage Data Shown on H1B Wage Map Today",
   intro:
-    "This website currently displays prevailing wage data published by the U.S. Department of Labor (DOL) through its FLAG system (07/2026–06/2027 series). The updated wage thresholds under the new DOL rule have been finalized, but revised occupation- and county-specific dollar figures have not yet been published.",
+    "H1B Wage Map defaults to official prevailing wage data published by the U.S. Department of Labor (DOL) through its FLAG system (07/2026–06/2027 series), and includes a separate Est. Feb 2027 modeled view built from the finalized percentile rule. Official occupation- and county-specific February 2027 dollar figures have not yet been published by DOL.",
   effectiveDateLead: "The new rule takes effect on ",
   effectiveDateHighlight: "February 9, 2027",
   effectiveDateTail:
     ". DOL is expected to publish updated FLAG wage data and implementation guidance ahead of or in connection with the effective date.",
   interimNote:
-    "Until updated dollar tables are released, estimates on this website continue to reflect the currently published DOL dataset.",
+    "Every Est. Feb 2027 number on the map, national impact strip, county comparison tray, and top 50 SOC pages is clearly labeled as a modeled estimate—never presented as an official DOL dollar table.",
   caveatLabel: "Please note:",
   caveatBody:
-    "Results based on current wage data may differ from the revised wage thresholds applicable to future H-1B filings.",
+    "Both current 2026–27 benchmarks and modeled Est. Feb 2027 projections may differ from the official wage thresholds DOL publishes for future H-1B filings.",
 } as const;
 
 export const WAGE_RULE_2027_DISCLAIMER =
@@ -147,14 +147,14 @@ export const WAGE_RULE_2027_RULE_OF_THUMB = [
     note: "Exact percentile match today (same 34th percentile anchor).",
   },
   {
-    future: "Feb 2027 Level II (52nd)",
+    future: "Feb 2027 Level II (~52nd)",
     estimate: "Slightly above Today's Level III (50th)",
-    note: "Crosses just past the local median salary.",
+    note: "Equal-thirds interpolation between 34th and 88th, just past the local median.",
   },
   {
-    future: "Feb 2027 Level III (70th)",
+    future: "Feb 2027 Level III (~70th)",
     estimate: "Slightly above Today's Level IV (67th)",
-    note: "Requires pay above what clears Level IV today.",
+    note: "Equal-thirds interpolation; requires pay above what clears Level IV today.",
   },
   {
     future: "Feb 2027 Level IV (88th)",
@@ -166,7 +166,7 @@ export const WAGE_RULE_2027_RULE_OF_THUMB = [
 export const WAGE_RULE_2027_FAQ: FaqItem[] = [
   {
     q: "Does my H-1B wage level automatically drop by one tier on February 9, 2027?",
-    a: "No. While Level I moves to the current Level II percentile (34th), new Level II (52nd) sits slightly above old Level III (50th), and new Level III (70th) sits above old Level IV (67th). Because dollar jumps vary by occupation and county pay spread, your tier must be checked against the published dollar threshold for your exact SOC and location.",
+    a: "No. While Level I moves to the current Level II percentile (34th), new Level II (~52nd via equal-thirds interpolation) sits slightly above old Level III (50th), and new Level III (~70th) sits above old Level IV (67th). Because dollar jumps vary by occupation and county pay spread, your tier must be checked against the published dollar threshold for your exact SOC and location.",
   },
   {
     q: "How does this affect the March 2027 (FY 2028) H-1B lottery?",
@@ -182,10 +182,10 @@ export const WAGE_RULE_2027_FAQ: FaqItem[] = [
   },
   {
     q: "How can I prepare today using H1B Wage Map?",
-    a: "Look up your official SOC code (or find it from historical company filings on Find SOC by Employer) and check your current county thresholds on the Wage Map. Compare your base salary against today's Level II (34th) and Level III (50th) benchmarks to gauge how close your pay sits to future boundaries.",
+    a: "Find your official SOC code (or look it up from historical company filings on Find SOC by Employer), enter your annual or hourly base pay, and switch between Current (2026–27) and Est. Feb 2027 on the Wage Map. You can also inspect the national county impact strip, see how much extra pay holds your current tier in a selected county, pin up to 4 counties side by side with CSV export, browse state and top 50 SOC pages, and share full deep links.",
   },
   {
     q: "What happens if an H-1B registration lists multiple worksites or a salary range?",
-    a: "Under the H-1B weighted selection rule, employers must use the bottom of any salary range and the lowest qualifying OEWS wage level across all intended work locations. Once selected, the final H-1B petition must match the SOC code, location, and at least the wage level stated on the registration.",
+    a: "Under the H-1B weighted selection rule, employers must use the bottom of any salary range and the lowest qualifying OEWS wage level across all intended work locations. On the Wage Map, pin up to 4 counties and enter an optional salary range minimum in the comparison tray to automatically identify the lowest qualifying tier and limiting location. Once selected, the final H-1B petition must match the SOC code, location, and at least the wage level stated on the registration.",
   },
 ];

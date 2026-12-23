@@ -6,7 +6,10 @@
   "geography_file": "Geography.csv",
   "occupation_file": "oes_soc_occs.csv",
   "wage_rows": 449440,
-  "mapped_rows": 2655936,
+  "mapped_rows": 2666960,
   "soc_count": 848,
-  "generated_at_utc": "2026-09-11T16:51:39.021009+00:00"
+  "counties_per_soc": 3145,
+  "generated_at_utc": "2026-09-11T16:51:39.021009+00:00",
+  "schema": "tuple-v1",
+  "counties_file": "/counties.json"
 }

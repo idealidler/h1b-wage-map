@@ -1,3 +1,5 @@
+import fs from "fs";
+import path from "path";
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
@@ -12,6 +14,7 @@ import {
   Info,
   Layers,
   MapPin,
+  Pin,
   ShieldCheck,
   TrendingUp,
 } from "lucide-react";
@@ -47,7 +50,87 @@ export const metadata: Metadata = {
   },
 };
 
+interface TierIncreaseStats {
+  median_pct_increase: number;
+  p25_pct_increase: number;
+  p75_pct_increase: number;
+}
+
+interface EstimateManifest {
+  soc_count?: number;
+  total_records?: number;
+  valid_records?: number;
+  unique_wage_tuples_solved?: number;
+  projected_increase_summary?: {
+    l1?: TierIncreaseStats;
+    l2?: TierIncreaseStats;
+    l3?: TierIncreaseStats;
+    l4?: TierIncreaseStats;
+  };
+}
+
+function readEstimateStats() {
+  const defaults = {
+    socCount: 848,
+    totalRecordsLabel: "2.67M",
+    validRecordsLabel: "2.63M",
+    tuplesSolved: 320261,
+    countiesPerSoc: 3145,
+    tiers: [
+      { tier: "Level I", delta: "+19.2%", range: "IQR +14.2% to +25.2%" },
+      { tier: "Level II", delta: "+18.1%", range: "IQR +13.5% to +23.2%" },
+      { tier: "Level III", delta: "+17.2%", range: "IQR +13.0% to +22.0%" },
+      { tier: "Level IV", delta: "+16.6%", range: "IQR +12.6% to +21.1%" },
+    ],
+  };
+
+  try {
+    const baseManifestPath = path.join(process.cwd(), "public", "jobs-2026-27", "data-manifest.json");
+    const estManifestPath = path.join(process.cwd(), "public", "jobs-2027-est", "data-manifest.json");
+    const baseManifest = JSON.parse(fs.readFileSync(baseManifestPath, "utf8")) as {
+      soc_count?: number;
+      counties_per_soc?: number;
+      mapped_rows?: number;
+    };
+    const estManifest = JSON.parse(fs.readFileSync(estManifestPath, "utf8")) as EstimateManifest;
+
+    const socCount = estManifest.soc_count ?? baseManifest.soc_count ?? defaults.socCount;
+    const countiesPerSoc = baseManifest.counties_per_soc ?? defaults.countiesPerSoc;
+    const totalRows = estManifest.total_records ?? baseManifest.mapped_rows ?? 2666960;
+    const validRows = estManifest.valid_records ?? 2629984;
+    const tuplesSolved = estManifest.unique_wage_tuples_solved ?? defaults.tuplesSolved;
+    const summary = estManifest.projected_increase_summary;
+
+    const formatTier = (tier: string, stats: TierIncreaseStats | undefined, fallback: { tier: string; delta: string; range: string }) => {
+      if (!stats) return fallback;
+      return {
+        tier,
+        delta: `+${stats.median_pct_increase.toFixed(1)}%`,
+        range: `IQR +${stats.p25_pct_increase.toFixed(1)}% to +${stats.p75_pct_increase.toFixed(1)}%`,
+      };
+    };
+
+    return {
+      socCount,
+      countiesPerSoc,
+      totalRecordsLabel: `${(totalRows / 1_000_000).toFixed(2)}M`,
+      validRecordsLabel: `${(validRows / 1_000_000).toFixed(2)}M`,
+      tuplesSolved,
+      tiers: [
+        formatTier("Level I", summary?.l1, defaults.tiers[0]),
+        formatTier("Level II", summary?.l2, defaults.tiers[1]),
+        formatTier("Level III", summary?.l3, defaults.tiers[2]),
+        formatTier("Level IV", summary?.l4, defaults.tiers[3]),
+      ],
+    };
+  } catch {
+    return defaults;
+  }
+}
+
 export default function WageRule2027Page() {
+  const stats = readEstimateStats();
+
   const faqJsonLd = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
@@ -413,7 +496,7 @@ export default function WageRule2027Page() {
               How Our &ldquo;Est. Feb 2027&rdquo; Wage Dataset Is Modeled
             </h2>
             <p className="text-xs font-medium leading-relaxed text-[var(--foreground-muted)] sm:text-[13px]">
-              To help you compare current and projected H-1B tiers before DOL publishes official February 2027 FLAG dollar tables, H1B Wage Map generates a parallel estimated dataset across all 848 SOC codes and 2.65M occupation-county records using a truncated log-normal inversion:
+              To help you compare current and projected H-1B tiers before DOL publishes official February 2027 FLAG dollar tables, H1B Wage Map generates a parallel estimated dataset across all {stats.socCount.toLocaleString()} SOC codes and {stats.totalRecordsLabel} occupation-county records ({stats.validRecordsLabel} valid records, {stats.tuplesSolved.toLocaleString()} unique wage tuples inverted) using a truncated log-normal inversion:
             </p>
           </div>
 
@@ -439,12 +522,7 @@ export default function WageRule2027Page() {
           </div>
 
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {[
-              { tier: "Level I", delta: "+19.2%", range: "IQR +14.3% to +25.2%" },
-              { tier: "Level II", delta: "+18.1%", range: "IQR +13.6% to +23.3%" },
-              { tier: "Level III", delta: "+17.3%", range: "IQR +13.0% to +22.1%" },
-              { tier: "Level IV", delta: "+16.6%", range: "IQR +12.6% to +21.2%" },
-            ].map((stat) => (
+            {stats.tiers.map((stat) => (
               <div
                 key={stat.tier}
                 className="rounded-xl border border-[var(--border-subtle)] bg-white px-3 py-2 text-center"
@@ -459,8 +537,70 @@ export default function WageRule2027Page() {
           </div>
 
           <p className="text-[11px] font-medium leading-relaxed text-[var(--foreground-muted)]">
-            <strong className="font-bold text-[var(--foreground)]">Caveat:</strong> Real BLS/OFLC microdata can differ slightly from a log-normal curve in heavily clustered pay bands, and DHS&apos;s baseline per-tier lottery percentages (~61% / ~46% / ~30% / ~15%) will shift in FY 2028 based on total registrations and how employers adjust offered pay.
+            <strong className="font-bold text-[var(--foreground)]">Caveat:</strong> Real BLS/OFLC microdata can differ slightly from a log-normal curve in heavily clustered pay bands, blank territories without published OEWS county data (including Puerto Rico, FIPS 72xxx) cannot be projected, and DHS&apos;s baseline per-tier lottery percentages (~61% / ~46% / ~30% / ~15%) will shift in FY 2028 based on total registrations and how employers adjust offered pay.
           </p>
+        </section>
+
+        {/* New Tools Available on H1B Wage Map */}
+        <section aria-labelledby="tools-for-2027-heading" className="card-container p-5 sm:p-6 space-y-4">
+          <div className="space-y-1">
+            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--brand-primary)]">
+              Built Into the Site Today
+            </p>
+            <h2 id="tools-for-2027-heading" className="text-lg font-bold text-[var(--foreground)] sm:text-xl">
+              Tools You Can Use Right Now to Model 2027 Scenarios
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--background-alt)] p-4 space-y-1.5">
+              <div className="flex items-center gap-2 text-sm font-bold text-[var(--foreground)]">
+                <Layers className="h-4 w-4 text-[var(--brand-primary)]" aria-hidden="true" />
+                Current vs. Est. Feb 2027 Toggle
+              </div>
+              <p className="text-xs font-medium leading-relaxed text-[var(--foreground-muted)]">
+                Flip the map between active 2026–27 cutoffs and modeled Feb 2027 floors. Selecting any county shows the tier shift, odds change, and extra salary needed to hold your current tier.
+              </p>
+            </div>
+
+            <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--background-alt)] p-4 space-y-1.5">
+              <div className="flex items-center gap-2 text-sm font-bold text-[var(--foreground)]">
+                <TrendingUp className="h-4 w-4 text-[var(--brand-primary)]" aria-hidden="true" />
+                National County Impact Strip
+              </div>
+              <p className="text-xs font-medium leading-relaxed text-[var(--foreground-muted)]">
+                Below the map, see how many of the {stats.countiesPerSoc.toLocaleString()} unweighted U.S. counties hold tier, drop 1 tier, drop 2+ tiers, or fall below estimated Level I at your base pay.
+              </p>
+            </div>
+
+            <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--background-alt)] p-4 space-y-1.5">
+              <div className="flex items-center gap-2 text-sm font-bold text-[var(--foreground)]">
+                <Pin className="h-4 w-4 text-[var(--brand-primary)]" aria-hidden="true" />
+                Multi-Location Compare &amp; CSV Export
+              </div>
+              <p className="text-xs font-medium leading-relaxed text-[var(--foreground-muted)]">
+                Pin up to 4 counties side by side, enter an optional salary range minimum, automatically see DHS&apos;s lowest qualifying tier and limiting worksite, and export results to CSV.
+              </p>
+            </div>
+
+            <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--background-alt)] p-4 space-y-1.5">
+              <div className="flex items-center gap-2 text-sm font-bold text-[var(--foreground)]">
+                <Compass className="h-4 w-4 text-[var(--brand-primary)]" aria-hidden="true" />
+                State Guides, Top 50 SOCs &amp; Deep Links
+              </div>
+              <p className="text-xs font-medium leading-relaxed text-[var(--foreground-muted)]">
+                Toggle Annual or Hourly pay (2,080 hrs/yr), browse{" "}
+                <Link href="/states" className="font-bold text-[var(--brand-primary)] hover:underline">
+                  50 states + D.C.
+                </Link>{" "}
+                or the{" "}
+                <Link href="/soc" className="font-bold text-[var(--brand-primary)] hover:underline">
+                  top 50 H-1B SOC codes
+                </Link>
+                , and share links preserving county, mode, and pinned locations.
+              </p>
+            </div>
+          </div>
         </section>
 
         {/* Practical Q&A Accordion */}
@@ -493,10 +633,10 @@ export default function WageRule2027Page() {
             </p>
           </div>
 
-          <div className="flex flex-col gap-2.5 sm:flex-row sm:shrink-0">
-            <Link href="/#wage-map-workspace" className="btn-primary gap-2 whitespace-nowrap text-sm">
+          <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:shrink-0">
+            <Link href="/?mode=projected2027#wage-map-workspace" className="btn-primary gap-2 whitespace-nowrap text-sm">
               <MapPin className="h-4 w-4" aria-hidden="true" />
-              Check Your Wage Level
+              Open Est. Feb 2027 Map
             </Link>
             <Link href="/employers" className="btn-secondary gap-2 whitespace-nowrap text-sm">
               <Building2 className="h-4 w-4" aria-hidden="true" />

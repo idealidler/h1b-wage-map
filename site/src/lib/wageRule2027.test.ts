@@ -29,8 +29,8 @@ describe("H-1B Wage Rule 2027 content", () => {
       WAGE_RULE_2027_PERCENTILES.map((row) => [row.level, row.currentLabel, row.newLabel]),
       [
         ["Level I", "17th", "34th"],
-        ["Level II", "34th", "52nd"],
-        ["Level III", "50th", "70th"],
+        ["Level II", "34th", "~52nd"],
+        ["Level III", "50th", "~70th"],
         ["Level IV", "67th", "88th"],
       ]
     );

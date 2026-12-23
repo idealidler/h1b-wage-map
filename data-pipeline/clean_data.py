@@ -1,14 +1,8 @@
 import pandas as pd
 import json
 import math
-import ssl
 import shutil
 from pathlib import Path
-
-try:
-    ssl._create_default_https_context = ssl._create_unverified_context
-except AttributeError:
-    pass
 
 DATA_VERSION = "2026-27"
 BASE_DIR = Path(__file__).resolve().parent
@@ -78,7 +72,8 @@ if len(df_merged) == 0:
 print(f"Wage rows: {len(df_fact)}; geography matches: {len(df_merged)}")
 
 print("--- STEP 3: PREPARE FIPS TRANSLATOR ---")
-fips_url = "https://raw.githubusercontent.com/kjhealy/fips-codes/master/county_fips_master.csv"
+# Uses standard HTTPS certificate verification. On macOS Python installs missing
+# root CAs, configure SSL_CERT_FILE (e.g. via certifi) instead of disabling TLS.
 df_fips = pd.read_csv(FIPS_URL, encoding='ISO-8859-1', dtype=str)
 
 # Normalize names for joining
@@ -142,6 +137,7 @@ unique_socs = final_df['SocCode'].unique()
 print(f"Splitting data into {len(unique_socs)} individual job files...")
 
 search_index = [] # We will store "Job Title -> SOC Code" here for the search bar
+counties_lookup = {}
 
 for soc in unique_socs:
     # Filter for this specific job
@@ -151,33 +147,34 @@ for soc in unique_socs:
     if len(df_job) < 50: 
         continue
         
-    # Build the JSON content
+    # Build the compact tuple-v1 JSON content: {fips: [l1, l2, l3, l4]}
     job_data = {}
     for _, row in df_job.iterrows():
         level1, level2, level3, level4 = get_annual_levels(row)
         fips = str(row['fips']).zfill(5)
-        job_data[fips] = {
-            "c": row['CountyTownName'],
-            "s": row['StateAb'],
-            "l1": level1,
-            "l2": level2,
-            "l3": level3,
-            "l4": level4
-        }
+        if fips not in counties_lookup:
+            counties_lookup[fips] = [row['CountyTownName'], row['StateAb']]
+        job_data[fips] = [level1, level2, level3, level4]
     
-    # Save file: e.g., "public/jobs/15-1252.json"
+    # Save file: e.g., "public/jobs-2026-27/15-1252.json"
     safe_soc = soc.replace("/", "-") # Handle weird codes
     with open(OUTPUT_DIR / f'{safe_soc}.json', 'w') as f:
-        json.dump(job_data, f)
+        json.dump(dict(sorted(job_data.items())), f, separators=(',', ':'))
         
     # Add to search index
     job_title = job_map.get(soc, f"Job Code {soc}") # Use name if found, else code
     search_index.append({"soc": safe_soc, "title": job_title})
 
+# Save shared county metadata once
+counties_path = OUTPUT_DIR.parent / 'counties.json'
+with open(counties_path, 'w') as f:
+    json.dump(dict(sorted(counties_lookup.items())), f, separators=(',', ':'))
+
 # Save the Master Search List
 with open(OUTPUT_DIR / 'job-index.json', 'w') as f:
     json.dump(search_index, f)
 
+counties_per_soc = sorted({len(df_job) for soc in unique_socs if len((df_job := final_df[final_df['SocCode'] == soc])) >= 50})
 manifest = {
     "dataset": "OFLC Wage Year 2026-27",
     "effective_period": "July 2026 - June 2027",
@@ -186,8 +183,11 @@ manifest = {
     "geography_file": GEOGRAPHY_FILE.name,
     "occupation_file": OCCUPATION_FILE.name,
     "wage_rows": int(len(df_fact)),
-    "mapped_rows": int(len(final_df)),
+    "mapped_rows": int(len(search_index) * counties_per_soc[0]) if len(counties_per_soc) == 1 else int(len(final_df)),
     "soc_count": int(len(search_index)),
+    "counties_per_soc": int(counties_per_soc[0]) if len(counties_per_soc) == 1 else None,
+    "schema": "tuple-v1",
+    "counties_file": "/counties.json",
     "generated_at_utc": pd.Timestamp.now(tz="UTC").isoformat(),
 }
 with open(OUTPUT_DIR / 'data-manifest.json', 'w') as f:

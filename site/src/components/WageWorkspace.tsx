@@ -1,12 +1,23 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import dynamic from "next/dynamic";
-import { RotateCcw } from "lucide-react";
-import { motion } from "framer-motion";
+import { BookOpen, ChevronDown, Loader2, RotateCcw } from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
 import JobSearch from "@/components/JobSearch";
-import { DEFAULT_JOB_TITLE, DEFAULT_SALARY, DEFAULT_SOC_CODE, formatSocCode } from "@/lib/soc";
+import {
+  DEFAULT_JOB_TITLE,
+  DEFAULT_SALARY,
+  DEFAULT_SOC_CODE,
+  formatSocCode,
+  getBaseSocCode,
+  parseSalaryParam,
+} from "@/lib/soc";
+import { loadSocFullData, loadSocSearchIndex, type SocFullEntry } from "@/lib/socData";
+import type { MapViewMode } from "@/components/wage-map/types";
+
+const HOURS_PER_YEAR = 2080;
 
 const WageMap = dynamic(() => import("@/components/WageMap"), {
   ssr: false,
@@ -25,26 +36,144 @@ const LcaSearch = dynamic(() => import("@/components/LcaSearch"), {
   ),
 });
 
+function parseModeParam(raw: string | null): MapViewMode {
+  return raw === "projected2027" ? "projected2027" : "current";
+}
+
+function parseCompareParam(raw: string | null): string[] {
+  if (!raw) return [];
+  return raw
+    .split(",")
+    .map((part) => part.trim())
+    .filter((part) => /^\d{4,5}$/.test(part))
+    .map((part) => part.padStart(5, "0"))
+    .slice(0, 4);
+}
+
 export default function WageWorkspace() {
   const router = useRouter();
   const searchParams = useSearchParams();
 
-  const initialSoc = searchParams.get("soc");
-  const initialTitle = searchParams.get("title");
-  const initialSalary = Number.parseInt(searchParams.get("salary") || "", 10);
+  const initialSocRaw = searchParams.get("soc");
+  const initialFormattedSoc = initialSocRaw ? formatSocCode(initialSocRaw) : DEFAULT_SOC_CODE;
+  const initialTitleRaw = searchParams.get("title");
+  const initialTitle = initialTitleRaw
+    ? initialTitleRaw
+    : initialSocRaw
+      ? `SOC ${initialFormattedSoc}`
+      : DEFAULT_JOB_TITLE;
+  const initialSalaryParsed = parseSalaryParam(searchParams.get("salary"));
 
-  const [selectedSoc, setSelectedSoc] = useState<string>(
-    initialSoc ? formatSocCode(initialSoc) : DEFAULT_SOC_CODE
-  );
-  const [jobTitle, setJobTitle] = useState<string>(initialTitle || DEFAULT_JOB_TITLE);
+  const [selectedSoc, setSelectedSoc] = useState<string>(initialFormattedSoc);
+  const [jobTitle, setJobTitle] = useState<string>(initialTitle);
   const [salary, setSalary] = useState<number | "">(
-    Number.isFinite(initialSalary) ? initialSalary : DEFAULT_SALARY
+    initialSalaryParsed !== null ? initialSalaryParsed : DEFAULT_SALARY
   );
+  const [payPeriod, setPayPeriod] = useState<"annual" | "hourly">("annual");
+  const [hourlyDraft, setHourlyDraft] = useState<string>(() =>
+    initialSalaryParsed !== null
+      ? (initialSalaryParsed / HOURS_PER_YEAR).toFixed(2)
+      : (DEFAULT_SALARY / HOURS_PER_YEAR).toFixed(2)
+  );
+  const [needsTitleResolve, setNeedsTitleResolve] = useState<boolean>(
+    Boolean(initialSocRaw && !initialTitleRaw)
+  );
+
+  const [selectedState, setSelectedState] = useState<string>(searchParams.get("state")?.toUpperCase() || "");
+  const [selectedCountyFips, setSelectedCountyFips] = useState<string>(() => {
+    const raw = searchParams.get("fips");
+    return raw && /^\d{4,5}$/.test(raw.trim()) ? raw.trim().padStart(5, "0") : "";
+  });
+  const [mapViewMode, setMapViewMode] = useState<MapViewMode>(() =>
+    parseModeParam(searchParams.get("mode"))
+  );
+  const [pinnedFips, setPinnedFips] = useState<string[]>(() =>
+    parseCompareParam(searchParams.get("compare"))
+  );
+
+  const [aboutSocOpen, setAboutSocOpen] = useState(false);
+  const [aboutSocData, setAboutSocData] = useState<SocFullEntry | null>(null);
+  const [aboutSocLoading, setAboutSocLoading] = useState(false);
+  const [aboutSocError, setAboutSocError] = useState(false);
+
   const hasMounted = useRef(false);
   const lastWrittenQuery = useRef(searchParams.toString());
   const [employerSpotlight, setEmployerSpotlight] = useState(false);
   const salaryInputRef = useRef<HTMLInputElement>(null);
 
+  // Resolve authoritative SOC title when deep-linked via ?soc= without &title=
+  useEffect(() => {
+    if (!needsTitleResolve || !selectedSoc) return;
+    let active = true;
+    const targetFull = formatSocCode(selectedSoc);
+    const targetBase = getBaseSocCode(selectedSoc);
+
+    loadSocSearchIndex()
+      .then((entries) => {
+        if (!active) return;
+        const match =
+          entries.find((e) => formatSocCode(e.code) === targetFull) ||
+          entries.find((e) => e.base_soc === targetBase);
+        if (match?.title) {
+          setJobTitle(match.title);
+        }
+        setNeedsTitleResolve(false);
+      })
+      .catch(() => {
+        if (active) setNeedsTitleResolve(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [needsTitleResolve, selectedSoc]);
+
+  // Lazy-load full soc_data.json only when the user opens "About this SOC"
+  useEffect(() => {
+    if (!aboutSocOpen || !selectedSoc) return;
+    let active = true;
+    let settled = false;
+    const targetFull = formatSocCode(selectedSoc);
+    const targetBase = getBaseSocCode(selectedSoc);
+
+    const startTimer = window.setTimeout(() => {
+      if (!active || settled) return;
+      setAboutSocLoading(true);
+      setAboutSocError(false);
+    }, 0);
+
+    loadSocFullData()
+      .then((entries) => {
+        if (!active) return;
+        settled = true;
+        window.clearTimeout(startTimer);
+        const match =
+          entries.find((e) => formatSocCode(e.code) === targetFull) ||
+          entries.find((e) => e.base_soc === targetBase) ||
+          null;
+        setAboutSocData(match);
+        setAboutSocError(false);
+      })
+      .catch(() => {
+        if (!active) return;
+        settled = true;
+        window.clearTimeout(startTimer);
+        setAboutSocError(true);
+      })
+      .finally(() => {
+        if (!active) return;
+        settled = true;
+        window.clearTimeout(startTimer);
+        setAboutSocLoading(false);
+      });
+
+    return () => {
+      active = false;
+      window.clearTimeout(startTimer);
+    };
+  }, [aboutSocOpen, selectedSoc]);
+
+  // Sync external URL navigation (back/forward or footer links)
   useEffect(() => {
     const currentQuery = searchParams.toString();
     if (currentQuery === lastWrittenQuery.current) return;
@@ -52,17 +181,43 @@ export default function WageWorkspace() {
 
     const urlSoc = searchParams.get("soc");
     const urlTitle = searchParams.get("title");
-    const urlSalary = Number.parseInt(searchParams.get("salary") || "", 10);
+    const urlSalary = parseSalaryParam(searchParams.get("salary"));
+    const urlState = searchParams.get("state");
+    const urlFips = searchParams.get("fips");
+    const urlMode = searchParams.get("mode");
+    const urlCompare = searchParams.get("compare");
 
     const syncTimer = setTimeout(() => {
-      if (urlSoc) setSelectedSoc(formatSocCode(urlSoc));
-      if (urlTitle) setJobTitle(urlTitle);
-      if (Number.isFinite(urlSalary)) setSalary(urlSalary);
+      if (urlSoc) {
+        const formatted = formatSocCode(urlSoc);
+        setSelectedSoc(formatted);
+        if (urlTitle) {
+          setJobTitle(urlTitle);
+          setNeedsTitleResolve(false);
+        } else {
+          setJobTitle(`SOC ${formatted}`);
+          setNeedsTitleResolve(true);
+        }
+      } else if (urlTitle) {
+        setJobTitle(urlTitle);
+      }
+
+      if (urlSalary !== null) {
+        setSalary(urlSalary);
+        setHourlyDraft((urlSalary / HOURS_PER_YEAR).toFixed(2));
+      }
+      if (urlState !== null) setSelectedState(urlState.toUpperCase());
+      if (urlFips !== null) {
+        setSelectedCountyFips(/^\d{4,5}$/.test(urlFips.trim()) ? urlFips.trim().padStart(5, "0") : "");
+      }
+      if (urlMode !== null) setMapViewMode(parseModeParam(urlMode));
+      if (urlCompare !== null) setPinnedFips(parseCompareParam(urlCompare));
     }, 0);
 
     return () => clearTimeout(syncTimer);
   }, [searchParams]);
 
+  // Push workspace state into URL query params
   useEffect(() => {
     if (!hasMounted.current) {
       hasMounted.current = true;
@@ -72,48 +227,76 @@ export default function WageWorkspace() {
     const params = new URLSearchParams(searchParams.toString());
     if (selectedSoc) params.set("soc", selectedSoc);
     else params.delete("soc");
-    if (jobTitle) params.set("title", jobTitle);
-    else params.delete("title");
+
+    if (jobTitle && !needsTitleResolve) params.set("title", jobTitle);
+    else if (!jobTitle) params.delete("title");
+
     if (salary === "") params.delete("salary");
     else params.set("salary", String(salary));
+
+    if (selectedState) params.set("state", selectedState);
+    else params.delete("state");
+
+    if (selectedCountyFips) params.set("fips", selectedCountyFips);
+    else params.delete("fips");
+
+    if (mapViewMode !== "current") params.set("mode", mapViewMode);
+    else params.delete("mode");
+
+    if (pinnedFips.length > 0) params.set("compare", pinnedFips.join(","));
+    else params.delete("compare");
+
     const nextQuery = params.toString();
     if (nextQuery !== searchParams.toString()) {
       lastWrittenQuery.current = nextQuery;
       router.replace(`/?${nextQuery}`, { scroll: false });
     }
-  }, [jobTitle, router, salary, searchParams, selectedSoc]);
+  }, [jobTitle, mapViewMode, needsTitleResolve, pinnedFips, router, salary, searchParams, selectedCountyFips, selectedSoc, selectedState]);
 
   const handleSalaryChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (payPeriod === "hourly") {
+      const cleaned = e.target.value.replace(/[^0-9.]/g, "");
+      const parts = cleaned.split(".");
+      const normalized = parts.length > 2 ? `${parts[0]}.${parts.slice(1).join("")}` : cleaned;
+      setHourlyDraft(normalized);
+      const parsed = Number.parseFloat(normalized);
+      if (Number.isFinite(parsed) && parsed >= 0) {
+        setSalary(Math.round(parsed * HOURS_PER_YEAR));
+      } else {
+        setSalary("");
+      }
+      return;
+    }
+
     const rawValue = e.target.value.replace(/[^0-9]/g, "");
-    setSalary(rawValue ? parseInt(rawValue, 10) : "");
+    const nextAnnual = rawValue ? parseInt(rawValue, 10) : "";
+    setSalary(nextAnnual);
+    setHourlyDraft(nextAnnual === "" ? "" : (nextAnnual / HOURS_PER_YEAR).toFixed(2));
+  };
+
+  const handleTogglePayPeriod = (next: "annual" | "hourly") => {
+    if (next === payPeriod) return;
+    if (next === "hourly") {
+      setHourlyDraft(salary === "" ? "" : (salary / HOURS_PER_YEAR).toFixed(2));
+    }
+    setPayPeriod(next);
   };
 
   const resetBenchmark = () => {
     setSelectedSoc(DEFAULT_SOC_CODE);
     setJobTitle(DEFAULT_JOB_TITLE);
+    setNeedsTitleResolve(false);
     setSalary(DEFAULT_SALARY);
+    setHourlyDraft((DEFAULT_SALARY / HOURS_PER_YEAR).toFixed(2));
+    setSelectedState("");
+    setSelectedCountyFips("");
+    setMapViewMode("current");
+    setPinnedFips([]);
   };
 
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-
-    if ("scrollRestoration" in window.history) {
-      window.history.scrollRestoration = "manual";
-    }
-
-    const navEntries = window.performance?.getEntriesByType("navigation") || [];
-    const isReload =
-      navEntries.length > 0 && (navEntries[0] as PerformanceNavigationTiming).type === "reload";
-
-    if (isReload) {
-      window.sessionStorage.removeItem("focus-employer-soc");
-      if (window.location.hash) {
-        window.history.replaceState(null, "", window.location.pathname + window.location.search);
-      }
-      requestAnimationFrame(() => {
-        window.scrollTo(0, 0);
-      });
-    }
+  const handleCountyChange = useCallback((fips: string, stateCode?: string) => {
+    setSelectedCountyFips(fips);
+    if (stateCode !== undefined) setSelectedState(stateCode);
   }, []);
 
   const triggerEmployerFocus = () => {
@@ -157,6 +340,8 @@ export default function WageWorkspace() {
     };
   }, []);
 
+  const effectiveAnnual = salary === "" ? 0 : salary;
+
   return (
     <>
       {/* Core Controls */}
@@ -182,15 +367,31 @@ export default function WageWorkspace() {
             Set the role and compensation
           </h2>
           <p className="mt-0.5 sm:mt-1 text-xs sm:text-sm font-medium text-[var(--foreground-muted)]">
-            Choose an official occupation and enter annual base pay to compare county wage levels.
+            Choose an official occupation and enter base pay to compare county wage levels.
           </p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
           <div className="space-y-2.5">
-            <label htmlFor="soc-search-input" className="text-[13px] font-bold text-[var(--foreground)] ml-1">
-              Job Title or SOC Code
-            </label>
+            <div className="flex items-center justify-between gap-2 ml-1">
+              <label htmlFor="soc-search-input" className="text-[13px] font-bold text-[var(--foreground)]">
+                Job Title or SOC Code
+              </label>
+              <button
+                type="button"
+                aria-expanded={aboutSocOpen}
+                aria-controls="about-soc-drawer"
+                onClick={() => setAboutSocOpen((prev) => !prev)}
+                className="inline-flex items-center gap-1 text-[11px] font-bold text-[var(--brand-primary)] hover:underline"
+              >
+                <BookOpen className="h-3 w-3" aria-hidden="true" />
+                About this SOC
+                <ChevronDown
+                  className={`h-3 w-3 transition-transform ${aboutSocOpen ? "rotate-180" : ""}`}
+                  aria-hidden="true"
+                />
+              </button>
+            </div>
             <JobSearch
               inputId="soc-search-input"
               ariaDescribedBy="soc-search-help"
@@ -199,6 +400,7 @@ export default function WageWorkspace() {
                 if (soc) {
                   setSelectedSoc(soc);
                   setJobTitle(title);
+                  setNeedsTitleResolve(false);
                   setTimeout(() => salaryInputRef.current?.focus(), 100);
                 }
               }}
@@ -217,9 +419,41 @@ export default function WageWorkspace() {
           </div>
 
           <div className="space-y-2.5">
-            <label htmlFor="target-salary" className="text-[13px] font-bold text-[var(--foreground)] ml-1">
-              Target Base Salary
-            </label>
+            <div className="flex items-center justify-between gap-2 ml-1">
+              <label htmlFor="target-salary" className="text-[13px] font-bold text-[var(--foreground)]">
+                Target Base {payPeriod === "hourly" ? "Hourly Rate" : "Salary"}
+              </label>
+              <div
+                role="group"
+                aria-label="Pay period input mode"
+                className="inline-flex rounded-lg border border-[var(--border-subtle)] bg-[var(--background-alt)] p-0.5 text-[11px] font-bold"
+              >
+                <button
+                  type="button"
+                  aria-pressed={payPeriod === "annual"}
+                  onClick={() => handleTogglePayPeriod("annual")}
+                  className={`rounded-md px-2 py-0.5 transition-colors ${
+                    payPeriod === "annual"
+                      ? "bg-white text-[var(--foreground)] shadow-sm"
+                      : "text-[var(--foreground-muted)] hover:text-[var(--foreground)]"
+                  }`}
+                >
+                  Annual
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={payPeriod === "hourly"}
+                  onClick={() => handleTogglePayPeriod("hourly")}
+                  className={`rounded-md px-2 py-0.5 transition-colors ${
+                    payPeriod === "hourly"
+                      ? "bg-white text-[var(--foreground)] shadow-sm"
+                      : "text-[var(--foreground-muted)] hover:text-[var(--foreground)]"
+                  }`}
+                >
+                  Hourly
+                </button>
+              </div>
+            </div>
             <div className="relative group">
               <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
                 <span className="text-[var(--foreground-muted)] font-bold text-lg group-focus-within:text-[var(--brand-primary)] transition-colors">
@@ -230,26 +464,111 @@ export default function WageWorkspace() {
                 id="target-salary"
                 ref={salaryInputRef}
                 type="text"
-                inputMode="numeric"
+                inputMode={payPeriod === "hourly" ? "decimal" : "numeric"}
                 enterKeyHint="done"
-                pattern="[0-9]*"
                 aria-describedby="salary-help"
-                value={salary === "" ? "" : salary.toLocaleString()}
+                value={
+                  payPeriod === "hourly"
+                    ? hourlyDraft
+                    : salary === ""
+                      ? ""
+                      : salary.toLocaleString()
+                }
                 onChange={handleSalaryChange}
                 onKeyDown={(e) => {
                   if (e.key === "Enter") {
                     e.currentTarget.blur();
                   }
                 }}
-                className="w-full pl-9 pr-4 py-3.5 min-h-[52px] bg-white border border-[var(--border-subtle)] focus:ring-4 focus:ring-[var(--ring-subtle)] focus:border-[var(--brand-primary)] rounded-2xl outline-none text-[var(--foreground)] font-bold text-[17px] transition-all duration-300 shadow-[0_2px_8px_rgba(15,23,42,0.04)] placeholder:text-slate-400 placeholder:font-medium"
-                placeholder="120,000"
+                className="w-full pl-9 pr-16 py-3.5 min-h-[52px] bg-white border border-[var(--border-subtle)] focus:ring-4 focus:ring-[var(--ring-subtle)] focus:border-[var(--brand-primary)] rounded-2xl outline-none text-[var(--foreground)] font-bold text-[17px] transition-all duration-300 shadow-[0_2px_8px_rgba(15,23,42,0.04)] placeholder:text-slate-400 placeholder:font-medium"
+                placeholder={payPeriod === "hourly" ? "57.69" : "120,000"}
               />
+              <span className="pointer-events-none absolute inset-y-0 right-4 flex items-center text-xs font-bold text-[var(--foreground-muted)]">
+                {payPeriod === "hourly" ? "/hr" : "/yr"}
+              </span>
             </div>
             <p id="salary-help" className="text-xs text-[var(--foreground-muted)] font-medium ml-1">
-              Annual base pay only. Exclude bonuses and equity.
+              {payPeriod === "hourly" ? (
+                <>
+                  Converted at <span className="font-mono font-semibold text-[var(--foreground)]">2,080 hrs/yr</span>{" "}
+                  =&nbsp;
+                  <span className="font-mono font-bold text-[var(--foreground)]">
+                    ${effectiveAnnual.toLocaleString()}/yr
+                  </span>
+                  . Excludes bonuses and equity.
+                </>
+              ) : (
+                <>
+                  Annual base pay only (≈{" "}
+                  <span className="font-mono font-semibold text-[var(--foreground)]">
+                    ${(effectiveAnnual / HOURS_PER_YEAR).toFixed(2)}/hr
+                  </span>{" "}
+                  at 2,080 hrs/yr). Exclude bonuses and equity.
+                </>
+              )}
             </p>
           </div>
         </div>
+
+        {/* Optional Lazy-Loaded "About this SOC" Drawer */}
+        <AnimatePresence initial={false}>
+          {aboutSocOpen && (
+            <motion.div
+              id="about-soc-drawer"
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: "auto" }}
+              exit={{ opacity: 0, height: 0 }}
+              transition={{ duration: 0.2 }}
+              className="overflow-hidden"
+            >
+              <div className="mt-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--background-alt)] p-4 space-y-2.5">
+                {aboutSocLoading ? (
+                  <p className="inline-flex items-center gap-2 text-xs font-medium text-[var(--foreground-muted)]">
+                    <Loader2 className="h-3.5 w-3.5 animate-spin text-[var(--brand-primary)]" aria-hidden="true" />
+                    Loading O*NET occupation details...
+                  </p>
+                ) : aboutSocError ? (
+                  <p className="text-xs font-medium text-[var(--foreground-muted)]">
+                    Could not load occupation description right now.
+                  </p>
+                ) : aboutSocData ? (
+                  <>
+                    <div>
+                      <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--brand-primary)]">
+                        O*NET Occupation Profile &middot; {formatSocCode(aboutSocData.code)}
+                      </p>
+                      <h3 className="mt-0.5 text-sm font-bold text-[var(--foreground)]">{aboutSocData.title}</h3>
+                    </div>
+                    {aboutSocData.description && (
+                      <p className="text-xs font-medium leading-relaxed text-[var(--foreground-muted)]">
+                        {aboutSocData.description}
+                      </p>
+                    )}
+                    {aboutSocData.tech_examples && aboutSocData.tech_examples.length > 0 && (
+                      <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--foreground-muted)] mr-1">
+                          Sample tools:
+                        </span>
+                        {aboutSocData.tech_examples.slice(0, 12).map((tech) => (
+                          <span
+                            key={tech}
+                            className="rounded-md border border-[var(--border-subtle)] bg-white px-2 py-0.5 text-[11px] font-medium text-[var(--foreground)]"
+                          >
+                            {tech}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </>
+                ) : (
+                  <p className="text-xs font-medium text-[var(--foreground-muted)]">
+                    No extended O*NET profile found for SOC {selectedSoc}.
+                  </p>
+                )}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </section>
 
       {/* The Map Component */}
@@ -258,7 +577,19 @@ export default function WageWorkspace() {
         className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-muted)] p-1.5 shadow-[0_4px_20px_rgba(15,23,42,0.04)]"
         aria-label="County wage level map"
       >
-        <WageMap socCode={selectedSoc} jobTitle={jobTitle} userSalary={salary === "" ? 0 : salary} />
+        <WageMap
+          socCode={selectedSoc}
+          jobTitle={jobTitle}
+          userSalary={effectiveAnnual}
+          selectedState={selectedState}
+          selectedCountyFips={selectedCountyFips}
+          mapViewMode={mapViewMode}
+          pinnedFips={pinnedFips}
+          onStateChange={setSelectedState}
+          onCountyChange={handleCountyChange}
+          onModeChange={setMapViewMode}
+          onPinnedFipsChange={setPinnedFips}
+        />
       </section>
 
       {/* Employer Search Section */}
@@ -289,6 +620,7 @@ export default function WageWorkspace() {
           onSelectSoc={(soc, title) => {
             setSelectedSoc(soc);
             setJobTitle(title);
+            setNeedsTitleResolve(false);
           }}
         />
       </motion.section>

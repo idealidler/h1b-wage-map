@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Map as MapIcon, Building2, CircleHelp, Megaphone, Menu, X } from "lucide-react";
+import { Map as MapIcon, Building2, CircleHelp, Megaphone, Menu, X, ChevronDown, MapPin, Briefcase } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useState, useEffect, useRef } from "react";
 import BrandMark from "@/components/BrandMark";
@@ -14,22 +14,48 @@ const navItems = [
   { path: "/faq", label: "FAQ", icon: CircleHelp },
 ];
 
+const browseItems = [
+  {
+    path: "/states",
+    label: "Wages by State (50 + D.C.)",
+    description: "County thresholds & state medians",
+    icon: MapPin,
+  },
+  {
+    path: "/soc",
+    label: "Top 50 H-1B SOC Codes",
+    description: "National & state medians by LCA filings",
+    icon: Briefcase,
+  },
+];
+
 export default function Navbar() {
   const pathname = usePathname();
   const [hoveredPath, setHoveredPath] = useState<string | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [browseMenuOpen, setBrowseMenuOpen] = useState(false);
   const navRef = useRef<HTMLElement>(null);
+  const browseRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setMobileMenuOpen(false);
+      if (event.key === "Escape") {
+        setMobileMenuOpen(false);
+        setBrowseMenuOpen(false);
+      }
     };
     const handleClickOutside = (event: PointerEvent) => {
       if (navRef.current && !navRef.current.contains(event.target as Node)) {
         setMobileMenuOpen(false);
       }
+      if (browseRef.current && !browseRef.current.contains(event.target as Node)) {
+        setBrowseMenuOpen(false);
+      }
     };
-    const handlePopState = () => setMobileMenuOpen(false);
+    const handlePopState = () => {
+      setMobileMenuOpen(false);
+      setBrowseMenuOpen(false);
+    };
 
     window.addEventListener("keydown", handleKeyDown);
     document.addEventListener("pointerdown", handleClickOutside);
@@ -42,6 +68,7 @@ export default function Navbar() {
   }, []);
 
   const getIsActive = (itemPath: string) => pathname === itemPath;
+  const isBrowseActive = pathname.startsWith("/states") || pathname.startsWith("/soc");
 
   return (
     <nav
@@ -65,7 +92,7 @@ export default function Navbar() {
 
         {/* Desktop Navigation */}
         <div className="hidden md:flex items-center gap-1">
-          {navItems.map((item) => {
+          {navItems.slice(0, 2).map((item) => {
             const isActive = getIsActive(item.path);
             const Icon = item.icon;
 
@@ -75,7 +102,128 @@ export default function Navbar() {
                 href={item.path}
                 onMouseEnter={() => setHoveredPath(item.path)}
                 onMouseLeave={() => setHoveredPath(null)}
-                className={`relative px-4 py-2 rounded-full text-sm font-medium transition-colors z-10 flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)] ${
+                className={`relative px-3.5 py-2 rounded-full text-sm font-medium transition-colors z-10 flex items-center gap-1.5 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)] ${
+                  isActive ? "text-[var(--foreground)]" : "text-[var(--foreground-muted)] hover:text-[var(--foreground)]"
+                }`}
+              >
+                {isActive && (
+                  <motion.div
+                    layoutId="navbar-active"
+                    className="absolute inset-0 bg-[var(--surface-muted)] rounded-full -z-10 border border-[var(--border-subtle)] shadow-sm"
+                    transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                  />
+                )}
+                {hoveredPath === item.path && !isActive && (
+                  <motion.div
+                    layoutId="navbar-hover"
+                    className="absolute inset-0 bg-[var(--background-alt)] rounded-full -z-10"
+                    transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                  />
+                )}
+                
+                {Icon && <Icon className="w-4 h-4" aria-hidden="true" />}
+                {item.label}
+              </Link>
+            );
+          })}
+
+          {/* Browse Dropdown (States + Top 50 SOCs) */}
+          <div ref={browseRef} className="relative">
+            <button
+              type="button"
+              aria-expanded={browseMenuOpen}
+              aria-controls="desktop-browse-menu"
+              onClick={() => setBrowseMenuOpen((prev) => !prev)}
+              onMouseEnter={() => setHoveredPath("browse")}
+              onMouseLeave={() => setHoveredPath(null)}
+              className={`relative px-3.5 py-2 rounded-full text-sm font-medium transition-colors z-10 flex items-center gap-1 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)] ${
+                isBrowseActive || browseMenuOpen
+                  ? "text-[var(--foreground)]"
+                  : "text-[var(--foreground-muted)] hover:text-[var(--foreground)]"
+              }`}
+            >
+              {isBrowseActive && (
+                <motion.div
+                  layoutId="navbar-active"
+                  className="absolute inset-0 bg-[var(--surface-muted)] rounded-full -z-10 border border-[var(--border-subtle)] shadow-sm"
+                  transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                />
+              )}
+              {hoveredPath === "browse" && !isBrowseActive && (
+                <motion.div
+                  layoutId="navbar-hover"
+                  className="absolute inset-0 bg-[var(--background-alt)] rounded-full -z-10"
+                  transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                />
+              )}
+              <span>Browse</span>
+              <ChevronDown
+                className={`h-3.5 w-3.5 transition-transform duration-150 ${browseMenuOpen ? "rotate-180" : ""}`}
+                aria-hidden="true"
+              />
+            </button>
+
+            <AnimatePresence>
+              {browseMenuOpen && (
+                <motion.div
+                  id="desktop-browse-menu"
+                  initial={{ opacity: 0, y: -6, scale: 0.98 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: -4, scale: 0.98, transition: { duration: 0.12 } }}
+                  transition={{ type: "spring", stiffness: 420, damping: 30 }}
+                  className="absolute right-0 top-full mt-2 w-72 rounded-2xl border border-[var(--border-subtle)] bg-white p-1.5 shadow-[var(--shadow-floating)] z-[110]"
+                >
+                  <p className="px-3 pt-2 pb-1 text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--foreground-muted)]">
+                    Wage Directories
+                  </p>
+                  {browseItems.map((item) => {
+                    const Icon = item.icon;
+                    const active = pathname === item.path || pathname.startsWith(`${item.path}/`);
+                    return (
+                      <Link
+                        key={item.path}
+                        href={item.path}
+                        onClick={() => setBrowseMenuOpen(false)}
+                        className={`flex items-start gap-3 rounded-xl px-3 py-2.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)] ${
+                          active
+                            ? "bg-[var(--brand-primary-muted)] text-[var(--brand-primary)]"
+                            : "hover:bg-[var(--background-alt)] text-[var(--foreground)]"
+                        }`}
+                      >
+                        <div
+                          className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border ${
+                            active
+                              ? "border-blue-200 bg-white text-[var(--brand-primary)]"
+                              : "border-[var(--border-subtle)] bg-[var(--surface-muted)] text-[var(--foreground-muted)]"
+                          }`}
+                        >
+                          <Icon className="h-4 w-4" aria-hidden="true" />
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-sm font-bold leading-snug">{item.label}</p>
+                          <p className="text-xs font-medium text-[var(--foreground-muted)] leading-snug">
+                            {item.description}
+                          </p>
+                        </div>
+                      </Link>
+                    );
+                  })}
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+
+          {navItems.slice(2).map((item) => {
+            const isActive = getIsActive(item.path);
+            const Icon = item.icon;
+
+            return (
+              <Link
+                key={item.path}
+                href={item.path}
+                onMouseEnter={() => setHoveredPath(item.path)}
+                onMouseLeave={() => setHoveredPath(null)}
+                className={`relative px-3.5 py-2 rounded-full text-sm font-medium transition-colors z-10 flex items-center gap-1.5 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)] ${
                   isActive ? "text-[var(--foreground)]" : "text-[var(--foreground-muted)] hover:text-[var(--foreground)]"
                 }`}
               >
@@ -179,6 +327,31 @@ export default function Navbar() {
                   </Link>
                 );
               })}
+
+              <div className="mt-1.5 border-t border-[var(--border-subtle)] pt-2">
+                <p className="px-3.5 pb-1 text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--foreground-muted)]">
+                  Browse Directories
+                </p>
+                {browseItems.map((item) => {
+                  const Icon = item.icon;
+                  const active = pathname === item.path || pathname.startsWith(`${item.path}/`);
+                  return (
+                    <Link
+                      key={item.path}
+                      href={item.path}
+                      onClick={() => setMobileMenuOpen(false)}
+                      className={`flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-colors ${
+                        active
+                          ? "bg-[var(--brand-primary-muted)] text-[var(--brand-primary)]"
+                          : "text-[var(--foreground-muted)] hover:bg-[var(--background-alt)] hover:text-[var(--foreground)]"
+                      }`}
+                    >
+                      <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
+                      <span>{item.label}</span>
+                    </Link>
+                  );
+                })}
+              </div>
 
               <Link
                 href={WAGE_RULE_2027_PAGE_PATH}

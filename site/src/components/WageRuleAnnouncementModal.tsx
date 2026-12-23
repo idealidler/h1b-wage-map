@@ -14,25 +14,7 @@ import {
   WAGE_RULE_2027_STORAGE_KEY,
 } from "@/lib/wageRule2027";
 
-let dismissedInMemory = false;
-
-function readDismissalFlag(): boolean {
-  if (dismissedInMemory || typeof window === "undefined") return dismissedInMemory;
-  try {
-    if (window.localStorage.getItem(WAGE_RULE_2027_STORAGE_KEY) === "1") return true;
-  } catch {
-    // Ignore storage access errors in restricted browsing contexts.
-  }
-  try {
-    if (window.sessionStorage.getItem(WAGE_RULE_2027_STORAGE_KEY) === "1") return true;
-  } catch {
-    // Ignore storage access errors in restricted browsing contexts.
-  }
-  return false;
-}
-
 function persistDismissalFlag(): void {
-  dismissedInMemory = true;
   if (typeof window === "undefined") return;
   try {
     window.localStorage.setItem(WAGE_RULE_2027_STORAGE_KEY, "1");
@@ -63,23 +45,10 @@ export default function WageRuleAnnouncementModal() {
 
   useEffect(() => {
     window.addEventListener(WAGE_RULE_2027_OPEN_EVENT, openDialog);
-    let openTimer: number | undefined;
-
-    if (pathname !== WAGE_RULE_2027_PAGE_PATH && !readDismissalFlag()) {
-      openTimer = window.setTimeout(() => {
-        if (!readDismissalFlag()) {
-          openDialog();
-        }
-      }, 150);
-    }
-
     return () => {
       window.removeEventListener(WAGE_RULE_2027_OPEN_EVENT, openDialog);
-      if (openTimer !== undefined) {
-        window.clearTimeout(openTimer);
-      }
     };
-  }, [openDialog, pathname]);
+  }, [openDialog]);
 
   const dismiss = useCallback(() => {
     persistDismissalFlag();

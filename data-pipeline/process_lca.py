@@ -5,6 +5,7 @@ import json
 import gc
 import re
 import shutil
+import unicodedata
 
 # --- CONFIGURATION ---
 RAW_DATA_PATH = "raw_data/*.xlsx"
@@ -83,26 +84,40 @@ def get_columns_to_load(header_row):
             return None, None
     return cols_to_use, rename_map
 
+def fold_to_ascii_upper(text):
+    """Repairs common UTF-8/Latin-1 mojibake and folds diacritics to ASCII uppercase."""
+    if not isinstance(text, str):
+        return ""
+    repaired = text
+    try:
+        if "Ã" in text:
+            repaired = text.encode("latin-1").decode("utf-8")
+    except (UnicodeEncodeError, UnicodeDecodeError):
+        repaired = text
+    normalized = unicodedata.normalize("NFKD", repaired)
+    ascii_text = normalized.encode("ascii", "ignore").decode("ascii")
+    return ascii_text.upper()
+
+
 def get_shard_key(company_name):
     """
-    Returns a 2-character key for the file name.
+    Returns a 2-character ASCII key for the shard file name.
     e.g. "GOOGLE" -> "GO"
+    e.g. "KÖRBER PHARMA INC" -> "KO"
     e.g. "123 INC" -> "00" (Special bucket for numbers)
     """
     if not company_name:
         return "ZZ"
-    
-    # Take first 2 chars
-    prefix = company_name[:2].upper()
-    
-    # If it starts with letters, use them. Otherwise use '00'
-    if prefix.isalpha() and len(prefix) == 2:
-        return prefix
-    elif prefix[0].isalpha():
-        # Short names like "X INC" -> "X_"
-        return prefix[0] + "_"
-    else:
+
+    prefix = fold_to_ascii_upper(company_name.strip())[:2]
+    if not prefix:
         return "00"
+
+    if len(prefix) == 2 and prefix.isascii() and prefix.isalpha():
+        return prefix
+    if prefix[0].isascii() and prefix[0].isalpha():
+        return prefix[0] + "_"
+    return "00"
 
 def process_files():
     # 1. Setup Output Directory
@@ -178,14 +193,13 @@ def process_files():
         
         candidate_list = []
         for code, data in soc_candidates.items():
-            onet_titles = ONET_MAP.get(code, [])
+            # Omit unused "o" O*NET display list to shrink shard payloads (~21% smaller on ER.json).
             candidate_list.append({
                 "s": code,
                 "t": data['name'],
                 "n": data['count'],
                 "y": sorted(list(data['years'])),
                 "yc": {k: data['year_counts'][k] for k in sorted(data['year_counts'])},
-                "o": onet_titles,
             })
         
         candidate_list.sort(key=lambda x: x['n'], reverse=True)

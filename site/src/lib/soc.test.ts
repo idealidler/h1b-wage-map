@@ -1,6 +1,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import {
+  buildCountyCompareCsv,
   compareWageLevels,
   findCountyWagesByFips,
   formatSocCode,
@@ -8,9 +9,12 @@ import {
   getBaseSocCode,
   getEmployerShardKey,
   getEmployerYearlyTrend,
+  getLowestQualifyingTier,
   getNextWageTierDelta,
   getWageLevel,
   hasValidWageThresholds,
+  hydrateWageMap,
+  parseSalaryParam,
   scopeEmployerSocOption,
   summarizeWageDistribution,
   summarizeWageImpact,
@@ -34,6 +38,77 @@ describe("SOC and wage helpers", () => {
     assert.equal(getEmployerShardKey("  deloitte"), "DE");
     assert.equal(getEmployerShardKey("A"), "A_");
     assert.equal(getEmployerShardKey("3M"), "00");
+    assert.equal(getEmployerShardKey("Körber Pharma"), "KO");
+    assert.equal(getEmployerShardKey("Värde"), "VA");
+    assert.equal(getEmployerShardKey("Röchling"), "RO");
+    assert.equal(getEmployerShardKey("Büro"), "BU");
+    assert.equal(getEmployerShardKey("BÃ¼ro"), "BU"); // repaired mojibake Ã¼ -> ü -> U
+    assert.equal(getEmployerShardKey("Wärtsilä"), "WA");
+    assert.equal(getEmployerShardKey("Hästens"), "HA");
+  });
+
+  it("parses and clamps salary URL parameters safely", () => {
+    assert.equal(parseSalaryParam("150000"), 150000);
+    assert.equal(parseSalaryParam("150,000"), 150000);
+    assert.equal(parseSalaryParam("0"), 0);
+    assert.equal(parseSalaryParam("-5000"), null);
+    assert.equal(parseSalaryParam("abc"), null);
+    assert.equal(parseSalaryParam(""), null);
+    assert.equal(parseSalaryParam(null), null);
+  });
+
+  it("hydrates compact tuple-v1 wage maps with shared county metadata", () => {
+    const counties: Record<string, [string, string]> = {
+      "06085": ["Santa Clara County", "CA"],
+    };
+    const hydrated = hydrateWageMap({ "06085": [152796, 187075, 221374, 255652] }, counties);
+    assert.deepEqual(hydrated["06085"], {
+      c: "Santa Clara County",
+      s: "CA",
+      l1: 152796,
+      l2: 187075,
+      l3: 221374,
+      l4: 255652,
+    });
+  });
+
+  it("computes the lowest qualifying tier across pinned locations (DHS multi-location rule)", () => {
+    const locations = [
+      { l1: 90000, l2: 110000, l3: 130000, l4: 150000 }, // 135k -> L3
+      { l1: 120000, l2: 140000, l3: 165000, l4: 190000 }, // 135k -> L1 (limiting)
+      { l1: 100000, l2: 120000, l3: 140000, l4: 160000 }, // 135k -> L2
+      { l1: 0, l2: 0, l3: 0, l4: 0 }, // unavailable -> ignored
+    ];
+    assert.deepEqual(getLowestQualifyingTier(locations, 135000), {
+      level: 1,
+      limitingIndices: [1],
+      validCount: 3,
+    });
+    assert.equal(getLowestQualifyingTier([{ l1: 0, l2: 0, l3: 0, l4: 0 }], 135000), null);
+  });
+
+  it("escapes and formats multi-county comparison CSV output", () => {
+    const csv = buildCountyCompareCsv([
+      {
+        socCode: "15-1252.00",
+        jobTitle: "Software Developers, Systems",
+        salary: 150000,
+        fips: "06085",
+        county: "Santa Clara County",
+        state: "CA",
+        current: { l1: 152796, l2: 187075, l3: 221374, l4: 255652 },
+        projected: { l1: 186289, l2: 225355, l3: 264421, l4: 303487 },
+        currentLevel: 0,
+        projectedLevel: 0,
+      },
+    ]);
+    const lines = csv.split("\n");
+    assert.equal(lines.length, 2);
+    assert.ok(lines[0].startsWith("SOC Code,Job Title,Annual Base Salary (USD),FIPS,County,State"));
+    assert.ok(lines[1].includes('"Software Developers, Systems"'));
+    assert.ok(lines[1].includes("Below L1"));
+    assert.ok(lines[1].includes("152796,187075,221374,255652"));
+    assert.ok(lines[1].includes("186289,225355,264421,303487"));
   });
 
   it("computes highest matching OEWS wage level", () => {

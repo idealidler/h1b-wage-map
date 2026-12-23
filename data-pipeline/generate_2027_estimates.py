@@ -171,13 +171,16 @@ def main() -> None:
 
     for src_path in soc_files:
         payload = json.loads(src_path.read_text())
-        out_payload: dict[str, dict[str, int | str]] = {}
+        out_payload: dict[str, list[int]] = {}
 
-        for fips, record in payload.items():
-            l1 = int(record["l1"])
-            l2 = int(record["l2"])
-            l3 = int(record["l3"])
-            l4 = int(record["l4"])
+        for fips, record in sorted(payload.items()):
+            if isinstance(record, list):
+                l1, l2, l3, l4 = (int(record[0]), int(record[1]), int(record[2]), int(record[3]))
+            else:
+                l1 = int(record["l1"])
+                l2 = int(record["l2"])
+                l3 = int(record["l3"])
+                l4 = int(record["l4"])
             key = (l1, l2, l3, l4)
             projected = cache.get(key)
             if projected is None:
@@ -185,14 +188,7 @@ def main() -> None:
                 cache[key] = projected
 
             n1, n2, n3, n4 = projected
-            out_payload[fips] = {
-                "c": record["c"],
-                "s": record["s"],
-                "l1": n1,
-                "l2": n2,
-                "l3": n3,
-                "l4": n4,
-            }
+            out_payload[fips] = [n1, n2, n3, n4]
             total_records += 1
             if l1 > 0 and n1 > 0:
                 valid_records += 1
@@ -252,6 +248,8 @@ def main() -> None:
         "valid_records": valid_records,
         "flat_records": flat_records,
         "unique_wage_tuples_solved": len(cache),
+        "schema": "tuple-v1",
+        "counties_file": "/counties.json",
         "projected_increase_summary": {
             "l1": summarize("l1", sum_pct[0]),
             "l2": summarize("l2", sum_pct[1]),

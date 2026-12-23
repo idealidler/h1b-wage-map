@@ -1,0 +1,252 @@
+[
+  {
+    "soc": "15-1252",
+    "title": "Software Developers",
+    "filings": 603003
+  },
+  {
+    "soc": "15-1299",
+    "title": "Computer Occupations, All Other",
+    "filings": 156261
+  },
+  {
+    "soc": "15-2051",
+    "title": "Data Scientists",
+    "filings": 82096
+  },
+  {
+    "soc": "15-1211",
+    "title": "Computer Systems Analysts",
+    "filings": 66593
+  },
+  {
+    "soc": "15-1253",
+    "title": "Software Quality Assurance Analysts and Testers",
+    "filings": 55065
+  },
+  {
+    "soc": "11-3021",
+    "title": "Computer and Information Systems Managers",
+    "filings": 51478
+  },
+  {
+    "soc": "15-1251",
+    "title": "Computer Programmers",
+    "filings": 41581
+  },
+  {
+    "soc": "13-2011",
+    "title": "Accountants and Auditors",
+    "filings": 39960
+  },
+  {
+    "soc": "17-2141",
+    "title": "Mechanical Engineers",
+    "filings": 39646
+  },
+  {
+    "soc": "15-2031",
+    "title": "Operations Research Analysts",
+    "filings": 34173
+  },
+  {
+    "soc": "17-2072",
+    "title": "Electronics Engineers, Except Computer",
+    "filings": 34137
+  },
+  {
+    "soc": "13-2051",
+    "title": "Financial and Investment Analysts",
+    "filings": 33716
+  },
+  {
+    "soc": "17-2112",
+    "title": "Industrial Engineers",
+    "filings": 33003
+  },
+  {
+    "soc": "17-2071",
+    "title": "Electrical Engineers",
+    "filings": 26551
+  },
+  {
+    "soc": "13-1111",
+    "title": "Management Analysts",
+    "filings": 26206
+  },
+  {
+    "soc": "17-2051",
+    "title": "Civil Engineers",
+    "filings": 21466
+  },
+  {
+    "soc": "13-1161",
+    "title": "Market Research Analysts and Marketing Specialists",
+    "filings": 21378
+  },
+  {
+    "soc": "15-2041",
+    "title": "Statisticians",
+    "filings": 19860
+  },
+  {
+    "soc": "15-1242",
+    "title": "Database Administrators",
+    "filings": 18807
+  },
+  {
+    "soc": "19-1042",
+    "title": "Medical Scientists, Except Epidemiologists",
+    "filings": 18407
+  },
+  {
+    "soc": "29-1229",
+    "title": "Physicians, All Other",
+    "filings": 17433
+  },
+  {
+    "soc": "15-1244",
+    "title": "Network and Computer Systems Administrators",
+    "filings": 15189
+  },
+  {
+    "soc": "13-2099",
+    "title": "Financial Specialists, All Other",
+    "filings": 13813
+  },
+  {
+    "soc": "19-1029",
+    "title": "Biological Scientists, All Other",
+    "filings": 13767
+  },
+  {
+    "soc": "15-1212",
+    "title": "Information Security Analysts",
+    "filings": 12451
+  },
+  {
+    "soc": "15-1221",
+    "title": "Computer and Information Research Scientists",
+    "filings": 11486
+  },
+  {
+    "soc": "15-1243",
+    "title": "Database Architects",
+    "filings": 10919
+  },
+  {
+    "soc": "29-2011",
+    "title": "Medical and Clinical Laboratory Technologists",
+    "filings": 10819
+  },
+  {
+    "soc": "19-1021",
+    "title": "Biochemists and Biophysicists",
+    "filings": 10322
+  },
+  {
+    "soc": "17-2199",
+    "title": "Engineers, All Other",
+    "filings": 9888
+  },
+  {
+    "soc": "23-1011",
+    "title": "Lawyers",
+    "filings": 9694
+  },
+  {
+    "soc": "41-9031",
+    "title": "Sales Engineers",
+    "filings": 9315
+  },
+  {
+    "soc": "13-1081",
+    "title": "Logisticians",
+    "filings": 9237
+  },
+  {
+    "soc": "11-2021",
+    "title": "Marketing Managers",
+    "filings": 9157
+  },
+  {
+    "soc": "25-2021",
+    "title": "Elementary School Teachers, Except Special Education",
+    "filings": 8949
+  },
+  {
+    "soc": "11-9041",
+    "title": "Architectural and Engineering Managers",
+    "filings": 8545
+  },
+  {
+    "soc": "29-1123",
+    "title": "Physical Therapists",
+    "filings": 7801
+  },
+  {
+    "soc": "25-2031",
+    "title": "Secondary School Teachers, Except Special and Career/Technical Education",
+    "filings": 7713
+  },
+  {
+    "soc": "19-2031",
+    "title": "Chemists",
+    "filings": 7607
+  },
+  {
+    "soc": "11-1021",
+    "title": "General and Operations Managers",
+    "filings": 7487
+  },
+  {
+    "soc": "17-2131",
+    "title": "Materials Engineers",
+    "filings": 7428
+  },
+  {
+    "soc": "17-1011",
+    "title": "Architects, Except Landscape and Naval",
+    "filings": 7137
+  },
+  {
+    "soc": "13-1082",
+    "title": "Project Management Specialists",
+    "filings": 7107
+  },
+  {
+    "soc": "11-3031",
+    "title": "Financial Managers",
+    "filings": 6855
+  },
+  {
+    "soc": "27-1024",
+    "title": "Graphic Designers",
+    "filings": 6746
+  },
+  {
+    "soc": "25-1071",
+    "title": "Health Specialties Teachers, Postsecondary",
+    "filings": 6734
+  },
+  {
+    "soc": "15-1241",
+    "title": "Computer Network Architects",
+    "filings": 6017
+  },
+  {
+    "soc": "17-2061",
+    "title": "Computer Hardware Engineers",
+    "filings": 4922
+  },
+  {
+    "soc": "15-1255",
+    "title": "Web and Digital Interface Designers",
+    "filings": 4820
+  },
+  {
+    "soc": "11-3071",
+    "title": "Transportation, Storage, and Distribution Managers",
+    "filings": 4666
+  }
+]

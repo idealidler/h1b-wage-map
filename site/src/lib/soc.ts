@@ -86,9 +86,32 @@ export function getBaseSocCode(code: string): string {
   return code.trim().split(".")[0];
 }
 
+/** Parses a salary URL parameter, rejecting negative or invalid numbers. */
+export function parseSalaryParam(raw: string | null | undefined): number | null {
+  if (raw == null || raw.trim() === "") return null;
+  const cleaned = raw.replace(/,/g, "").trim();
+  const parsed = Number.parseInt(cleaned, 10);
+  if (!Number.isFinite(parsed) || parsed < 0) return null;
+  return parsed;
+}
+
+/** Folds Unicode diacritics and common UTF-8/Latin-1 mojibake prefixes to ASCII letters. */
+export function foldToAsciiUpper(value: string): string {
+  const repaired = value
+    .replace(/Ã¤/gi, "a")
+    .replace(/Ã¼/gi, "u")
+    .replace(/Ã¶/gi, "o")
+    .replace(/Ã©/gi, "e")
+    .replace(/Ã±/gi, "n");
+  return repaired
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toUpperCase();
+}
+
 /** Computes the 2-character static shard filename prefix for an employer search query. */
 export function getEmployerShardKey(query: string): string {
-  const prefix = query.trim().slice(0, 2).toUpperCase();
+  const prefix = foldToAsciiUpper(query.trim()).slice(0, 2);
   if (/^[A-Z]{2}$/.test(prefix)) return prefix;
   if (/^[A-Z]/.test(prefix)) return `${prefix[0]}_`;
   return "00";
@@ -305,6 +328,135 @@ export function scopeEmployerSocOption(
     scopedFilings,
     scopedYears: [...matchingYears].sort((a, b) => b - a),
   };
+}
+
+export interface LowestTierResult {
+  level: 0 | 1 | 2 | 3 | 4;
+  limitingIndices: number[];
+  validCount: number;
+}
+
+/**
+ * Evaluates DHS's multi-location weighted selection rule:
+ * uses the lowest qualifying OEWS wage level across all valid intended worksites.
+ */
+export function getLowestQualifyingTier(
+  counties: WageThresholds[],
+  salary: number
+): LowestTierResult | null {
+  const evaluated = counties
+    .map((thresholds, index) => ({
+      index,
+      valid: hasValidWageThresholds(thresholds),
+      level: getWageLevel(salary, thresholds),
+    }))
+    .filter((item) => item.valid);
+
+  if (evaluated.length === 0) return null;
+
+  const minLevel = evaluated.reduce<0 | 1 | 2 | 3 | 4>(
+    (min, item) => (item.level < min ? item.level : min),
+    evaluated[0].level
+  );
+
+  return {
+    level: minLevel,
+    limitingIndices: evaluated.filter((item) => item.level === minLevel).map((item) => item.index),
+    validCount: evaluated.length,
+  };
+}
+
+export interface CountyCompareCsvRow {
+  socCode: string;
+  jobTitle: string;
+  salary: number;
+  fips: string;
+  county: string;
+  state: string;
+  current: WageThresholds | null;
+  projected: WageThresholds | null;
+  currentLevel: 0 | 1 | 2 | 3 | 4;
+  projectedLevel: 0 | 1 | 2 | 3 | 4;
+}
+
+function escapeCsvCell(value: string | number | null | undefined): string {
+  const str = value == null ? "" : String(value);
+  if (/[",\n\r]/.test(str)) {
+    return `"${str.replace(/"/g, '""')}"`;
+  }
+  return str;
+}
+
+/** Generates an RFC-4180 CSV string comparing pinned counties (current vs. estimated Feb 2027). */
+export function buildCountyCompareCsv(rows: CountyCompareCsvRow[]): string {
+  const headers = [
+    "SOC Code",
+    "Job Title",
+    "Annual Base Salary (USD)",
+    "FIPS",
+    "County",
+    "State",
+    "Current L1",
+    "Current L2",
+    "Current L3",
+    "Current L4",
+    "Current Tier",
+    "Est. Feb 2027 L1",
+    "Est. Feb 2027 L2",
+    "Est. Feb 2027 L3",
+    "Est. Feb 2027 L4",
+    "Est. Feb 2027 Tier",
+  ];
+
+  const tierLabel = (level: 0 | 1 | 2 | 3 | 4, valid: boolean) =>
+    !valid ? "Unavailable" : level === 0 ? "Below L1" : `Level ${level}`;
+
+  const lines = [headers.map(escapeCsvCell).join(",")];
+  for (const row of rows) {
+    const hasCurrent = row.current ? hasValidWageThresholds(row.current) : false;
+    const hasProj = row.projected ? hasValidWageThresholds(row.projected) : false;
+    lines.push(
+      [
+        row.socCode,
+        row.jobTitle,
+        row.salary,
+        row.fips,
+        row.county,
+        row.state,
+        hasCurrent && row.current ? row.current.l1 : "",
+        hasCurrent && row.current ? row.current.l2 : "",
+        hasCurrent && row.current ? row.current.l3 : "",
+        hasCurrent && row.current ? row.current.l4 : "",
+        tierLabel(row.currentLevel, hasCurrent),
+        hasProj && row.projected ? row.projected.l1 : "",
+        hasProj && row.projected ? row.projected.l2 : "",
+        hasProj && row.projected ? row.projected.l3 : "",
+        hasProj && row.projected ? row.projected.l4 : "",
+        tierLabel(row.projectedLevel, hasProj),
+      ]
+        .map(escapeCsvCell)
+        .join(",")
+    );
+  }
+  return lines.join("\n");
+}
+
+/** Hydrates compact tuple-v1 wage records ({fips: [l1,l2,l3,l4]}) using shared counties.json metadata. */
+export function hydrateWageMap(
+  raw: Record<string, [number, number, number, number] | { c: string; s: string; l1: number; l2: number; l3: number; l4: number }>,
+  counties: Record<string, [string, string]>
+): Record<string, { c: string; s: string; l1: number; l2: number; l3: number; l4: number }> {
+  const result: Record<string, { c: string; s: string; l1: number; l2: number; l3: number; l4: number }> = {};
+  for (const [fips, value] of Object.entries(raw)) {
+    if (Array.isArray(value)) {
+      const meta = counties[fips];
+      if (!meta) continue;
+      result[fips] = { c: meta[0], s: meta[1], l1: value[0], l2: value[1], l3: value[2], l4: value[3] };
+    } else if (value && typeof value === "object") {
+      result[fips] = value;
+    }
+  }
+  return result;
 }
 
 /**
