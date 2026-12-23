@@ -2,6 +2,12 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   reactCompiler: true,
+  outputFileTracingExcludes: {
+    "/soc": ["./public/**/*"],
+    "/soc/[code]": ["./public/**/*"],
+    "/states": ["./public/**/*"],
+    "/states/[state]": ["./public/**/*"],
+  },
   async redirects() {
     return [
       {

@@ -6,6 +6,8 @@ import Navbar from "@/components/Navbar";
 import SiteFooter from "@/components/SiteFooter";
 import { TOP_SOCS, getSocPageData } from "@/lib/seoData";
 
+export const dynamicParams = false;
+
 export function generateStaticParams() {
   return TOP_SOCS.map((item) => ({ code: item.soc }));
 }

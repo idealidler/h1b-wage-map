@@ -12,6 +12,8 @@ import {
   medianNumber,
 } from "@/lib/seoData";
 
+export const dynamicParams = false;
+
 export function generateStaticParams() {
   return ALL_STATE_CODES.map((code) => ({ state: code.toLowerCase() }));
 }
