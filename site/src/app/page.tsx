@@ -5,7 +5,6 @@ import { Suspense } from "react";
 import { ArrowRight, Briefcase, ExternalLink, Map as MapIcon, MapPin } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import SiteFooter from "@/components/SiteFooter";
-import DataNoticeBanner from "@/components/DataNoticeBanner";
 import WageRuleTopBanner from "@/components/WageRuleTopBanner";
 import ShareLinkButton from "@/components/ShareLinkButton";
 import WageWorkspace from "@/components/WageWorkspace";
@@ -51,7 +50,6 @@ export default function Home() {
     <main id="main-content" tabIndex={-1} className="dashboard-canvas min-h-dvh flex flex-col relative font-sans">
       <Navbar />
       <WageRuleTopBanner />
-      <DataNoticeBanner dolWageUrl={DOL_WAGE_URL} />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 sm:py-8 flex flex-col gap-3 sm:gap-5 flex-grow w-full">
         {/* Page Header */}
