@@ -12,6 +12,7 @@ export default function WageRuleTopBanner() {
     >
       <Link
         href={WAGE_RULE_2027_PAGE_PATH}
+        prefetch={false}
         className="group mx-auto flex min-h-[44px] max-w-7xl items-center justify-between gap-2.5 px-4 py-2 text-amber-950 transition-colors hover:bg-amber-100/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 sm:px-6"
       >
         <div className="flex min-w-0 items-center gap-2 sm:gap-2.5">

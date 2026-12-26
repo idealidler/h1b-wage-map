@@ -47,12 +47,12 @@ export default async function SocDetailPage({
       <div className="max-w-5xl mx-auto w-full px-4 sm:px-6 py-8 sm:py-10 flex-grow flex flex-col gap-7">
         <header className="border-b border-[var(--border-subtle)] pb-6 space-y-4">
           <div className="flex flex-wrap items-center gap-3 text-xs font-bold">
-            <Link href="/soc" className="inline-flex items-center gap-1.5 text-[var(--brand-primary)] hover:underline">
+            <Link href="/soc" prefetch={false} className="inline-flex items-center gap-1.5 text-[var(--brand-primary)] hover:underline">
               <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
               Top 50 SOCs
             </Link>
             <span className="text-slate-300" aria-hidden="true">&middot;</span>
-            <Link href="/states" className="text-[var(--foreground-muted)] hover:text-[var(--foreground)] hover:underline">
+            <Link href="/states" prefetch={false} className="text-[var(--foreground-muted)] hover:text-[var(--foreground)] hover:underline">
               Browse by State
             </Link>
           </div>
@@ -72,6 +72,7 @@ export default async function SocDetailPage({
             </div>
             <Link
               href={`/?soc=${data.soc}.00${topCounty ? `&state=${topCounty.state}&fips=${topCounty.fips}` : ""}#wage-map-section`}
+              prefetch={false}
               className="btn-primary whitespace-nowrap text-xs sm:text-sm gap-1.5 self-start sm:self-auto"
             >
               Open on Wage Map
@@ -99,7 +100,7 @@ export default async function SocDetailPage({
             <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-700" aria-hidden="true" />
             <span>
               <strong>Estimate notice:</strong> Median cards show unweighted U.S. county medians. &ldquo;Est. 2027&rdquo; values are modeled projections from DOL FR Doc. 2026-25225, not official DOL dollar figures.{" "}
-              <Link href="/wage-rule-2027" className="font-bold text-[var(--brand-primary)] underline underline-offset-2">
+              <Link href="/wage-rule-2027" prefetch={false} className="font-bold text-[var(--brand-primary)] underline underline-offset-2">
                 Read methodology
               </Link>
             </span>
@@ -142,6 +143,7 @@ export default async function SocDetailPage({
                       <td className="px-4 py-2.5 text-right">
                         <Link
                           href={`/?soc=${data.soc}.00&state=${row.state}&fips=${row.fips}#wage-map-section`}
+                          prefetch={false}
                           className="inline-flex items-center gap-1 font-bold text-[var(--brand-primary)] hover:underline whitespace-nowrap"
                         >
                           Open <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
@@ -184,6 +186,7 @@ export default async function SocDetailPage({
                       <td className="px-4 py-2.5">
                         <Link
                           href={`/states/${row.state.toLowerCase()}`}
+                          prefetch={false}
                           className="font-bold text-[var(--foreground)] hover:text-[var(--brand-primary)] hover:underline"
                         >
                           {row.stateName} ({row.state})
@@ -196,6 +199,7 @@ export default async function SocDetailPage({
                       <td className="px-4 py-2.5 text-right">
                         <Link
                           href={`/?soc=${data.soc}.00&state=${row.state}&fips=${row.highestL2Fips}#wage-map-section`}
+                          prefetch={false}
                           className="inline-flex items-center gap-1 font-medium text-[var(--foreground)] hover:text-[var(--brand-primary)] hover:underline"
                         >
                           {row.highestL2County} (${row.highestL2Value.toLocaleString()})

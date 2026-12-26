@@ -81,6 +81,7 @@ export default function Navbar() {
         {/* Logo */}
         <Link
           href="/"
+          prefetch={false}
           className="flex items-center gap-2.5 group rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)]"
           title="Interactive Salary Explorer"
         >
@@ -100,6 +101,7 @@ export default function Navbar() {
               <Link
                 key={item.path}
                 href={item.path}
+                prefetch={false}
                 onMouseEnter={() => setHoveredPath(item.path)}
                 onMouseLeave={() => setHoveredPath(null)}
                 className={`relative px-3.5 py-2 rounded-full text-sm font-medium transition-colors z-10 flex items-center gap-1.5 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)] ${
@@ -183,6 +185,7 @@ export default function Navbar() {
                       <Link
                         key={item.path}
                         href={item.path}
+                        prefetch={false}
                         onClick={() => setBrowseMenuOpen(false)}
                         className={`flex items-start gap-3 rounded-xl px-3 py-2.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)] ${
                           active
@@ -221,6 +224,7 @@ export default function Navbar() {
               <Link
                 key={item.path}
                 href={item.path}
+                prefetch={false}
                 onMouseEnter={() => setHoveredPath(item.path)}
                 onMouseLeave={() => setHoveredPath(null)}
                 className={`relative px-3.5 py-2 rounded-full text-sm font-medium transition-colors z-10 flex items-center gap-1.5 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)] ${
@@ -250,6 +254,7 @@ export default function Navbar() {
 
           <Link
             href={WAGE_RULE_2027_PAGE_PATH}
+            prefetch={false}
             className={`ml-1.5 inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ${
               pathname === WAGE_RULE_2027_PAGE_PATH
                 ? "border-amber-400 bg-amber-100 text-amber-950 shadow-sm"
@@ -266,6 +271,7 @@ export default function Navbar() {
           {pathname === "/" ? (
             <Link
               href="/employers"
+              prefetch={false}
               onClick={() => setMobileMenuOpen(false)}
               className="whitespace-nowrap flex min-h-[44px] items-center gap-1.5 text-xs font-semibold text-white bg-[var(--foreground)] px-3.5 py-2 rounded-full shadow-md hover:bg-slate-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--foreground)]"
             >
@@ -275,6 +281,7 @@ export default function Navbar() {
           ) : (
             <Link
               href="/"
+              prefetch={false}
               onClick={() => setMobileMenuOpen(false)}
               className="whitespace-nowrap flex min-h-[44px] items-center gap-1.5 text-xs font-semibold text-white bg-[var(--foreground)] px-3.5 py-2 rounded-full shadow-md hover:bg-slate-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--foreground)]"
             >
@@ -315,6 +322,7 @@ export default function Navbar() {
                   <Link
                     key={item.path}
                     href={item.path}
+                    prefetch={false}
                     onClick={() => setMobileMenuOpen(false)}
                     className={`flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-colors ${
                       isActive
@@ -339,6 +347,7 @@ export default function Navbar() {
                     <Link
                       key={item.path}
                       href={item.path}
+                      prefetch={false}
                       onClick={() => setMobileMenuOpen(false)}
                       className={`flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-colors ${
                         active
@@ -355,6 +364,7 @@ export default function Navbar() {
 
               <Link
                 href={WAGE_RULE_2027_PAGE_PATH}
+                prefetch={false}
                 onClick={() => setMobileMenuOpen(false)}
                 className={`mt-1 flex min-h-[44px] items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 text-left text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ${
                   pathname === WAGE_RULE_2027_PAGE_PATH

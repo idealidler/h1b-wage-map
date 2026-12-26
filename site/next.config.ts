@@ -82,12 +82,13 @@ const nextConfig: NextConfig = {
         ],
       },
       {
-        // Generated employer reference data updates quarterly when new DOL LCA data arrives.
+        // Generated employer reference data updates quarterly when new DOL LCA data arrives
+        // and is cache-busted with ?v=LCA_DATA_VERSION.
         source: "/db/:path*",
         headers: [
           {
             key: "Cache-Control",
-            value: "public, max-age=3600, stale-while-revalidate=86400",
+            value: "public, max-age=86400, stale-while-revalidate=604800",
           },
         ],
       },

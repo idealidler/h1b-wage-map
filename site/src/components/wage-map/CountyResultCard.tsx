@@ -404,7 +404,7 @@ export default function CountyResultCard({
           <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-700" aria-hidden="true" />
           <p>
             <strong className="font-bold">Projection notice:</strong> &ldquo;New Est.&rdquo; Feb 2027 dollar floors are modeled from DOL&apos;s published 2026–27 OEWS dataset using a truncated log-normal inversion to the new 34th / ~52nd / ~70th / 88th percentile anchors (FR Doc. 2026-25225). Lottery percentages reuse DHS&apos;s baseline per-tier odds (~61% / ~46% / ~30% / ~15%); actual FY 2028 pool-wide odds will vary with total registrations and employer offers.{" "}
-            <Link href="/wage-rule-2027" className="font-bold text-[var(--brand-primary)] underline underline-offset-2">
+            <Link href="/wage-rule-2027" prefetch={false} className="font-bold text-[var(--brand-primary)] underline underline-offset-2">
               Read rule details &amp; model
             </Link>
           </p>

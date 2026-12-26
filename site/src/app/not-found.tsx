@@ -18,10 +18,10 @@ export default function NotFound() {
             The page you requested does not exist. Explore U.S. county prevailing wage levels or review the FY 2027 FAQ.
           </p>
           <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-            <Link href="/" className="btn-primary text-sm">
+            <Link href="/" prefetch={false} className="btn-primary text-sm">
               Open Wage Map
             </Link>
-            <Link href="/faq" className="btn-secondary text-sm">
+            <Link href="/faq" prefetch={false} className="btn-secondary text-sm">
               Read FAQ
             </Link>
           </div>

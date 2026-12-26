@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef, useCallback } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import dynamic from "next/dynamic";
 import { BookOpen, ChevronDown, Loader2, RotateCcw } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
@@ -51,7 +51,6 @@ function parseCompareParam(raw: string | null): string[] {
 }
 
 export default function WageWorkspace() {
-  const router = useRouter();
   const searchParams = useSearchParams();
 
   const initialSocRaw = searchParams.get("soc");
@@ -249,9 +248,11 @@ export default function WageWorkspace() {
     const nextQuery = params.toString();
     if (nextQuery !== searchParams.toString()) {
       lastWrittenQuery.current = nextQuery;
-      router.replace(`/?${nextQuery}`, { scroll: false });
+      const hash = window.location.hash || "";
+      const nextUrl = nextQuery ? `/?${nextQuery}${hash}` : `/${hash}`;
+      window.history.replaceState(window.history.state, "", nextUrl);
     }
-  }, [jobTitle, mapViewMode, needsTitleResolve, pinnedFips, router, salary, searchParams, selectedCountyFips, selectedSoc, selectedState]);
+  }, [jobTitle, mapViewMode, needsTitleResolve, pinnedFips, salary, searchParams, selectedCountyFips, selectedSoc, selectedState]);
 
   const handleSalaryChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (payPeriod === "hourly") {

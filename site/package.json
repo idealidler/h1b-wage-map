@@ -16,7 +16,6 @@
     "@turf/bbox": "^7.3.1",
     "@types/topojson-client": "^3.1.5",
     "@vercel/analytics": "^1.6.1",
-    "@vercel/speed-insights": "^2.1.1",
     "clsx": "^2.1.1",
     "framer-motion": "^12.35.0",
     "lucide-react": "^0.562.0",

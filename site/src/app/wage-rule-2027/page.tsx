@@ -154,6 +154,7 @@ export default function WageRule2027Page() {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <Link
               href="/"
+              prefetch={false}
               className="inline-flex min-h-[44px] sm:min-h-0 items-center gap-1.5 text-xs font-bold text-[var(--brand-primary)] hover:underline"
             >
               <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
@@ -434,6 +435,7 @@ export default function WageRule2027Page() {
           <div className="flex flex-wrap items-center gap-3 text-xs font-bold">
             <Link
               href="/faq"
+              prefetch={false}
               className="inline-flex min-h-[44px] sm:min-h-0 items-center gap-1 text-[var(--brand-primary)] hover:underline"
             >
               Read Weighted H-1B Lottery FAQ
@@ -590,11 +592,11 @@ export default function WageRule2027Page() {
               </div>
               <p className="text-xs font-medium leading-relaxed text-[var(--foreground-muted)]">
                 Toggle Annual or Hourly pay (2,080 hrs/yr), browse{" "}
-                <Link href="/states" className="font-bold text-[var(--brand-primary)] hover:underline">
+                <Link href="/states" prefetch={false} className="font-bold text-[var(--brand-primary)] hover:underline">
                   50 states + D.C.
                 </Link>{" "}
                 or the{" "}
-                <Link href="/soc" className="font-bold text-[var(--brand-primary)] hover:underline">
+                <Link href="/soc" prefetch={false} className="font-bold text-[var(--brand-primary)] hover:underline">
                   top 50 H-1B SOC codes
                 </Link>
                 , and share links preserving county, mode, and pinned locations.
@@ -634,11 +636,11 @@ export default function WageRule2027Page() {
           </div>
 
           <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:shrink-0">
-            <Link href="/?mode=projected2027#wage-map-workspace" className="btn-primary gap-2 whitespace-nowrap text-sm">
+            <Link href="/?mode=projected2027#wage-map-workspace" prefetch={false} className="btn-primary gap-2 whitespace-nowrap text-sm">
               <MapPin className="h-4 w-4" aria-hidden="true" />
               Open Est. Feb 2027 Map
             </Link>
-            <Link href="/employers" className="btn-secondary gap-2 whitespace-nowrap text-sm">
+            <Link href="/employers" prefetch={false} className="btn-secondary gap-2 whitespace-nowrap text-sm">
               <Building2 className="h-4 w-4" aria-hidden="true" />
               Find SOC by Employer
             </Link>

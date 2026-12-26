@@ -446,7 +446,7 @@ export default function WageMap({
     [projectedLoadedForSoc]
   );
 
-  // Demand-load projected Feb 2027 dataset when mode is toggled, a county is selected, or pins exist
+  // Demand-load projected Feb 2027 dataset only when mode is toggled, a county is selected, or pins exist
   useEffect(() => {
     if (status !== "ready" || !baseSocCode || projectedLoadedForSoc === baseSocCode) return;
     if (mapViewMode === "projected2027" || Boolean(selectedCountyFips) || pinnedFips.length > 0) {
@@ -455,32 +455,6 @@ export default function WageMap({
       }, 0);
       return () => window.clearTimeout(timer);
     }
-
-    // Idle prefetch after initial map load settles (clearly deferred past initial page paint)
-    let cancelled = false;
-    const runPrefetch = () => {
-      if (!cancelled) ensureProjectedLoaded(baseSocCode);
-    };
-
-    let idleId: number | undefined;
-    const win = window as Window & {
-      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
-      cancelIdleCallback?: (id: number) => void;
-    };
-
-    const timeoutId = window.setTimeout(() => {
-      if (win.requestIdleCallback) {
-        idleId = win.requestIdleCallback(runPrefetch, { timeout: 2000 });
-      } else {
-        runPrefetch();
-      }
-    }, 2500);
-
-    return () => {
-      cancelled = true;
-      if (timeoutId !== undefined) window.clearTimeout(timeoutId);
-      if (idleId !== undefined && win.cancelIdleCallback) win.cancelIdleCallback(idleId);
-    };
   }, [baseSocCode, ensureProjectedLoaded, mapViewMode, pinnedFips.length, projectedLoadedForSoc, selectedCountyFips, status]);
 
   const hasProjectedDataset =

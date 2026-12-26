@@ -34,7 +34,7 @@ export default function Error({
               <RotateCcw className="h-4 w-4" aria-hidden="true" />
               Try again
             </button>
-            <Link href="/" className="btn-secondary text-sm">
+            <Link href="/" prefetch={false} className="btn-secondary text-sm">
               Go to Wage Map
             </Link>
           </div>

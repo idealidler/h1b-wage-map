@@ -21,6 +21,7 @@ export default function StatesIndexPage() {
         <header className="border-b border-[var(--border-subtle)] pb-6">
           <Link
             href="/"
+            prefetch={false}
             className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--brand-primary)] hover:underline mb-3"
           >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
@@ -43,6 +44,7 @@ export default function StatesIndexPage() {
             <Link
               key={code}
               href={`/states/${code.toLowerCase()}`}
+              prefetch={false}
               className="group card-container flex items-center justify-between gap-2 px-4 py-3 transition-colors hover:border-[var(--brand-primary)]"
             >
               <span className="flex items-center gap-2.5">

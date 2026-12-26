@@ -59,12 +59,12 @@ export default async function StateWagePage({
       <div className="max-w-5xl mx-auto w-full px-4 sm:px-6 py-8 sm:py-10 flex-grow flex flex-col gap-7">
         <header className="border-b border-[var(--border-subtle)] pb-6 space-y-4">
           <div className="flex flex-wrap items-center gap-3 text-xs font-bold">
-            <Link href="/states" className="inline-flex items-center gap-1.5 text-[var(--brand-primary)] hover:underline">
+            <Link href="/states" prefetch={false} className="inline-flex items-center gap-1.5 text-[var(--brand-primary)] hover:underline">
               <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
               All States
             </Link>
             <span className="text-slate-300" aria-hidden="true">&middot;</span>
-            <Link href="/" className="text-[var(--foreground-muted)] hover:text-[var(--foreground)] hover:underline">
+            <Link href="/" prefetch={false} className="text-[var(--foreground-muted)] hover:text-[var(--foreground)] hover:underline">
               Interactive Wage Map
             </Link>
           </div>
@@ -84,6 +84,7 @@ export default async function StateWagePage({
             </div>
             <Link
               href={`/?soc=15-1252.00&state=${code}${topCounty ? `&fips=${topCounty.fips}` : ""}#wage-map-section`}
+              prefetch={false}
               className="btn-primary whitespace-nowrap text-xs sm:text-sm gap-1.5 self-start sm:self-auto"
             >
               Open {code} on Wage Map
@@ -126,7 +127,7 @@ export default async function StateWagePage({
                 Statewide median thresholds across {stateName} counties for the 15 most-filed SOC codes.
               </p>
             </div>
-            <Link href="/soc" className="text-xs font-bold text-[var(--brand-primary)] hover:underline whitespace-nowrap">
+            <Link href="/soc" prefetch={false} className="text-xs font-bold text-[var(--brand-primary)] hover:underline whitespace-nowrap">
               View all 50 SOCs
             </Link>
           </div>
@@ -148,7 +149,7 @@ export default async function StateWagePage({
                   {topSocs.map((row) => (
                     <tr key={row.soc} className="hover:bg-[var(--background-alt)]/50">
                       <td className="px-4 py-2.5">
-                        <Link href={`/soc/${row.soc}`} className="font-bold text-[var(--foreground)] hover:text-[var(--brand-primary)] hover:underline">
+                        <Link href={`/soc/${row.soc}`} prefetch={false} className="font-bold text-[var(--foreground)] hover:text-[var(--brand-primary)] hover:underline">
                           {row.title}
                         </Link>
                         <span className="ml-2 font-mono text-[11px] text-[var(--foreground-muted)]">
@@ -162,6 +163,7 @@ export default async function StateWagePage({
                       <td className="px-4 py-2.5 text-right">
                         <Link
                           href={`/?soc=${row.soc}.00&state=${code}#wage-map-section`}
+                          prefetch={false}
                           className="inline-flex items-center gap-1 font-bold text-[var(--brand-primary)] hover:underline whitespace-nowrap"
                         >
                           Explore <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
@@ -215,6 +217,7 @@ export default async function StateWagePage({
                       <td className="px-4 py-2.5 text-right">
                         <Link
                           href={`/?soc=15-1252.00&state=${code}&fips=${row.fips}#wage-map-section`}
+                          prefetch={false}
                           className="inline-flex items-center gap-1 font-bold text-[var(--brand-primary)] hover:underline whitespace-nowrap"
                         >
                           Open <ArrowUpRight className="h-3 w-3" aria-hidden="true" />

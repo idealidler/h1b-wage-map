@@ -140,6 +140,7 @@ export default function Home() {
                 </div>
                 <Link
                   href="/states"
+                  prefetch={false}
                   className="inline-flex shrink-0 items-center gap-1 text-xs font-bold text-[var(--brand-primary)] hover:underline whitespace-nowrap"
                 >
                   All states
@@ -158,6 +159,7 @@ export default function Home() {
                   <Link
                     key={state.code}
                     href={`/states/${state.code.toLowerCase()}`}
+                    prefetch={false}
                     className="rounded-lg border border-[var(--border-subtle)] bg-[var(--background-alt)] px-2.5 py-1 text-xs font-semibold text-[var(--foreground)] transition-colors hover:border-[var(--brand-primary)] hover:bg-[var(--brand-primary-muted)] hover:text-[var(--brand-primary)]"
                   >
                     {state.name}
@@ -181,6 +183,7 @@ export default function Home() {
                 </div>
                 <Link
                   href="/soc"
+                  prefetch={false}
                   className="inline-flex shrink-0 items-center gap-1 text-xs font-bold text-[var(--brand-primary)] hover:underline whitespace-nowrap"
                 >
                   All 50 SOCs
@@ -197,6 +200,7 @@ export default function Home() {
                   <Link
                     key={role.soc}
                     href={`/soc/${role.soc}`}
+                    prefetch={false}
                     className="rounded-lg border border-[var(--border-subtle)] bg-[var(--background-alt)] px-2.5 py-1 text-xs font-semibold text-[var(--foreground)] transition-colors hover:border-[var(--brand-primary)] hover:bg-[var(--brand-primary-muted)] hover:text-[var(--brand-primary)]"
                   >
                     {role.label}

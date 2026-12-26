@@ -17,7 +17,7 @@ export default function SiteFooter() {
         <div className="grid grid-cols-1 gap-8 md:grid-cols-[1.25fr_1fr_1.25fr]">
           {/* Brand & Data Context */}
           <div className="space-y-2.5">
-            <Link href="/" className="inline-flex items-center gap-2 text-sm font-bold text-[var(--foreground)]">
+            <Link href="/" prefetch={false} className="inline-flex items-center gap-2 text-sm font-bold text-[var(--foreground)]">
               <BrandMark className="h-6 w-6 shrink-0 rounded-md" />
               <span>
                 H1B Wage<span className="text-[var(--foreground-muted)] font-medium">Map</span>
@@ -35,33 +35,34 @@ export default function SiteFooter() {
             </h2>
             <ul className="space-y-1.5 text-xs font-medium text-[var(--foreground-muted)]">
               <li>
-                <Link href="/" className="hover:text-[var(--brand-primary)] transition-colors">
+                <Link href="/" prefetch={false} className="hover:text-[var(--brand-primary)] transition-colors">
                   H-1B Wage Level Map
                 </Link>
               </li>
               <li>
-                <Link href="/employers" className="hover:text-[var(--brand-primary)] transition-colors">
+                <Link href="/employers" prefetch={false} className="hover:text-[var(--brand-primary)] transition-colors">
                   Employer LCA Search
                 </Link>
               </li>
               <li>
-                <Link href="/states" className="hover:text-[var(--brand-primary)] transition-colors">
+                <Link href="/states" prefetch={false} className="hover:text-[var(--brand-primary)] transition-colors">
                   Wages by State (50 + DC)
                 </Link>
               </li>
               <li>
-                <Link href="/soc" className="hover:text-[var(--brand-primary)] transition-colors">
+                <Link href="/soc" prefetch={false} className="hover:text-[var(--brand-primary)] transition-colors">
                   Top 50 H-1B SOC Codes
                 </Link>
               </li>
               <li>
-                <Link href="/faq" className="hover:text-[var(--brand-primary)] transition-colors">
+                <Link href="/faq" prefetch={false} className="hover:text-[var(--brand-primary)] transition-colors">
                   FY 2027 Rule FAQ
                 </Link>
               </li>
               <li>
                 <Link
                   href={WAGE_RULE_2027_PAGE_PATH}
+                  prefetch={false}
                   className="inline-flex items-center gap-1.5 hover:text-[var(--brand-primary)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)] rounded-sm"
                 >
                   <span className="h-1.5 w-1.5 rounded-full bg-amber-500" aria-hidden="true" />
@@ -92,6 +93,7 @@ export default function SiteFooter() {
                 <li key={soc.code}>
                   <Link
                     href={`/?soc=${soc.code}&title=${encodeURIComponent(soc.title)}#wage-map-section`}
+                    prefetch={false}
                     className="hover:text-[var(--brand-primary)] transition-colors inline-flex items-center gap-1.5"
                   >
                     <span className="font-mono text-[11px] text-[var(--foreground)]">{soc.short}</span>
