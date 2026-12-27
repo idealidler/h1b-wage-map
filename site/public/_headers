@@ -1,0 +1,57 @@
+# Security headers applied to all responses (mirrors next.config.ts)
+/*
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(self)
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  Content-Security-Policy: frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'
+
+# Immutable Next.js hashed bundles
+/_next/static/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Versioned wage JSON directories
+/jobs-2026-27/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/jobs-2027-est/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Employer LCA shards are always fetched with ?v=LCA_DATA_VERSION in LcaSearch.tsx.
+# Bump LCA_DATA_VERSION whenever regenerating site/public/db/*.json.
+/db/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Reference JSON datasets
+/soc_data.json
+  Cache-Control: public, max-age=31536000, immutable
+
+/soc_search_index.json
+  Cache-Control: public, max-age=31536000, immutable
+
+/counties.json
+  Cache-Control: public, max-age=31536000, immutable
+
+/job-index.json
+  Cache-Control: public, max-age=31536000, immutable
+
+# Versioned county geometry
+/county-geometry-v2.geojson
+  Cache-Control: public, max-age=31536000, immutable
+
+/county-geometry-v3.topojson
+  Cache-Control: public, max-age=31536000, immutable
+
+# Static images and icons
+/*.svg
+  Cache-Control: public, max-age=31536000, immutable
+
+/*.jpg
+  Cache-Control: public, max-age=31536000, immutable
+
+/*.png
+  Cache-Control: public, max-age=31536000, immutable
+
+/*.ico
+  Cache-Control: public, max-age=31536000, immutable

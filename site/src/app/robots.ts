@@ -1,5 +1,7 @@
 import type { MetadataRoute } from "next";
 
+export const dynamic = "force-static";
+
 const AI_BOT_USER_AGENTS = [
   // OpenAI
   "GPTBot",

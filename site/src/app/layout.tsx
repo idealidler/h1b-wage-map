@@ -129,7 +129,7 @@ export default function RootLayout({
         
         {children}
         <WageRuleAnnouncementModal />
-        <Analytics />
+        {process.env.NEXT_OUTPUT !== "export" ? <Analytics /> : null}
       </body>
     </html>
   );

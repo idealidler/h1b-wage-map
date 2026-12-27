@@ -1,6 +1,8 @@
 import { MetadataRoute } from "next";
 import { ALL_STATE_CODES, TOP_SOCS } from "@/lib/seoData";
 
+export const dynamic = "force-static";
+
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = "https://www.wagelevelh1b.com";
   const lastModified = new Date();

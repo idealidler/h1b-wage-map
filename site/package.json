@@ -7,6 +7,7 @@
     "dev:turbo": "next dev --turbopack",
     "clean": "rm -rf .next",
     "build": "next build --webpack",
+    "build:export": "NEXT_OUTPUT=export next build --webpack",
     "start": "next start",
     "lint": "eslint",
     "test": "node --experimental-strip-types --test src/lib/*.test.ts",

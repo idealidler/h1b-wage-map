@@ -1,0 +1,12 @@
+{
+  // Pure static asset deployment on Cloudflare Workers Static Assets.
+  // No "main" worker script is set, so static requests and bandwidth are unmetered on the free tier.
+  // _headers and _redirects are copied from site/public/ into site/out/ during build:export.
+  "name": "wagelevelh1b",
+  "compatibility_date": "2026-12-27",
+  "assets": {
+    "directory": "./out",
+    "html_handling": "drop-trailing-slash",
+    "not_found_handling": "404-page"
+  }
+}
