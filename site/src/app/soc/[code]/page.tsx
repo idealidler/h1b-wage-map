@@ -4,7 +4,10 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowUpRight, Briefcase, Info } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import SiteFooter from "@/components/SiteFooter";
-import { TOP_SOCS, getSocPageData } from "@/lib/seoData";
+import { TOP_SOCS, US_STATE_NAMES, getSocPageData } from "@/lib/seoData";
+import { buildPageMetadata, buildSocMeta } from "@/lib/seoMetadata";
+import { SOC_ROLE_ALIASES, TOP_CITIES, TOP_H1B_STATES } from "@/lib/seoContent";
+import { buildBreadcrumbJsonLd, buildDatasetJsonLd } from "@/lib/seoSchemas";
 
 export const dynamicParams = false;
 
@@ -21,11 +24,12 @@ export async function generateMetadata({
   const normalized = code.replace(/\.00$/, "");
   const entry = TOP_SOCS.find((item) => item.soc === normalized);
   if (!entry) return {};
-  return {
-    title: `${entry.title} (SOC ${entry.soc}.00) H-1B Wage Levels (2026–2027)`,
-    description: `Check U.S. H-1B Level I–IV prevailing wage thresholds for ${entry.title} (SOC ${entry.soc}.00) across 50 states and D.C. using official DOL OFLC 2026–27 data.`,
-    alternates: { canonical: `/soc/${entry.soc}` },
-  };
+  const { title, description } = buildSocMeta(entry.soc, entry.title);
+  return buildPageMetadata({
+    title,
+    description,
+    path: `/soc/${entry.soc}`,
+  });
 }
 
 export default async function SocDetailPage({
@@ -39,6 +43,13 @@ export default async function SocDetailPage({
   if (!data) notFound();
 
   const topCounty = data.topCounties[0];
+  const roleAliases = SOC_ROLE_ALIASES[data.soc];
+  const majorGroup = data.soc.slice(0, 2);
+  const relatedSocs = TOP_SOCS.filter((item) => item.soc !== data.soc && item.soc.startsWith(`${majorGroup}-`)).slice(0, 6);
+  const fallbackRelated =
+    relatedSocs.length >= 4
+      ? relatedSocs
+      : [...relatedSocs, ...TOP_SOCS.filter((item) => item.soc !== data.soc && !relatedSocs.includes(item))].slice(0, 6);
 
   return (
     <main id="main-content" tabIndex={-1} className="dashboard-canvas min-h-dvh flex flex-col font-sans">
@@ -64,11 +75,16 @@ export default async function SocDetailPage({
                 SOC {data.soc}.00 &middot; {data.filings.toLocaleString()} Historical LCA Filings
               </p>
               <h1 className="mt-1 text-3xl font-bold tracking-[-0.02em] text-[var(--foreground)] sm:text-4xl">
-                {data.title}
+                {data.title} (SOC {data.soc}) H-1B Wages
               </h1>
               <p className="mt-2 max-w-2xl text-sm font-medium leading-6 text-[var(--foreground-muted)]">
                 National and state-by-state H-1B prevailing wage thresholds across {data.totalValidCounties.toLocaleString()} U.S. counties (active DOL OFLC 07/2026–06/2027 series).
               </p>
+              {roleAliases && (
+                <p className="mt-1.5 max-w-2xl text-xs font-medium leading-relaxed text-[var(--foreground-muted)]">
+                  <strong className="text-[var(--foreground)]">Common job titles filed under {data.soc}:</strong> {roleAliases}. Always confirm exact duties against O*NET / Form ETA-9035.
+                </p>
+              )}
             </div>
             <Link
               href={`/?soc=${data.soc}.00${topCounty ? `&state=${topCounty.state}&fips=${topCounty.fips}` : ""}#wage-map-section`}
@@ -123,10 +139,11 @@ export default async function SocDetailPage({
                 <thead>
                   <tr className="border-b border-[var(--border-subtle)] bg-[var(--background-alt)] text-[10px] font-bold uppercase tracking-wider text-[var(--foreground-muted)]">
                     <th className="px-4 py-2.5">County &amp; State</th>
-                    <th className="px-3 py-2.5 text-right">Level I</th>
-                    <th className="px-3 py-2.5 text-right">Level II</th>
-                    <th className="px-3 py-2.5 text-right">Level III</th>
-                    <th className="px-3 py-2.5 text-right">Level IV</th>
+                    <th className="px-3 py-2.5 text-right">L1</th>
+                    <th className="px-3 py-2.5 text-right">L2 (26–27)</th>
+                    <th className="px-3 py-2.5 text-right text-[var(--brand-primary)]">Est. 27 L2</th>
+                    <th className="px-3 py-2.5 text-right">L3</th>
+                    <th className="px-3 py-2.5 text-right">L4</th>
                     <th className="px-4 py-2.5 text-right">Map</th>
                   </tr>
                 </thead>
@@ -137,7 +154,10 @@ export default async function SocDetailPage({
                         {row.county}, {row.state}
                       </td>
                       <td className="px-3 py-2.5 text-right font-mono">${row.l1.toLocaleString()}</td>
-                      <td className="px-3 py-2.5 text-right font-mono font-bold text-[var(--brand-primary)]">${row.l2.toLocaleString()}</td>
+                      <td className="px-3 py-2.5 text-right font-mono font-bold">${row.l2.toLocaleString()}</td>
+                      <td className="px-3 py-2.5 text-right font-mono font-bold text-[var(--brand-primary)]">
+                        {row.projL2 > 0 ? `$${row.projL2.toLocaleString()}` : "—"}
+                      </td>
                       <td className="px-3 py-2.5 text-right font-mono">${row.l3.toLocaleString()}</td>
                       <td className="px-3 py-2.5 text-right font-mono">${row.l4.toLocaleString()}</td>
                       <td className="px-4 py-2.5 text-right">
@@ -212,7 +232,72 @@ export default async function SocDetailPage({
             </div>
           </div>
         </section>
+        {/* Related SOCs & Top State/Metro Links */}
+        <section aria-label="Related occupations and locations" className="card-container p-4 sm:p-5 space-y-4">
+          <div className="space-y-2">
+            <h2 className="text-xs font-bold uppercase tracking-[0.14em] text-[var(--foreground-muted)]">
+              Related H-1B Occupations
+            </h2>
+            <div className="flex flex-wrap gap-1.5">
+              {fallbackRelated.map((item) => (
+                <Link
+                  key={item.soc}
+                  href={`/soc/${item.soc}`}
+                  prefetch={false}
+                  className="rounded-lg border border-[var(--border-subtle)] bg-[var(--background-alt)] px-3 py-1.5 text-xs font-semibold text-[var(--foreground)] hover:border-[var(--brand-primary)] hover:text-[var(--brand-primary)]"
+                >
+                  {item.soc} &middot; {item.title}
+                </Link>
+              ))}
+            </div>
+          </div>
+          <div className="border-t border-[var(--border-subtle)] pt-3 space-y-2">
+            <h2 className="text-xs font-bold uppercase tracking-[0.14em] text-[var(--foreground-muted)]">
+              Compare Top States &amp; Tech Metros
+            </h2>
+            <div className="flex flex-wrap gap-1.5">
+              {TOP_H1B_STATES.slice(0, 5).map((st) => (
+                <Link
+                  key={st}
+                  href={`/states/${st.toLowerCase()}`}
+                  prefetch={false}
+                  className="rounded-lg border border-blue-200 bg-[var(--brand-primary-muted)] px-2.5 py-1 text-xs font-bold text-[var(--brand-primary)] hover:bg-blue-100"
+                >
+                  {US_STATE_NAMES[st]}
+                </Link>
+              ))}
+              {TOP_CITIES.slice(0, 5).map((c) => (
+                <Link
+                  key={c.slug}
+                  href={`/cities/${c.slug}`}
+                  prefetch={false}
+                  className="rounded-lg border border-[var(--border-subtle)] bg-white px-2.5 py-1 text-xs font-semibold text-[var(--foreground)] hover:border-[var(--brand-primary)] hover:text-[var(--brand-primary)]"
+                >
+                  {c.city}
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
       </div>
+
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify([
+            buildBreadcrumbJsonLd([
+              { name: "Home", path: "/" },
+              { name: "SOC Codes", path: "/soc" },
+              { name: `${data.soc} ${data.title}`, path: `/soc/${data.soc}` },
+            ]),
+            buildDatasetJsonLd({
+              name: `SOC ${data.soc}.00 (${data.title}) H-1B Prevailing Wages (2026–2027)`,
+              description: `County and state-level H-1B Level I–IV prevailing wage thresholds for ${data.title} (SOC ${data.soc}.00) across ${data.totalValidCounties} U.S. counties.`,
+              path: `/soc/${data.soc}`,
+            }),
+          ]),
+        }}
+      />
 
       <SiteFooter />
     </main>

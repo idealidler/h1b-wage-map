@@ -1,2 +1,2 @@
 # Legacy route redirects (mirrors next.config.ts)
-/find /#find-soc-employer 301
+/find /employers 301

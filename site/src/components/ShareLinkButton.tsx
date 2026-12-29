@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { AlertCircle, Check, Link as LinkIcon } from "lucide-react";
+import { trackEvent } from "@/lib/analytics";
 
 export default function ShareLinkButton() {
   const [status, setStatus] = useState<"idle" | "copied" | "error">("idle");
@@ -13,8 +14,10 @@ export default function ShareLinkButton() {
       }
       await navigator.clipboard.writeText(window.location.href);
       setStatus("copied");
+      trackEvent("share_link_copied", { status: "copied", page_path: window.location.pathname });
     } catch {
       setStatus("error");
+      trackEvent("share_link_copied", { status: "error", page_path: window.location.pathname });
     } finally {
       window.setTimeout(() => setStatus("idle"), 2000);
     }

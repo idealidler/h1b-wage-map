@@ -11,6 +11,9 @@ import {
   getStateTopSocSummaries,
   medianNumber,
 } from "@/lib/seoData";
+import { buildPageMetadata, buildStateMeta, STATE_TOP_CITIES } from "@/lib/seoMetadata";
+import { getCitiesForState, getPeerStates } from "@/lib/seoContent";
+import { buildBreadcrumbJsonLd, buildDatasetJsonLd } from "@/lib/seoSchemas";
 
 export const dynamicParams = false;
 
@@ -27,11 +30,12 @@ export async function generateMetadata({
   const code = state.toUpperCase();
   const stateName = US_STATE_NAMES[code];
   if (!stateName) return {};
-  return {
-    title: `${stateName} (${code}) H-1B Prevailing Wage Levels (2026–2027)`,
-    description: `Check H-1B Level I–IV prevailing wage thresholds across ${stateName} counties using official DOL OFLC 2026–27 data for Software Developers and top sponsored SOC codes.`,
-    alternates: { canonical: `/states/${code.toLowerCase()}` },
-  };
+  const { title, description } = buildStateMeta(code, stateName);
+  return buildPageMetadata({
+    title,
+    description,
+    path: `/states/${code.toLowerCase()}`,
+  });
 }
 
 export default async function StateWagePage({
@@ -51,6 +55,9 @@ export default async function StateWagePage({
   const medianL3 = medianNumber(countyRows.map((r) => r.l3));
   const medianL4 = medianNumber(countyRows.map((r) => r.l4));
   const topCounty = countyRows[0];
+  const stateCities = getCitiesForState(code);
+  const peerStates = getPeerStates(code);
+  const majorHubsLabel = STATE_TOP_CITIES[code];
 
   return (
     <main id="main-content" tabIndex={-1} className="dashboard-canvas min-h-dvh flex flex-col font-sans">
@@ -114,6 +121,29 @@ export default async function StateWagePage({
           <p className="text-[11px] font-medium text-[var(--foreground-muted)]">
             Median cards above use Software Developers (SOC 15-1252.00) as the state benchmark across counties with published OEWS data.
           </p>
+
+          {(majorHubsLabel || stateCities.length > 0) && (
+            <div className="rounded-xl border border-[var(--border-subtle)] bg-white px-4 py-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+              <p className="text-xs font-medium text-[var(--foreground-muted)]">
+                <strong className="text-[var(--foreground)]">Major hiring hubs:</strong>{" "}
+                {majorHubsLabel ?? stateCities.map((c) => c.city).join(", ")}
+              </p>
+              {stateCities.length > 0 && (
+                <div className="flex flex-wrap gap-1.5">
+                  {stateCities.map((c) => (
+                    <Link
+                      key={c.slug}
+                      href={`/cities/${c.slug}`}
+                      prefetch={false}
+                      className="rounded-md border border-blue-200 bg-[var(--brand-primary-muted)] px-2.5 py-1 text-[11px] font-bold text-[var(--brand-primary)] hover:bg-blue-100 whitespace-nowrap"
+                    >
+                      {c.city}
+                    </Link>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
         </header>
 
         {/* Top Sponsored SOCs in State */}
@@ -138,10 +168,11 @@ export default async function StateWagePage({
                 <thead>
                   <tr className="border-b border-[var(--border-subtle)] bg-[var(--background-alt)] text-[10px] font-bold uppercase tracking-wider text-[var(--foreground-muted)]">
                     <th className="px-4 py-2.5">SOC &amp; Occupation</th>
-                    <th className="px-3 py-2.5 text-right">L1 Median</th>
-                    <th className="px-3 py-2.5 text-right">L2 Median</th>
-                    <th className="px-3 py-2.5 text-right">L3 Median</th>
-                    <th className="px-3 py-2.5 text-right">L4 Median</th>
+                    <th className="px-3 py-2.5 text-right">L1</th>
+                    <th className="px-3 py-2.5 text-right">L2 (26–27)</th>
+                    <th className="px-3 py-2.5 text-right text-[var(--brand-primary)]">Est. 27 L2</th>
+                    <th className="px-3 py-2.5 text-right">L3</th>
+                    <th className="px-3 py-2.5 text-right">L4</th>
                     <th className="px-4 py-2.5 text-right">Map</th>
                   </tr>
                 </thead>
@@ -158,6 +189,9 @@ export default async function StateWagePage({
                       </td>
                       <td className="px-3 py-2.5 text-right font-mono font-semibold">${row.medianL1.toLocaleString()}</td>
                       <td className="px-3 py-2.5 text-right font-mono font-semibold">${row.medianL2.toLocaleString()}</td>
+                      <td className="px-3 py-2.5 text-right font-mono font-bold text-[var(--brand-primary)]">
+                        {row.projectedMedianL2 > 0 ? `$${row.projectedMedianL2.toLocaleString()}` : "—"}
+                      </td>
                       <td className="px-3 py-2.5 text-right font-mono font-semibold">${row.medianL3.toLocaleString()}</td>
                       <td className="px-3 py-2.5 text-right font-mono font-semibold">${row.medianL4.toLocaleString()}</td>
                       <td className="px-4 py-2.5 text-right">
@@ -230,7 +264,43 @@ export default async function StateWagePage({
             </div>
           </div>
         </section>
+        <section aria-labelledby="peer-states-heading" className="card-container p-4 sm:p-5 space-y-2.5">
+          <h2 id="peer-states-heading" className="text-xs font-bold uppercase tracking-[0.14em] text-[var(--foreground-muted)]">
+            Compare Neighboring &amp; Top Tech States
+          </h2>
+          <div className="flex flex-wrap gap-1.5">
+            {peerStates.map((peer) => (
+              <Link
+                key={peer}
+                href={`/states/${peer.toLowerCase()}`}
+                prefetch={false}
+                className="rounded-lg border border-[var(--border-subtle)] bg-[var(--background-alt)] px-3 py-1.5 text-xs font-semibold text-[var(--foreground)] hover:border-[var(--brand-primary)] hover:text-[var(--brand-primary)]"
+              >
+                {US_STATE_NAMES[peer]} ({peer})
+              </Link>
+            ))}
+          </div>
+        </section>
       </div>
+
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify([
+            buildBreadcrumbJsonLd([
+              { name: "Home", path: "/" },
+              { name: "States", path: "/states" },
+              { name: stateName, path: `/states/${code.toLowerCase()}` },
+            ]),
+            buildDatasetJsonLd({
+              name: `${stateName} H-1B Prevailing Wage Levels (2026–2027)`,
+              description: `County-level H-1B Level I–IV prevailing wage thresholds across ${stateName} using official DOL OFLC 2026–27 data.`,
+              path: `/states/${code.toLowerCase()}`,
+              spatialCoverage: `${stateName}, United States`,
+            }),
+          ]),
+        }}
+      />
 
       <SiteFooter />
     </main>

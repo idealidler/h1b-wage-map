@@ -1,22 +1,25 @@
 import type { Metadata } from "next";
+import Script from "next/script";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Analytics } from "@vercel/analytics/react";
 import WageRuleAnnouncementModal from "@/components/WageRuleAnnouncementModal";
+import { normalizeCfWebAnalyticsToken, normalizeGaMeasurementId } from "@/lib/analytics";
+import { DEFAULT_OG_IMAGE, SITE_NAME, SITE_URL } from "@/lib/seoMetadata";
 
 const geist = Geist({ subsets: ["latin"], variable: "--font-geist" });
 const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono" });
 
 // --- SEO CONFIGURATION ---
 export const metadata: Metadata = {
-  metadataBase: new URL("https://www.wagelevelh1b.com"),
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: "H-1B Wage Level Checker & OFLC Wage Map (2026–2027)",
-    template: "%s | H-1B Wage Map",
+    default: "H-1B Wage Levels & Map: Checker + 2026–27 OFLC Data",
+    template: "%s | WageMap",
   },
 
   description:
-    "Check US H-1B prevailing wage levels (Level 1–4), DOL OFLC salary thresholds by county and SOC code, and employer LCA wage filings for 2026–2027.",
+    "Check H-1B Level 1–4 prevailing wage ranges by county & SOC code. Compare active 2026–27 DOL OFLC thresholds vs. Est. Feb 2027 rules + employer LCA filings.",
 
   alternates: {
     canonical: "/",
@@ -37,29 +40,22 @@ export const metadata: Metadata = {
   ],
 
   openGraph: {
-    title: "H-1B Wage Level Checker & OFLC Wage Map (2026–2027)",
+    title: "H-1B Wage Levels & Map: Checker + 2026–27 OFLC Data",
     description:
-      "Check H-1B Level 1–4 prevailing wage thresholds across US counties, look up SOC codes, and search historical employer LCA filings for 2026–2027.",
-    url: "https://www.wagelevelh1b.com",
-    siteName: "H1B Wage Map",
+      "Check H-1B Level 1–4 prevailing wage ranges by county & SOC code. Compare active 2026–27 DOL OFLC thresholds vs. Est. Feb 2027 rules + employer LCA filings.",
+    url: SITE_URL,
+    siteName: SITE_NAME,
     locale: "en_US",
     type: "website",
-    images: [
-      {
-        url: "/og-image.png",
-        width: 1200,
-        height: 630,
-        alt: "H-1B Wage Level Checker and County Map Preview",
-      },
-    ],
+    images: [DEFAULT_OG_IMAGE],
   },
 
   twitter: {
     card: "summary_large_image",
-    title: "H-1B Wage Level Checker & OFLC Wage Map (2026–2027)",
+    title: "H-1B Wage Levels & Map: Checker + 2026–27 OFLC Data",
     description:
-      "Check H-1B Level 1–4 prevailing wages across US counties, look up SOC codes, and search employer LCA filings.",
-    images: ["/og-image.png"],
+      "Check H-1B Level 1–4 prevailing wage ranges by county & SOC code, Est. Feb 2027 thresholds & employer LCA filings.",
+    images: [DEFAULT_OG_IMAGE.url],
   },
 
   robots: {
@@ -83,38 +79,15 @@ export default function RootLayout({
   
   const jsonLd = {
     "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "WebSite",
-        name: "H1B Wage Map",
-        alternateName: ["H1B Wage Level Map", "WageMap H1B"],
-        url: "https://www.wagelevelh1b.com",
-        potentialAction: {
-          "@type": "SearchAction",
-          target: "https://www.wagelevelh1b.com/?soc={search_term_string}",
-          "query-input": "required name=search_term_string",
-        },
-      },
-      {
-        "@type": "SoftwareApplication",
-        name: "H-1B Wage Level Checker & OFLC Wage Map (2026–2027)",
-        applicationCategory: "BusinessApplication",
-        operatingSystem: "Web",
-        offers: {
-          "@type": "Offer",
-          price: "0",
-          priceCurrency: "USD",
-        },
-        description:
-          "Check US H-1B Level 1–4 prevailing wage thresholds across counties using official Department of Labor OFLC data (July 2026 – June 2027) and employer LCA filings.",
-        author: {
-          "@type": "Person",
-          name: "Akshay Jain",
-          url: "https://www.linkedin.com/in/akshayjain128/",
-        },
-      },
-    ],
+    "@type": "WebSite",
+    name: SITE_NAME,
+    alternateName: ["H1B Wage Map", "H1B Wage Level Map", "WageMap H1B"],
+    url: SITE_URL,
   };
+
+  const gaMeasurementId = normalizeGaMeasurementId(process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID);
+  const cfWebAnalyticsToken = normalizeCfWebAnalyticsToken(process.env.NEXT_PUBLIC_CF_WEB_ANALYTICS_TOKEN);
+  const enableVercelAnalytics = process.env.NEXT_OUTPUT !== "export" && !cfWebAnalyticsToken;
 
   return (
     <html lang="en">
@@ -129,7 +102,29 @@ export default function RootLayout({
         
         {children}
         <WageRuleAnnouncementModal />
-        {process.env.NEXT_OUTPUT !== "export" ? <Analytics /> : null}
+        {gaMeasurementId ? (
+          <>
+            <Script
+              src={`https://www.googletagmanager.com/gtag/js?id=${gaMeasurementId}`}
+              strategy="afterInteractive"
+            />
+            <Script id="ga4-init" strategy="afterInteractive">
+              {`window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+window.gtag = gtag;
+gtag('js', new Date());
+gtag('config', '${gaMeasurementId}', { send_page_view: true });`}
+            </Script>
+          </>
+        ) : null}
+        {cfWebAnalyticsToken ? (
+          <Script
+            src="https://static.cloudflareinsights.com/beacon.min.js"
+            strategy="afterInteractive"
+            data-cf-beacon={JSON.stringify({ token: cfWebAnalyticsToken, spa: false })}
+          />
+        ) : null}
+        {enableVercelAnalytics ? <Analytics /> : null}
       </body>
     </html>
   );

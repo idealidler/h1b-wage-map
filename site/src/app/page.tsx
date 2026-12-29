@@ -1,13 +1,13 @@
 import fs from "fs";
 import path from "path";
 import Link from "next/link";
-import { Suspense } from "react";
 import { ArrowRight, Briefcase, ExternalLink, Map as MapIcon, MapPin } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import SiteFooter from "@/components/SiteFooter";
 import WageRuleTopBanner from "@/components/WageRuleTopBanner";
 import ShareLinkButton from "@/components/ShareLinkButton";
 import WageWorkspace from "@/components/WageWorkspace";
+import { buildDatasetJsonLd, buildHomepageSoftwareAppJsonLd } from "@/lib/seoSchemas";
 
 const FR_RULE_URL =
   "https://www.federalregister.gov/documents/2025/12/29/2025-23853/weighted-selection-process-for-registrants-and-petitioners-seeking-to-file-cap-subject-h-1b";
@@ -65,7 +65,7 @@ export default function Home() {
                 <span>Data series 07/2026 - 06/2027</span>
               </div>
               <h1 id="page-title" className="text-2xl font-bold tracking-[-0.02em] text-[var(--foreground)] sm:text-4xl">
-                H-1B Wage Map 🇺🇸
+                H-1B Wage Levels Map &amp; Checker
               </h1>
               <p className="mt-1 sm:mt-2 max-w-3xl text-sm sm:text-[15px] font-medium leading-snug sm:leading-7 text-[var(--foreground-muted)]">
                 Find your SOC code and check prevailing wage levels across U.S. counties to determine your lottery selection odds.
@@ -101,17 +101,68 @@ export default function Home() {
           </div>
         </section>
 
-        {/* Interactive Workspace */}
-        <Suspense
-          fallback={
-            <div className="space-y-5" aria-label="Loading interactive workspace">
-              <div className="h-52 w-full animate-pulse rounded-[var(--radius-surface)] bg-slate-100" />
-              <div className="h-[500px] w-full animate-pulse rounded-2xl bg-slate-100 md:h-[650px]" />
+        {/* Interactive Workspace (statically pre-rendered; URL sync isolated inside child Suspense) */}
+        <WageWorkspace />
+
+        {/* Crawlable Level I-IV Summary Table */}
+        <section aria-labelledby="levels-overview-heading" className="card-container overflow-hidden mt-2">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between border-b border-[var(--border-subtle)] bg-[var(--background-alt)] px-4 py-3 sm:px-5">
+            <div>
+              <h2 id="levels-overview-heading" className="text-sm font-bold text-[var(--foreground)] sm:text-base">
+                H-1B Prevailing Wage Levels (I–IV) at a Glance
+              </h2>
+              <p className="text-xs font-medium text-[var(--foreground-muted)]">
+                Dollar cutoffs vary by SOC code and county. Percentiles shift under DOL FR Doc. 2026-25225 on Feb 9, 2027.
+              </p>
             </div>
-          }
-        >
-          <WageWorkspace />
-        </Suspense>
+            <div className="flex flex-wrap gap-3 text-xs font-bold whitespace-nowrap">
+              <Link href="/wage-levels-explained" prefetch={false} className="text-[var(--brand-primary)] hover:underline">
+                Full Level 1–4 Guide
+              </Link>
+              <Link href="/wage-rule-2027" prefetch={false} className="text-[var(--foreground-muted)] hover:text-[var(--foreground)] hover:underline">
+                Feb 9, 2027 Rule
+              </Link>
+            </div>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[520px] border-collapse text-left text-xs">
+              <thead>
+                <tr className="border-b border-[var(--border-subtle)] bg-white text-[10px] font-bold uppercase tracking-wider text-[var(--foreground-muted)]">
+                  <th className="px-4 py-2.5 sm:px-5">Wage Level</th>
+                  <th className="px-3 py-2.5">Active 2026–27 Percentile</th>
+                  <th className="px-3 py-2.5">Feb 9, 2027 Rule Percentile</th>
+                  <th className="px-4 py-2.5 text-right sm:px-5">Lottery Entries</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[var(--border-subtle)] bg-white">
+                <tr>
+                  <td className="px-4 py-2.5 sm:px-5 font-bold text-[var(--foreground)]">Level I (Entry)</td>
+                  <td className="px-3 py-2.5 font-mono">17th percentile</td>
+                  <td className="px-3 py-2.5 font-mono font-semibold text-[var(--brand-primary)]">34th percentile</td>
+                  <td className="px-4 py-2.5 sm:px-5 text-right font-mono font-bold">1×</td>
+                </tr>
+                <tr>
+                  <td className="px-4 py-2.5 sm:px-5 font-bold text-[var(--foreground)]">Level II (Qualified)</td>
+                  <td className="px-3 py-2.5 font-mono">34th percentile</td>
+                  <td className="px-3 py-2.5 font-mono font-semibold text-[var(--brand-primary)]">52nd percentile</td>
+                  <td className="px-4 py-2.5 sm:px-5 text-right font-mono font-bold">2×</td>
+                </tr>
+                <tr>
+                  <td className="px-4 py-2.5 sm:px-5 font-bold text-[var(--foreground)]">Level III (Experienced)</td>
+                  <td className="px-3 py-2.5 font-mono">50th percentile</td>
+                  <td className="px-3 py-2.5 font-mono font-semibold text-[var(--brand-primary)]">70th percentile</td>
+                  <td className="px-4 py-2.5 sm:px-5 text-right font-mono font-bold">3×</td>
+                </tr>
+                <tr>
+                  <td className="px-4 py-2.5 sm:px-5 font-bold text-[var(--foreground)]">Level IV (Fully Competent)</td>
+                  <td className="px-3 py-2.5 font-mono">67th percentile</td>
+                  <td className="px-3 py-2.5 font-mono font-semibold text-[var(--brand-primary)]">88th percentile</td>
+                  <td className="px-4 py-2.5 sm:px-5 text-right font-mono font-bold">4×</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
 
         {/* Quick Browse Strip (States + Top 50 SOCs) */}
         <section aria-labelledby="quick-browse-heading" className="mt-4 space-y-3">
@@ -293,6 +344,21 @@ export default function Home() {
           </ol>
         </section>
       </div>
+
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify([
+            buildHomepageSoftwareAppJsonLd(),
+            buildDatasetJsonLd({
+              name: "DOL OFLC H-1B Prevailing Wage Thresholds (07/2026–06/2027) & Certified LCA Filings",
+              description:
+                "County-level H-1B Level I–IV prevailing wage thresholds across 848 SOC codes and 3,145 U.S. county records, paired with Est. Feb 2027 projections and FY 2022–2026 certified LCA filings.",
+              path: "/",
+            }),
+          ]),
+        }}
+      />
 
       <SiteFooter />
     </main>

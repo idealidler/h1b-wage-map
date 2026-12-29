@@ -19,7 +19,7 @@ const nextConfig: NextConfig = {
           return [
             {
               source: "/find",
-              destination: "/#find-soc-employer",
+              destination: "/employers",
               permanent: true,
             },
           ];

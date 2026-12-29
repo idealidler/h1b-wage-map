@@ -4,13 +4,16 @@ import { ArrowLeft, ArrowRight, MapPin } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import SiteFooter from "@/components/SiteFooter";
 import { ALL_STATE_CODES, US_STATE_NAMES } from "@/lib/seoData";
+import { buildPageMetadata } from "@/lib/seoMetadata";
+import { TOP_CITIES, TOP_H1B_STATES } from "@/lib/seoContent";
+import { buildBreadcrumbJsonLd } from "@/lib/seoSchemas";
 
-export const metadata: Metadata = {
-  title: "H-1B Prevailing Wages by State (2026–2027)",
+export const metadata: Metadata = buildPageMetadata({
+  title: "H-1B Wage Levels by State (2026–27)",
   description:
-    "Browse county-level H-1B prevailing wage thresholds (Levels I–IV) across all 50 U.S. states and Washington, D.C. using official DOL OFLC 2026–27 data.",
-  alternates: { canonical: "/states" },
-};
+    "Compare H-1B Level 1–4 prevailing wage thresholds across all 50 states & D.C. Explore county-level DOL OFLC 2026–27 medians for top sponsored SOC roles.",
+  path: "/states",
+});
 
 export default function StatesIndexPage() {
   return (
@@ -39,6 +42,43 @@ export default function StatesIndexPage() {
           </p>
         </header>
 
+        <section aria-label="Popular states and metro hubs" className="card-container p-4 sm:p-5 space-y-3">
+          <div>
+            <h2 className="text-xs font-bold uppercase tracking-[0.14em] text-[var(--foreground-muted)]">
+              Top H-1B States
+            </h2>
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {TOP_H1B_STATES.map((code) => (
+                <Link
+                  key={code}
+                  href={`/states/${code.toLowerCase()}`}
+                  prefetch={false}
+                  className="rounded-lg border border-blue-200 bg-[var(--brand-primary-muted)] px-3 py-1.5 text-xs font-bold text-[var(--brand-primary)] hover:bg-blue-100"
+                >
+                  {US_STATE_NAMES[code]} ({code})
+                </Link>
+              ))}
+            </div>
+          </div>
+          <div className="border-t border-[var(--border-subtle)] pt-3">
+            <h2 className="text-xs font-bold uppercase tracking-[0.14em] text-[var(--foreground-muted)]">
+              Featured Metro / County Guides
+            </h2>
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {TOP_CITIES.map((city) => (
+                <Link
+                  key={city.slug}
+                  href={`/cities/${city.slug}`}
+                  prefetch={false}
+                  className="rounded-lg border border-[var(--border-subtle)] bg-[var(--background-alt)] px-2.5 py-1 text-xs font-semibold text-[var(--foreground)] hover:border-[var(--brand-primary)] hover:text-[var(--brand-primary)]"
+                >
+                  {city.city}, {city.state}
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+
         <section aria-label="U.S. states list" className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 md:grid-cols-3">
           {ALL_STATE_CODES.map((code) => (
             <Link
@@ -60,6 +100,18 @@ export default function StatesIndexPage() {
           ))}
         </section>
       </div>
+
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(
+            buildBreadcrumbJsonLd([
+              { name: "Home", path: "/" },
+              { name: "Wages by State", path: "/states" },
+            ])
+          ),
+        }}
+      />
 
       <SiteFooter />
     </main>

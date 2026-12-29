@@ -4,13 +4,16 @@ import { ArrowLeft, ArrowRight, Briefcase } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import SiteFooter from "@/components/SiteFooter";
 import { TOP_SOCS } from "@/lib/seoData";
+import { buildPageMetadata } from "@/lib/seoMetadata";
+import { FEATURED_SOC_CODES } from "@/lib/seoContent";
+import { buildBreadcrumbJsonLd } from "@/lib/seoSchemas";
 
-export const metadata: Metadata = {
-  title: "Top 50 H-1B SOC Codes & Prevailing Wages (2026–2027)",
+export const metadata: Metadata = buildPageMetadata({
+  title: "Top 50 H-1B SOC Codes & Wages (2026–27)",
   description:
-    "Explore the 50 most frequently sponsored H-1B SOC occupations by certified LCA volume, with state-by-state DOL OFLC 2026–27 wage medians.",
-  alternates: { canonical: "/soc" },
-};
+    "Browse the 50 most-filed H-1B SOC codes by LCA volume. Compare national Level 1–4 prevailing wages, Est. Feb 2027 medians & state rankings.",
+  path: "/soc",
+});
 
 export default function SocIndexPage() {
   return (
@@ -38,6 +41,28 @@ export default function SocIndexPage() {
             Browse national and state-level prevailing wage benchmarks for the 50 most commonly filed H-1B occupation codes.
           </p>
         </header>
+
+        <section aria-label="Featured high-volume SOC codes" className="card-container p-4 sm:p-5 space-y-2.5">
+          <h2 className="text-xs font-bold uppercase tracking-[0.14em] text-[var(--foreground-muted)]">
+            Most Searched H-1B SOC Codes
+          </h2>
+          <div className="flex flex-wrap gap-1.5">
+            {FEATURED_SOC_CODES.map((socCode) => {
+              const entry = TOP_SOCS.find((item) => item.soc === socCode);
+              if (!entry) return null;
+              return (
+                <Link
+                  key={socCode}
+                  href={`/soc/${socCode}`}
+                  prefetch={false}
+                  className="rounded-lg border border-blue-200 bg-[var(--brand-primary-muted)] px-3 py-1.5 text-xs font-bold text-[var(--brand-primary)] hover:bg-blue-100"
+                >
+                  {socCode} &middot; {entry.title}
+                </Link>
+              );
+            })}
+          </div>
+        </section>
 
         <section aria-label="Top 50 SOC occupations" className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
           {TOP_SOCS.map((item, idx) => (
@@ -68,6 +93,18 @@ export default function SocIndexPage() {
           ))}
         </section>
       </div>
+
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(
+            buildBreadcrumbJsonLd([
+              { name: "Home", path: "/" },
+              { name: "Top 50 SOC Codes", path: "/soc" },
+            ])
+          ),
+        }}
+      />
 
       <SiteFooter />
     </main>

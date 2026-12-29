@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef, useCallback } from "react";
+import { Suspense, useState, useEffect, useRef, useCallback } from "react";
 import { useSearchParams } from "next/navigation";
 import dynamic from "next/dynamic";
 import { BookOpen, ChevronDown, Loader2, RotateCcw } from "lucide-react";
@@ -50,53 +50,63 @@ function parseCompareParam(raw: string | null): string[] {
     .slice(0, 4);
 }
 
-export default function WageWorkspace() {
+interface UrlParamsPayload {
+  queryString: string;
+  soc: string | null;
+  title: string | null;
+  salary: number | null;
+  state: string | null;
+  fips: string | null;
+  mode: string | null;
+  compare: string | null;
+}
+
+/**
+ * Isolated leaf client component reading useSearchParams() inside <Suspense fallback={null}>
+ * so WageWorkspace itself statically pre-renders in HTML without CSR bailout.
+ */
+function UrlParamsSync({ onSync }: { onSync: (payload: UrlParamsPayload) => void }) {
   const searchParams = useSearchParams();
+  const queryString = searchParams.toString();
 
-  const initialSocRaw = searchParams.get("soc");
-  const initialFormattedSoc = initialSocRaw ? formatSocCode(initialSocRaw) : DEFAULT_SOC_CODE;
-  const initialTitleRaw = searchParams.get("title");
-  const initialTitle = initialTitleRaw
-    ? initialTitleRaw
-    : initialSocRaw
-      ? `SOC ${initialFormattedSoc}`
-      : DEFAULT_JOB_TITLE;
-  const initialSalaryParsed = parseSalaryParam(searchParams.get("salary"));
+  useEffect(() => {
+    onSync({
+      queryString,
+      soc: searchParams.get("soc"),
+      title: searchParams.get("title"),
+      salary: parseSalaryParam(searchParams.get("salary")),
+      state: searchParams.get("state"),
+      fips: searchParams.get("fips"),
+      mode: searchParams.get("mode"),
+      compare: searchParams.get("compare"),
+    });
+  }, [onSync, queryString, searchParams]);
 
-  const [selectedSoc, setSelectedSoc] = useState<string>(initialFormattedSoc);
-  const [jobTitle, setJobTitle] = useState<string>(initialTitle);
-  const [salary, setSalary] = useState<number | "">(
-    initialSalaryParsed !== null ? initialSalaryParsed : DEFAULT_SALARY
-  );
+  return null;
+}
+
+export default function WageWorkspace() {
+  const [selectedSoc, setSelectedSoc] = useState<string>(DEFAULT_SOC_CODE);
+  const [jobTitle, setJobTitle] = useState<string>(DEFAULT_JOB_TITLE);
+  const [salary, setSalary] = useState<number | "">(DEFAULT_SALARY);
   const [payPeriod, setPayPeriod] = useState<"annual" | "hourly">("annual");
   const [hourlyDraft, setHourlyDraft] = useState<string>(() =>
-    initialSalaryParsed !== null
-      ? (initialSalaryParsed / HOURS_PER_YEAR).toFixed(2)
-      : (DEFAULT_SALARY / HOURS_PER_YEAR).toFixed(2)
+    (DEFAULT_SALARY / HOURS_PER_YEAR).toFixed(2)
   );
-  const [needsTitleResolve, setNeedsTitleResolve] = useState<boolean>(
-    Boolean(initialSocRaw && !initialTitleRaw)
-  );
+  const [needsTitleResolve, setNeedsTitleResolve] = useState<boolean>(false);
 
-  const [selectedState, setSelectedState] = useState<string>(searchParams.get("state")?.toUpperCase() || "");
-  const [selectedCountyFips, setSelectedCountyFips] = useState<string>(() => {
-    const raw = searchParams.get("fips");
-    return raw && /^\d{4,5}$/.test(raw.trim()) ? raw.trim().padStart(5, "0") : "";
-  });
-  const [mapViewMode, setMapViewMode] = useState<MapViewMode>(() =>
-    parseModeParam(searchParams.get("mode"))
-  );
-  const [pinnedFips, setPinnedFips] = useState<string[]>(() =>
-    parseCompareParam(searchParams.get("compare"))
-  );
+  const [selectedState, setSelectedState] = useState<string>("");
+  const [selectedCountyFips, setSelectedCountyFips] = useState<string>("");
+  const [mapViewMode, setMapViewMode] = useState<MapViewMode>("current");
+  const [pinnedFips, setPinnedFips] = useState<string[]>([]);
 
   const [aboutSocOpen, setAboutSocOpen] = useState(false);
   const [aboutSocData, setAboutSocData] = useState<SocFullEntry | null>(null);
   const [aboutSocLoading, setAboutSocLoading] = useState(false);
   const [aboutSocError, setAboutSocError] = useState(false);
 
-  const hasMounted = useRef(false);
-  const lastWrittenQuery = useRef(searchParams.toString());
+  const urlHydrated = useRef(false);
+  const lastWrittenQuery = useRef<string | null>(null);
   const [employerSpotlight, setEmployerSpotlight] = useState(false);
   const salaryInputRef = useRef<HTMLInputElement>(null);
 
@@ -172,58 +182,50 @@ export default function WageWorkspace() {
     };
   }, [aboutSocOpen, selectedSoc]);
 
-  // Sync external URL navigation (back/forward or footer links)
-  useEffect(() => {
-    const currentQuery = searchParams.toString();
-    if (currentQuery === lastWrittenQuery.current) return;
-    lastWrittenQuery.current = currentQuery;
-
-    const urlSoc = searchParams.get("soc");
-    const urlTitle = searchParams.get("title");
-    const urlSalary = parseSalaryParam(searchParams.get("salary"));
-    const urlState = searchParams.get("state");
-    const urlFips = searchParams.get("fips");
-    const urlMode = searchParams.get("mode");
-    const urlCompare = searchParams.get("compare");
+  // Hydrate & sync external URL navigation (initial deep links, back/forward)
+  const handleUrlSync = useCallback((payload: UrlParamsPayload) => {
+    const isInitial = !urlHydrated.current;
+    urlHydrated.current = true;
+    if (!isInitial && payload.queryString === lastWrittenQuery.current) return;
+    lastWrittenQuery.current = payload.queryString;
+    if (isInitial && !payload.queryString) return;
 
     const syncTimer = setTimeout(() => {
-      if (urlSoc) {
-        const formatted = formatSocCode(urlSoc);
+      if (payload.soc) {
+        const formatted = formatSocCode(payload.soc);
         setSelectedSoc(formatted);
-        if (urlTitle) {
-          setJobTitle(urlTitle);
+        if (payload.title) {
+          setJobTitle(payload.title);
           setNeedsTitleResolve(false);
         } else {
           setJobTitle(`SOC ${formatted}`);
           setNeedsTitleResolve(true);
         }
-      } else if (urlTitle) {
-        setJobTitle(urlTitle);
+      } else if (payload.title) {
+        setJobTitle(payload.title);
       }
 
-      if (urlSalary !== null) {
-        setSalary(urlSalary);
-        setHourlyDraft((urlSalary / HOURS_PER_YEAR).toFixed(2));
+      if (payload.salary !== null) {
+        setSalary(payload.salary);
+        setHourlyDraft((payload.salary / HOURS_PER_YEAR).toFixed(2));
       }
-      if (urlState !== null) setSelectedState(urlState.toUpperCase());
-      if (urlFips !== null) {
-        setSelectedCountyFips(/^\d{4,5}$/.test(urlFips.trim()) ? urlFips.trim().padStart(5, "0") : "");
+      if (payload.state !== null) setSelectedState(payload.state.toUpperCase());
+      if (payload.fips !== null) {
+        setSelectedCountyFips(/^\d{4,5}$/.test(payload.fips.trim()) ? payload.fips.trim().padStart(5, "0") : "");
       }
-      if (urlMode !== null) setMapViewMode(parseModeParam(urlMode));
-      if (urlCompare !== null) setPinnedFips(parseCompareParam(urlCompare));
+      if (payload.mode !== null) setMapViewMode(parseModeParam(payload.mode));
+      if (payload.compare !== null) setPinnedFips(parseCompareParam(payload.compare));
     }, 0);
 
     return () => clearTimeout(syncTimer);
-  }, [searchParams]);
+  }, []);
 
-  // Push workspace state into URL query params
+  // Push workspace state into URL query params once initial URL params have hydrated
   useEffect(() => {
-    if (!hasMounted.current) {
-      hasMounted.current = true;
-      return;
-    }
+    if (!urlHydrated.current) return;
 
-    const params = new URLSearchParams(searchParams.toString());
+    const currentSearch = window.location.search.replace(/^\?/, "");
+    const params = new URLSearchParams(currentSearch);
     if (selectedSoc) params.set("soc", selectedSoc);
     else params.delete("soc");
 
@@ -246,13 +248,13 @@ export default function WageWorkspace() {
     else params.delete("compare");
 
     const nextQuery = params.toString();
-    if (nextQuery !== searchParams.toString()) {
+    if (nextQuery !== currentSearch) {
       lastWrittenQuery.current = nextQuery;
       const hash = window.location.hash || "";
       const nextUrl = nextQuery ? `/?${nextQuery}${hash}` : `/${hash}`;
       window.history.replaceState(window.history.state, "", nextUrl);
     }
-  }, [jobTitle, mapViewMode, needsTitleResolve, pinnedFips, salary, searchParams, selectedCountyFips, selectedSoc, selectedState]);
+  }, [jobTitle, mapViewMode, needsTitleResolve, pinnedFips, salary, selectedCountyFips, selectedSoc, selectedState]);
 
   const handleSalaryChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (payPeriod === "hourly") {
@@ -345,6 +347,9 @@ export default function WageWorkspace() {
 
   return (
     <>
+      <Suspense fallback={null}>
+        <UrlParamsSync onSync={handleUrlSync} />
+      </Suspense>
       {/* Core Controls */}
       <section
         id="wage-map-workspace"

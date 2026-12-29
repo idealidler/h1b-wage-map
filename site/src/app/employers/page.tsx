@@ -4,22 +4,16 @@ import { ArrowLeft, Building2 } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import SiteFooter from "@/components/SiteFooter";
 import LcaSearch from "@/components/LcaSearch";
+import { buildPageMetadata } from "@/lib/seoMetadata";
+import { JOB_TITLE_SOC_TABLE } from "@/lib/seoContent";
+import { buildBreadcrumbJsonLd, buildDatasetJsonLd } from "@/lib/seoSchemas";
 
-export const metadata: Metadata = {
-  title: "H-1B Employer LCA Wage & SOC Lookup",
+export const metadata: Metadata = buildPageMetadata({
+  title: "H-1B Employer LCA & SOC Lookup (FY22–26)",
   description:
-    "Search historical certified H-1B LCA filings (FY 2022–2026) by company name and job title to find the SOC code your employer filed, then check Level 1–4 county wage thresholds.",
-  alternates: {
-    canonical: "/employers",
-  },
-  openGraph: {
-    title: "H-1B Employer LCA Wage & SOC Lookup | H-1B Wage Map",
-    description:
-      "Search your company name and job title in historical certified H-1B LCA filings to find your SOC code and check county wage levels.",
-    url: "https://www.wagelevelh1b.com/employers",
-    type: "website",
-  },
-};
+    "Search certified H-1B LCA filings by company & job title to find the exact SOC code employers used, then check Level 1–4 county prevailing wages.",
+  path: "/employers",
+});
 
 export default function EmployersPage() {
   return (
@@ -54,7 +48,86 @@ export default function EmployersPage() {
         >
           <LcaSearch inputId="employers-page-search-input" />
         </section>
+
+        {/* How to Find Your H-1B SOC Code */}
+        <section aria-labelledby="find-soc-guide-heading" className="card-container p-5 sm:p-7 space-y-5">
+          <div>
+            <h2 id="find-soc-guide-heading" className="text-xl font-bold tracking-tight text-[var(--foreground)]">
+              How to Find Your H-1B SOC Code (4 Steps)
+            </h2>
+            <p className="mt-1.5 text-xs sm:text-sm font-medium leading-relaxed text-[var(--foreground-muted)]">
+              Note: This search shows <strong>historical certified LCA filings (FY 2022–2026)</strong> to reveal which SOC codes employers used. Always verify active dollar thresholds against official DOL OFLC 2026–27 wage tables on the{" "}
+              <Link href="/" prefetch={false} className="font-bold text-[var(--brand-primary)] hover:underline">
+                H-1B Wage Map
+              </Link>
+              .
+            </p>
+          </div>
+          <ol className="grid grid-cols-1 gap-3 sm:grid-cols-2 text-xs sm:text-sm">
+            {[
+              { step: "01", title: "Check Form ETA-9035 (LCA)", desc: "If you already hold H-1B status or have a certified LCA, Section B lists the exact SOC code and wage level filed." },
+              { step: "02", title: "Search your employer above", desc: "Type your company name and filter by job title to see which SOC codes were certified most often in FY 2022–2026." },
+              { step: "03", title: "Match O*NET duties, not title", desc: "Internal titles (e.g., Member of Technical Staff) vary by company. Match actual day-to-day duties against BLS/O*NET descriptions." },
+              { step: "04", title: "Confirm thresholds on FLAG / Map", desc: "Open the matched SOC code on our county map or verify on official DOL FLAG Wage Search before making filing decisions." },
+            ].map((item) => (
+              <li key={item.step} className="rounded-xl border border-[var(--border-subtle)] bg-[var(--background-alt)] p-4">
+                <p className="font-mono text-[11px] font-bold text-[var(--brand-primary)]">STEP {item.step}</p>
+                <p className="mt-1 font-bold text-[var(--foreground)]">{item.title}</p>
+                <p className="mt-1 text-xs font-medium leading-relaxed text-[var(--foreground-muted)]">{item.desc}</p>
+              </li>
+            ))}
+          </ol>
+
+          <div className="space-y-2.5 pt-2">
+            <h3 className="text-sm font-bold text-[var(--foreground)]">Common Job Titles &rarr; Typical H-1B SOC Codes</h3>
+            <div className="overflow-x-auto rounded-xl border border-[var(--border-subtle)]">
+              <table className="w-full min-w-[540px] border-collapse text-left text-xs">
+                <thead>
+                  <tr className="border-b border-[var(--border-subtle)] bg-[var(--background-alt)] text-[10px] font-bold uppercase tracking-wider text-[var(--foreground-muted)]">
+                    <th className="px-4 py-2.5">Common Job Title</th>
+                    <th className="px-3 py-2.5">Typical SOC</th>
+                    <th className="px-3 py-2.5">BLS Occupation Name</th>
+                    <th className="px-4 py-2.5">Notes</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[var(--border-subtle)] bg-white">
+                  {JOB_TITLE_SOC_TABLE.map((row) => (
+                    <tr key={row.title} className="hover:bg-[var(--background-alt)]/50">
+                      <td className="px-4 py-2 font-bold text-[var(--foreground)]">{row.title}</td>
+                      <td className="px-3 py-2 font-mono font-bold">
+                        <Link href={`/soc/${row.soc}`} prefetch={false} className="text-[var(--brand-primary)] hover:underline">
+                          {row.soc}
+                        </Link>
+                      </td>
+                      <td className="px-3 py-2 text-[var(--foreground)]">{row.blsName}</td>
+                      <td className="px-4 py-2 text-[var(--foreground-muted)]">{row.note}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
       </div>
+
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify([
+            buildBreadcrumbJsonLd([
+              { name: "Home", path: "/" },
+              { name: "Employer LCA & SOC Lookup", path: "/employers" },
+            ]),
+            buildDatasetJsonLd({
+              name: "DOL Certified H-1B LCA Disclosure Filings (FY 2022–2026 Q3)",
+              description:
+                "Historical certified H-1B Labor Condition Application (LCA) filings aggregated by employer, job title, year, and SOC code for occupation lookup.",
+              path: "/employers",
+              temporalCoverage: "2021-10-01/2026-06-30",
+            }),
+          ]),
+        }}
+      />
 
       <SiteFooter />
     </main>

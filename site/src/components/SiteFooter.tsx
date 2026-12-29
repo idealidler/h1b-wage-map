@@ -56,7 +56,12 @@ export default function SiteFooter() {
               </li>
               <li>
                 <Link href="/faq" prefetch={false} className="hover:text-[var(--brand-primary)] transition-colors">
-                  FY 2027 Rule FAQ
+                  FY 2027 &amp; FY 2028 FAQ
+                </Link>
+              </li>
+              <li>
+                <Link href="/wage-levels-explained" prefetch={false} className="hover:text-[var(--brand-primary)] transition-colors">
+                  H-1B Wage Levels 1–4 Guide
                 </Link>
               </li>
               <li>
@@ -92,7 +97,7 @@ export default function SiteFooter() {
               {POPULAR_SOCS.map((soc) => (
                 <li key={soc.code}>
                   <Link
-                    href={`/?soc=${soc.code}&title=${encodeURIComponent(soc.title)}#wage-map-section`}
+                    href={`/soc/${soc.short}`}
                     prefetch={false}
                     className="hover:text-[var(--brand-primary)] transition-colors inline-flex items-center gap-1.5"
                   >

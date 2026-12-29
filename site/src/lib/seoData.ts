@@ -121,6 +121,7 @@ export interface StateSocSummary {
   medianL2: number;
   medianL3: number;
   medianL4: number;
+  projectedMedianL2: number;
   countyCount: number;
 }
 
@@ -132,10 +133,12 @@ export function getStateTopSocSummaries(stateCode: string, limit = 15): StateSoc
 
   return TOP_SOCS.slice(0, limit).map((item) => {
     const wages = readWageDataset(item.soc, "current");
+    const projected = readWageDataset(item.soc, "projected");
     const l1s: number[] = [];
     const l2s: number[] = [];
     const l3s: number[] = [];
     const l4s: number[] = [];
+    const projL2s: number[] = [];
     for (const fips of stateFips) {
       const tuple = wages[fips];
       if (!tuple || tuple[0] <= 0) continue;
@@ -143,6 +146,8 @@ export function getStateTopSocSummaries(stateCode: string, limit = 15): StateSoc
       l2s.push(tuple[1]);
       l3s.push(tuple[2]);
       l4s.push(tuple[3]);
+      const pTuple = projected[fips];
+      if (pTuple && pTuple[1] > 0) projL2s.push(pTuple[1]);
     }
     return {
       soc: item.soc,
@@ -152,6 +157,7 @@ export function getStateTopSocSummaries(stateCode: string, limit = 15): StateSoc
       medianL2: medianNumber(l2s),
       medianL3: medianNumber(l3s),
       medianL4: medianNumber(l4s),
+      projectedMedianL2: medianNumber(projL2s),
       countyCount: l1s.length,
     };
   });
@@ -178,7 +184,16 @@ export interface SocPageData {
   nationalMedian: [number, number, number, number];
   projectedMedian: [number, number, number, number];
   stateRows: SocStateSummaryRow[];
-  topCounties: { fips: string; county: string; state: string; l1: number; l2: number; l3: number; l4: number }[];
+  topCounties: {
+    fips: string;
+    county: string;
+    state: string;
+    l1: number;
+    l2: number;
+    l3: number;
+    l4: number;
+    projL2: number;
+  }[];
 }
 
 export function getSocPageData(baseSoc: string): SocPageData | null {
@@ -192,7 +207,16 @@ export function getSocPageData(baseSoc: string): SocPageData | null {
   const byState: Record<string, { fips: string; county: string; tuple: [number, number, number, number] }[]> = {};
   const allCurrent: [number, number, number, number][] = [];
   const allProjected: [number, number, number, number][] = [];
-  const allCountyRows: { fips: string; county: string; state: string; l1: number; l2: number; l3: number; l4: number }[] = [];
+  const allCountyRows: {
+    fips: string;
+    county: string;
+    state: string;
+    l1: number;
+    l2: number;
+    l3: number;
+    l4: number;
+    projL2: number;
+  }[] = [];
 
   for (const [fips, [county, st]] of Object.entries(counties)) {
     if (!US_STATE_NAMES[st]) continue;
@@ -204,7 +228,16 @@ export function getSocPageData(baseSoc: string): SocPageData | null {
 
     if (!byState[st]) byState[st] = [];
     byState[st].push({ fips, county, tuple });
-    allCountyRows.push({ fips, county, state: st, l1: tuple[0], l2: tuple[1], l3: tuple[2], l4: tuple[3] });
+    allCountyRows.push({
+      fips,
+      county,
+      state: st,
+      l1: tuple[0],
+      l2: tuple[1],
+      l3: tuple[2],
+      l4: tuple[3],
+      projL2: projTuple?.[1] ?? 0,
+    });
   }
 
   const stateRows: SocStateSummaryRow[] = Object.entries(byState)

@@ -9,6 +9,7 @@ import { feature as topojsonFeature } from "topojson-client";
 import type { Topology, GeometryCollection } from "topojson-specification";
 import { AlertCircle, ArrowRight, Loader2, X } from "lucide-react";
 import { useDebounce } from "@/lib/hooks/useDebounce";
+import { trackEvent } from "@/lib/analytics";
 import {
   compareWageLevels,
   findCountyWagesByFips,
@@ -395,6 +396,7 @@ export default function WageMap({
           clearTimeout(statusTimer);
           setLoadError("wage");
           setStatus("error");
+          trackEvent("map_load_error", { error_type: "wage", soc_code: baseSocCode });
         }
       }
     };
@@ -417,6 +419,7 @@ export default function WageMap({
         if (isMounted) {
           setLoadError("geometry");
           setStatus("error");
+          trackEvent("map_load_error", { error_type: "geometry", soc_code: baseSocCode });
         }
       });
     return () => {
@@ -935,6 +938,7 @@ export default function WageMap({
               setMapError(
                 "Map tiles or WebGL rendering could not initialize. Use the state and county selectors above to check exact thresholds."
               );
+              trackEvent("map_load_error", { error_type: "webgl_tiles", soc_code: baseSocCode });
             }}
             onMove={(evt) => {
               if (evt.originalEvent && hoverInfo) setHoverInfo(null);
@@ -965,6 +969,13 @@ export default function WageMap({
                 setSelectedInfo({ longitude: lngLat.lng, latitude: lngLat.lat, properties: props });
                 lastZoomedFipsRef.current = padded;
                 if (padded) setSelectedCountyFips(padded, props.s || selectedState);
+                trackEvent("county_selected", {
+                  fips: padded || undefined,
+                  state_code: props.s || selectedState || undefined,
+                  soc_code: baseSocCode,
+                  map_mode: mapViewMode,
+                  source: "map_click",
+                });
                 setHoverInfo(null);
               } else {
                 handleClearCounty();

@@ -13,6 +13,7 @@ import {
   type CountyCompareCsvRow,
 } from "@/lib/soc";
 import { getTierBadgeStyle, padFips, type WageData } from "./types";
+import { trackEvent } from "@/lib/analytics";
 
 interface CountyCompareTrayProps {
   socCode: string;
@@ -115,6 +116,10 @@ export default function CountyCompareTray({
     link.click();
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
+    trackEvent("compare_csv_exported", {
+      soc_code: socCode,
+      pinned_count: entries.length,
+    });
   };
 
   const formatTierShort = (level: 0 | 1 | 2 | 3 | 4) => {

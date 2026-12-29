@@ -2,76 +2,64 @@ import type { MetadataRoute } from "next";
 
 export const dynamic = "force-static";
 
-const AI_BOT_USER_AGENTS = [
-  // OpenAI
+/**
+ * AI training & bulk-dataset crawlers disallowed from indexing content for model training.
+ * Live search/citation bots and user-triggered fetchers are explicitly allowed below.
+ * Note: robots.txt is voluntary crawler guidance, NOT a security control;
+ * manage enforcement independently in Cloudflare WAF / AI Crawl Control.
+ */
+const BLOCKED_AI_TRAINING_BOTS = [
   "GPTBot",
-  "OAI-SearchBot",
-  "ChatGPT-User",
-  // Anthropic
   "ClaudeBot",
-  "Claude-SearchBot",
-  "Claude-User",
-  "Claude-Web",
-  "anthropic-ai",
-  // Perplexity
-  "PerplexityBot",
-  "Perplexity-User",
-  // Google AI control tokens & non-search crawlers (Googlebot stays allowed)
   "Google-Extended",
-  "GoogleOther",
-  "GoogleOther-Image",
-  "GoogleOther-Video",
-  // Meta (facebookexternalhit stays allowed for link previews)
-  "Meta-ExternalAgent",
-  "Meta-ExternalFetcher",
-  "Meta-WebIndexer",
-  "FacebookBot",
-  // Apple AI training control token (Applebot stays allowed)
   "Applebot-Extended",
-  // Mistral
-  "MistralBot",
-  "MistralAI-User",
-  "MistralAI-Training",
-  // Cohere
-  "cohere-ai",
-  "cohere-training-data-crawler",
-  // Major AI crawlers, datasets & assistant bots
-  "AI2Bot",
-  "Ai2Bot-Dolma",
-  "Amazonbot",
   "Bytespider",
   "CCBot",
-  "Diffbot",
-  "DuckAssistBot",
-  "FriendlyCrawler",
-  "iaskspider/2.0",
-  "ICC-Crawler",
-  "ImagesiftBot",
+  "Ai2Bot-Dolma",
   "img2dataset",
-  "Kangaroo Bot",
-  "omgili",
-  "omgilibot",
-  "PetalBot",
-  "Timpibot",
-  "VelenPublicWebCrawler",
-  "Webzio-Extended",
-  "YouBot",
+  "MistralAI-Training",
+  "cohere-training-data-crawler",
 ];
+
+/** AI search / citation indexers and user-initiated retrieval agents (distinct from training). */
+const ALLOWED_AI_SEARCH_AND_ASSISTANT_BOTS = [
+  "OAI-SearchBot",
+  "ChatGPT-User",
+  "Claude-SearchBot",
+  "Claude-User",
+  "PerplexityBot",
+];
+
+/** User-triggered fetcher handled separately from automated crawlers. */
+const USER_TRIGGERED_FETCHERS = ["Perplexity-User"];
+
+/** Conventional search engine crawlers explicitly preserved. */
+const SEARCH_ENGINE_BOTS = ["Googlebot", "Bingbot", "Applebot"];
 
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: [
       {
-        userAgent: AI_BOT_USER_AGENTS,
+        userAgent: BLOCKED_AI_TRAINING_BOTS,
         disallow: "/",
+      },
+      {
+        userAgent: ALLOWED_AI_SEARCH_AND_ASSISTANT_BOTS,
+        allow: "/",
+      },
+      {
+        userAgent: USER_TRIGGERED_FETCHERS,
+        allow: "/",
+      },
+      {
+        userAgent: SEARCH_ENGINE_BOTS,
+        allow: "/",
       },
       {
         userAgent: "*",
         allow: "/",
-        disallow: ["/api/"],
       },
     ],
     sitemap: "https://www.wagelevelh1b.com/sitemap.xml",
-    host: "https://www.wagelevelh1b.com",
   };
 }

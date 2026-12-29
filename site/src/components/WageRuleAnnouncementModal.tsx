@@ -112,11 +112,11 @@ export default function WageRuleAnnouncementModal() {
     dismiss();
     if (pathname === "/") {
       requestAnimationFrame(() => {
-        document.getElementById("wage-map-workspace")?.scrollIntoView({ behavior: "smooth", block: "start" });
+        document.getElementById("wage-map-section")?.scrollIntoView({ behavior: "smooth", block: "start" });
       });
       return;
     }
-    router.push("/#wage-map-workspace");
+    router.push("/#wage-map-section");
   };
 
   return (

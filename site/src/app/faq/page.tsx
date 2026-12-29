@@ -1,8 +1,10 @@
+import Link from "next/link";
 import Navbar from "@/components/Navbar";
 import SiteFooter from "@/components/SiteFooter";
 import FaqAccordion from "@/components/FaqAccordion";
 import { FEDERAL_REGISTER_FAQ, FEDERAL_REGISTER_RULE_URL } from "@/lib/federalRegisterFaq";
-import { Scale, UserCheck, ShieldAlert, CalendarClock, ExternalLink, FileText } from "lucide-react";
+import { buildBreadcrumbJsonLd } from "@/lib/seoSchemas";
+import { ArrowRight, Scale, UserCheck, ShieldAlert, CalendarClock, ExternalLink, FileText, GitCompare } from "lucide-react";
 
 const KEY_TAKEAWAYS = [
   {
@@ -79,6 +81,39 @@ export default function FaqPage() {
           </a>
         </section>
 
+        <section aria-labelledby="two-rules-heading" className="rounded-2xl border border-amber-200/90 bg-amber-50/70 p-5 sm:p-6 shadow-xs space-y-3">
+          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-amber-900">
+            <GitCompare className="h-4 w-4 text-amber-700" aria-hidden="true" />
+            <h2 id="two-rules-heading">Two Different Rules &mdash; Don&apos;t Confuse Them</h2>
+          </div>
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+            <div className="rounded-xl border border-blue-200/80 bg-white p-4 space-y-1.5">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--brand-primary)]">
+                This Page &middot; DHS Weighted Selection Rule
+              </p>
+              <p className="text-sm font-bold text-[var(--foreground)]">Effective Feb 27, 2026 (FY 2027 cap)</p>
+              <p className="text-xs font-medium leading-relaxed text-[var(--foreground-muted)]">
+                Changes the H-1B registration lottery from random to wage-level weighted (Level I = 1×, II = 2×, III = 3×, IV = 4× entries). Does <strong>not</strong> change DOL percentile formulas.
+              </p>
+            </div>
+            <div className="rounded-xl border border-amber-300/80 bg-white p-4 space-y-1.5">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-amber-800">
+                Separate Rule &middot; DOL Wage Percentile Rule
+              </p>
+              <p className="text-sm font-bold text-[var(--foreground)]">Effective Feb 9, 2027 (FY 2028 cap)</p>
+              <p className="text-xs font-medium leading-relaxed text-[var(--foreground-muted)]">
+                Raises prevailing wage cutoffs from the 17th–67th percentiles to the 34th–88th percentiles (FR Doc. 2026-25225).{" "}
+                <Link href="/wage-rule-2027" prefetch={false} className="font-bold text-[var(--brand-primary)] underline underline-offset-2">
+                  Read the Feb 9, 2027 guide
+                </Link>
+              </p>
+            </div>
+          </div>
+          <p className="text-xs font-medium leading-relaxed text-amber-950">
+            <strong>PERM / EB-3 note:</strong> Because DOL prevailing wage determinations (Form ETA-9141) use the same OEWS wage tables, the Feb 9, 2027 DOL percentile rule also affects PERM/EB-3 prevailing wages filed after its effective date.
+          </p>
+        </section>
+
         <section aria-labelledby="key-takeaways-heading" className="space-y-3">
           <h2 id="key-takeaways-heading" className="sr-only">
             Key Takeaways
@@ -113,11 +148,35 @@ export default function FaqPage() {
           </div>
           <FaqAccordion items={FEDERAL_REGISTER_FAQ} />
         </section>
+        <section aria-label="Related guides and benchmarks" className="card-container p-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="space-y-1">
+            <h2 className="text-sm font-bold text-[var(--foreground)]">Explore wage thresholds &amp; SOC lookup tools</h2>
+            <div className="flex flex-wrap gap-x-4 gap-y-1.5 text-xs font-bold text-[var(--brand-primary)]">
+              <Link href="/wage-levels-explained" prefetch={false} className="hover:underline">Level 1–4 Salary Guide</Link>
+              <Link href="/wage-rule-2027" prefetch={false} className="hover:underline">Feb 9, 2027 DOL Rule</Link>
+              <Link href="/employers" prefetch={false} className="hover:underline">Employer SOC Lookup</Link>
+              <Link href="/soc/15-1252" prefetch={false} className="hover:underline">SOC 15-1252 Wages</Link>
+              <Link href="/cities/seattle-wa" prefetch={false} className="hover:underline">Seattle Wages</Link>
+            </div>
+          </div>
+          <Link href="/" prefetch={false} className="btn-primary gap-1.5 whitespace-nowrap text-xs sm:text-sm self-start sm:self-auto">
+            Open Wage Map
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </Link>
+        </section>
       </div>
 
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify([
+            faqJsonLd,
+            buildBreadcrumbJsonLd([
+              { name: "Home", path: "/" },
+              { name: "FY 2027 & FY 2028 FAQ", path: "/faq" },
+            ]),
+          ]),
+        }}
       />
 
       <SiteFooter />

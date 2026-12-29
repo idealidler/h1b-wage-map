@@ -34,21 +34,35 @@ import {
   WAGE_RULE_2027_TLDR,
 } from "@/lib/wageRule2027";
 
-export const metadata: Metadata = {
-  title: "All About the 2027 H-1B Wage Rule & March Lottery",
+import { buildPageMetadata } from "@/lib/seoMetadata";
+import { buildBreadcrumbJsonLd, buildTechArticleJsonLd } from "@/lib/seoSchemas";
+import { readWageDataset } from "@/lib/seoData";
+import { SITEMAP_LASTMOD } from "@/lib/seoContent";
+
+const METRO_IMPACT_COUNTIES = [
+  { fips: "06085", label: "Santa Clara County, CA", sub: "San Jose / Silicon Valley", citySlug: "san-jose-santa-clara-ca" },
+  { fips: "53033", label: "King County, WA", sub: "Seattle / Bellevue", citySlug: "seattle-wa" },
+  { fips: "36061", label: "New York County, NY", sub: "Manhattan / NYC", citySlug: "new-york-ny" },
+  { fips: "48453", label: "Travis County, TX", sub: "Austin", citySlug: "austin-tx" },
+  { fips: "17031", label: "Cook County, IL", sub: "Chicago", citySlug: "chicago-il" },
+] as const;
+
+function readSoftwareDevMetroImpact() {
+  const current = readWageDataset("15-1252", "current");
+  const projected = readWageDataset("15-1252", "projected");
+  return METRO_IMPACT_COUNTIES.map((m) => ({
+    ...m,
+    current: current[m.fips] ?? [0, 0, 0, 0],
+    projected: projected[m.fips] ?? [0, 0, 0, 0],
+  })).filter((row) => row.current[0] > 0 && row.projected[0] > 0);
+}
+
+export const metadata: Metadata = buildPageMetadata({
+  title: "New 2027 H-1B Wage Levels & Feb 9 Rule",
   description:
-    "Plain-English guide to the February 9, 2027 DOL H-1B prevailing wage percentile rule (34th–88th), who it affects, and how it impacts the March 2027 weighted lottery.",
-  alternates: {
-    canonical: "/wage-rule-2027",
-  },
-  openGraph: {
-    title: "All About the 2027 H-1B Wage Rule & March Lottery | H-1B Wage Map",
-    description:
-      "Plain-English breakdown of DOL FR Doc. 2026-25225 effective February 9, 2027 and its impact on March 2027 H-1B weighted lottery entries.",
-    url: "https://www.wagelevelh1b.com/wage-rule-2027",
-    type: "website",
-  },
-};
+    "New 2027 H-1B wage levels raise cutoffs to 34th–88th percentiles on Feb 9, 2027. See Est. 2027 salary ranges, who is affected & March lottery impact.",
+  path: "/wage-rule-2027",
+});
 
 interface TierIncreaseStats {
   median_pct_increase: number;
@@ -636,7 +650,7 @@ export default function WageRule2027Page() {
           </div>
 
           <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:shrink-0">
-            <Link href="/?mode=projected2027#wage-map-workspace" prefetch={false} className="btn-primary gap-2 whitespace-nowrap text-sm">
+            <Link href="/?mode=projected2027#wage-map-section" prefetch={false} className="btn-primary gap-2 whitespace-nowrap text-sm">
               <MapPin className="h-4 w-4" aria-hidden="true" />
               Open Est. Feb 2027 Map
             </Link>
@@ -646,11 +660,90 @@ export default function WageRule2027Page() {
             </Link>
           </div>
         </section>
+
+        {/* Build-time Real Metro Impact Table (SOC 15-1252) */}
+        <section aria-labelledby="metro-impact-heading" className="space-y-3">
+          <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <h2 id="metro-impact-heading" className="text-xl font-bold tracking-tight text-[var(--foreground)]">
+                Example Dollar Impact: Software Developers (SOC 15-1252)
+              </h2>
+              <p className="text-xs font-medium text-[var(--foreground-muted)]">
+                Active 2026–27 DOL OFLC thresholds vs. modeled Est. Feb 2027 projections across 5 major counties.
+              </p>
+            </div>
+            <Link href="/wage-levels-explained" prefetch={false} className="text-xs font-bold text-[var(--brand-primary)] hover:underline whitespace-nowrap">
+              Full Level 1–4 guide
+            </Link>
+          </div>
+          <div className="card-container overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[660px] border-collapse text-left text-xs">
+                <thead>
+                  <tr className="border-b border-[var(--border-subtle)] bg-[var(--background-alt)] text-[10px] font-bold uppercase tracking-wider text-[var(--foreground-muted)]">
+                    <th className="px-4 py-2.5">Metro / County</th>
+                    <th className="px-3 py-2.5 text-right">Level I (Now → Est. 27)</th>
+                    <th className="px-3 py-2.5 text-right">Level II (Now → Est. 27)</th>
+                    <th className="px-3 py-2.5 text-right">Level III (Now → Est. 27)</th>
+                    <th className="px-4 py-2.5 text-right">Level IV (Now → Est. 27)</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[var(--border-subtle)] bg-white">
+                  {readSoftwareDevMetroImpact().map((row) => (
+                    <tr key={row.fips} className="hover:bg-[var(--background-alt)]/50">
+                      <td className="px-4 py-2.5">
+                        <Link href={`/cities/${row.citySlug}`} prefetch={false} className="font-bold text-[var(--foreground)] hover:text-[var(--brand-primary)] hover:underline">
+                          {row.sub}
+                        </Link>
+                        <p className="text-[10px] font-medium text-[var(--foreground-muted)]">{row.label}</p>
+                      </td>
+                      {[0, 1, 2, 3].map((idx) => (
+                        <td key={idx} className="px-3 py-2.5 text-right font-mono whitespace-nowrap">
+                          <span className="text-[var(--foreground-muted)]">${row.current[idx].toLocaleString()}</span>
+                          <span className="mx-1 text-slate-300">→</span>
+                          <span className="font-bold text-[var(--brand-primary)]">${row.projected[idx].toLocaleString()}</span>
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <p className="text-[11px] font-medium text-[var(--foreground-muted)]">
+            Related guides:{" "}
+            <Link href="/faq" prefetch={false} className="font-bold text-[var(--brand-primary)] hover:underline">FY 2027 DHS Rule FAQ</Link>
+            {" · "}
+            <Link href="/soc/15-1252" prefetch={false} className="font-bold text-[var(--brand-primary)] hover:underline">SOC 15-1252 All States</Link>
+            {" · "}
+            <Link href="/states/ca" prefetch={false} className="font-bold text-[var(--brand-primary)] hover:underline">California</Link>
+            {" · "}
+            <Link href="/states/wa" prefetch={false} className="font-bold text-[var(--brand-primary)] hover:underline">Washington</Link>
+            {" · "}
+            <Link href="/states/tx" prefetch={false} className="font-bold text-[var(--brand-primary)] hover:underline">Texas</Link>
+          </p>
+        </section>
       </div>
 
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify([
+            faqJsonLd,
+            buildBreadcrumbJsonLd([
+              { name: "Home", path: "/" },
+              { name: "2027 H-1B Wage Rule", path: "/wage-rule-2027" },
+            ]),
+            buildTechArticleJsonLd({
+              headline: "New 2027 H-1B Wage Levels & Feb 9 Rule",
+              description:
+                "Plain-English guide to the February 9, 2027 DOL H-1B prevailing wage percentile rule (34th–88th), Est. 2027 dollar examples, and March lottery impact.",
+              path: "/wage-rule-2027",
+              datePublished: "2026-12-15",
+              dateModified: SITEMAP_LASTMOD.wageRule2027,
+            }),
+          ]),
+        }}
       />
 
       <SiteFooter />

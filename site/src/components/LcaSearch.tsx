@@ -16,6 +16,7 @@ import {
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { useDebounce } from "@/lib/hooks/useDebounce";
+import { trackEvent } from "@/lib/analytics";
 import {
   type EmployerSocOption,
   type ScopedSocOption,
@@ -357,6 +358,10 @@ export default function LcaSearch({
 
   const goToWageMap = (option: EmployerSocOption) => {
     const soc = formatSocCode(option.s);
+    trackEvent("employer_to_map_jump", {
+      soc_code: soc,
+      from_route: window.location.pathname,
+    });
     onSelectSoc?.(soc, option.t);
 
     const params = new URLSearchParams(window.location.search);
