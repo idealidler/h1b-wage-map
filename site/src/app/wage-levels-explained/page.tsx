@@ -8,6 +8,7 @@ import { readWageDataset } from "@/lib/seoData";
 import { buildPageMetadata } from "@/lib/seoMetadata";
 import { SITEMAP_LASTMOD } from "@/lib/seoContent";
 import { buildBreadcrumbJsonLd, buildTechArticleJsonLd } from "@/lib/seoSchemas";
+import { WAGE_LEVEL_TOKENS } from "@/lib/designTokens";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "H-1B Wage Levels 1–4 Salary Ranges",
@@ -42,6 +43,8 @@ function getRoleExamples(soc: string) {
 
 const PERCENTILE_ROWS = [
   {
+    levelNum: 1 as const,
+    badgeClass: "badge-l1",
     level: "Level I (Entry)",
     currentPct: "17th percentile",
     newPct: "34th percentile",
@@ -49,6 +52,8 @@ const PERCENTILE_ROWS = [
     experience: "Basic understanding; closely supervised entry-level duties",
   },
   {
+    levelNum: 2 as const,
+    badgeClass: "badge-l2",
     level: "Level II (Qualified)",
     currentPct: "34th percentile",
     newPct: "52nd percentile",
@@ -56,6 +61,8 @@ const PERCENTILE_ROWS = [
     experience: "Good understanding; performs moderately complex tasks with limited judgment",
   },
   {
+    levelNum: 3 as const,
+    badgeClass: "badge-l3",
     level: "Level III (Experienced)",
     currentPct: "50th percentile",
     newPct: "70th percentile",
@@ -63,6 +70,8 @@ const PERCENTILE_ROWS = [
     experience: "Sound understanding; exercises independent judgment, may supervise staff",
   },
   {
+    levelNum: 4 as const,
+    badgeClass: "badge-l4",
     level: "Level IV (Fully Competent)",
     currentPct: "67th percentile",
     newPct: "88th percentile",
@@ -81,25 +90,25 @@ export default function WageLevelsExplainedPage() {
     <main id="main-content" tabIndex={-1} className="dashboard-canvas min-h-dvh flex flex-col font-sans">
       <Navbar />
 
-      <div className="max-w-5xl mx-auto w-full px-4 sm:px-6 py-8 sm:py-10 flex-grow flex flex-col gap-8">
-        <header className="border-b border-[var(--border-subtle)] pb-6 space-y-4">
+      <div className="page-container-narrow py-8 sm:py-10 flex-grow flex flex-col gap-8">
+        <header className="border-b border-border pb-6 space-y-4">
           <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "H-1B Wage Levels 1–4 Guide" }]} />
-          <div className="flex items-center gap-2 text-xs font-semibold text-[var(--brand-primary)]">
+          <div className="flex items-center gap-2 type-caption font-semibold text-brand-primary">
             <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
             Evergreen guide · OFLC 2026–27 &amp; Feb 9, 2027 rule
           </div>
-          <h1 className="text-3xl font-bold tracking-[-0.025em] text-[var(--foreground)] sm:text-4xl">
+          <h1 className="type-h1">
             H-1B Wage Levels 1–4 Salary Ranges &amp; How They Work
           </h1>
-          <p className="max-w-3xl text-sm sm:text-[15px] font-medium leading-7 text-[var(--foreground-muted)]">
-            There is <strong>no single nationwide H-1B salary range</strong>. Your required Level I–IV wage cutoff depends on your exact <strong>SOC occupation code</strong>, <strong>worksite county</strong>, and the active DOL OEWS percentile formula.
+          <p className="max-w-3xl type-body text-text-muted">
+            There is <strong className="text-text-primary">no single nationwide H-1B salary range</strong>. Your required Level I–IV wage cutoff depends on your exact <strong className="text-text-primary">SOC occupation code</strong>, <strong className="text-text-primary">worksite county</strong>, and the active DOL OEWS percentile formula.
           </p>
           <div className="flex flex-wrap gap-2.5 pt-1">
-            <Link href="/" prefetch={false} className="btn-primary gap-1.5 text-xs sm:text-sm">
+            <Link href="/" prefetch={false} className="btn-primary">
               Check Your County &amp; Salary
               <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
             </Link>
-            <Link href="/wage-rule-2027" prefetch={false} className="btn-secondary gap-1.5 text-xs sm:text-sm">
+            <Link href="/wage-rule-2027" prefetch={false} className="btn-secondary">
               Feb 9, 2027 Rule Guide
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
@@ -109,43 +118,51 @@ export default function WageLevelsExplainedPage() {
         {/* Master Percentile Table */}
         <section aria-labelledby="master-table-heading" className="space-y-3">
           <div className="flex items-center gap-2">
-            <Scale className="h-4 w-4 text-[var(--brand-primary)]" aria-hidden="true" />
-            <h2 id="master-table-heading" className="text-xl font-bold tracking-tight text-[var(--foreground)]">
+            <Scale className="h-4 w-4 text-brand-primary" aria-hidden="true" />
+            <h2 id="master-table-heading" className="type-h2">
               Level I–IV Percentile Shift &amp; Weighted Lottery Entries
             </h2>
           </div>
-          <p className="text-[11px] font-medium text-[var(--foreground-muted)] sm:hidden">
+          <p className="type-caption sm:hidden">
             Scroll sideways to compare percentiles, lottery weights, and duties
           </p>
           <div className="card-container overflow-hidden">
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[640px] border-collapse text-left text-xs">
+              <table className="w-full min-w-[740px] border-collapse text-left">
                 <thead>
                   <tr className="table-header-row">
-                    <th className="px-4 py-3">Wage level</th>
-                    <th className="px-3 py-3">Active 2026–27</th>
-                    <th className="px-3 py-3 text-[var(--brand-primary)]">Feb 9, 2027 rule</th>
-                    <th className="px-3 py-3 text-center">Lottery weight</th>
-                    <th className="px-4 py-3">Typical experience / duties</th>
+                    <th className="whitespace-nowrap px-4 py-3">Wage level</th>
+                    <th className="whitespace-nowrap px-3 py-3">Active 2026–27</th>
+                    <th className="whitespace-nowrap px-3 py-3 text-brand-primary">Feb 9, 2027 rule</th>
+                    <th className="whitespace-nowrap px-3 py-3 text-center">Lottery weight</th>
+                    <th className="min-w-[240px] whitespace-nowrap px-4 py-3">Typical experience / duties</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[var(--border-subtle)] bg-white">
-                  {PERCENTILE_ROWS.map((row) => (
-                    <tr key={row.level}>
-                      <td className="px-4 py-3 font-bold text-[var(--foreground)] whitespace-nowrap">{row.level}</td>
-                      <td className="px-3 py-3 font-mono whitespace-nowrap">{row.currentPct}</td>
-                      <td className="px-3 py-3 font-mono font-bold text-[var(--brand-primary)] whitespace-nowrap">{row.newPct}</td>
-                      <td className="px-3 py-3 text-center font-mono font-bold">{row.entries}</td>
-                      <td className="px-4 py-3 font-medium text-[var(--foreground-muted)]">{row.experience}</td>
-                    </tr>
-                  ))}
+                <tbody className="bg-bg-surface">
+                  {PERCENTILE_ROWS.map((row) => {
+                    const token = WAGE_LEVEL_TOKENS[row.levelNum];
+                    return (
+                      <tr key={row.level} className="hover:bg-bg-main transition-colors">
+                        <td className="table-cell whitespace-nowrap">
+                          <span className={`badge ${row.badgeClass}`}>
+                            <span className="h-2 w-2 rounded-xs shrink-0" style={{ backgroundColor: token.graphic }} aria-hidden="true" />
+                            {row.level}
+                          </span>
+                        </td>
+                        <td className="table-cell px-3 tabular-nums whitespace-nowrap text-text-secondary">{row.currentPct}</td>
+                        <td className="table-cell px-3 tabular-nums font-semibold text-brand-primary whitespace-nowrap">{row.newPct}</td>
+                        <td className="table-cell px-3 text-center tabular-nums font-bold text-text-primary">{row.entries}</td>
+                        <td className="table-cell text-text-muted">{row.experience}</td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
           </div>
-          <p className="text-[11px] font-medium text-[var(--foreground-muted)]">
+          <p className="type-caption font-normal text-text-muted">
             Weighted lottery entries reflect the DHS rule effective Feb 27, 2026 (FY 2027 cap). New percentiles reflect DOL FR Doc. 2026-25225 effective Feb 9, 2027 (FY 2028 cap).{" "}
-            <Link href="/faq" prefetch={false} className="font-bold text-[var(--brand-primary)] hover:underline">
+            <Link href="/faq" prefetch={false} className="font-semibold text-brand-primary hover:underline">
               Compare both rules on the FAQ page
             </Link>
             .
@@ -155,50 +172,58 @@ export default function WageLevelsExplainedPage() {
         {/* Real Build-Time Dollar Examples */}
         <section aria-labelledby="dollar-examples-heading" className="space-y-5">
           <div>
-            <h2 id="dollar-examples-heading" className="text-xl font-bold tracking-tight text-[var(--foreground)]">
+            <h2 id="dollar-examples-heading" className="type-h2">
               Real 2026–27 County Dollar Ranges (vs. Est. Feb 2027)
             </h2>
-            <p className="mt-1 text-xs sm:text-sm font-medium text-[var(--foreground-muted)]">
+            <p className="mt-1 type-body-sm text-text-muted">
               Build-time figures read directly from DOL OFLC 07/2026–06/2027 tables and modeled Est. Feb 2027 projections.
             </p>
           </div>
 
           {roleTables.map((role) => (
             <div key={role.soc} className="card-container overflow-hidden">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] bg-[var(--background-alt)] px-4 py-2.5">
-                <h3 className="text-sm font-bold text-[var(--foreground)]">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-bg-subtle px-4 py-2.5">
+                <h3 className="type-h4">
                   {role.label}{" "}
-                  <span className="ml-1 font-mono text-xs text-[var(--foreground-muted)]">SOC {role.soc}.00</span>
+                  <span className="ml-1 tabular-nums type-caption font-semibold text-text-muted-strong">SOC {role.soc}.00</span>
                 </h3>
-                <Link href={`/soc/${role.soc}`} prefetch={false} className="text-xs font-bold text-[var(--brand-primary)] hover:underline">
-                  All 50 states &rarr;
+                <Link href={`/soc/${role.soc}`} prefetch={false} className="type-caption font-semibold text-brand-primary hover:underline">
+                  All 50 states →
                 </Link>
               </div>
               <div className="overflow-x-auto">
-                <table className="w-full min-w-[660px] border-collapse text-left text-xs">
+                <table className="w-full min-w-[740px] border-collapse text-left">
                   <thead>
-                    <tr className="border-b border-[var(--border-subtle)] bg-white text-[10px] font-bold uppercase tracking-wider text-[var(--foreground-muted)]">
+                    <tr className="table-header-row">
                       <th className="px-4 py-2.5">County / Metro</th>
-                      <th className="px-3 py-2.5 text-right">Level I (Now → Est. 27)</th>
-                      <th className="px-3 py-2.5 text-right">Level II (Now → Est. 27)</th>
-                      <th className="px-3 py-2.5 text-right">Level III (Now → Est. 27)</th>
-                      <th className="px-4 py-2.5 text-right">Level IV (Now → Est. 27)</th>
+                      <th className="px-3 py-2.5 text-right">
+                        <span className="badge badge-l1 normal-case tracking-normal">Level I</span>
+                      </th>
+                      <th className="px-3 py-2.5 text-right">
+                        <span className="badge badge-l2 normal-case tracking-normal">Level II</span>
+                      </th>
+                      <th className="px-3 py-2.5 text-right">
+                        <span className="badge badge-l3 normal-case tracking-normal">Level III</span>
+                      </th>
+                      <th className="px-4 py-2.5 text-right">
+                        <span className="badge badge-l4 normal-case tracking-normal">Level IV</span>
+                      </th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[var(--border-subtle)] bg-white">
+                  <tbody className="bg-bg-surface">
                     {role.rows.map((row) => (
-                      <tr key={`${role.soc}-${row.fips}`} className="hover:bg-[var(--background-alt)]/50">
-                        <td className="px-4 py-2.5">
-                          <Link href={`/cities/${row.slug}`} prefetch={false} className="font-bold text-[var(--foreground)] hover:text-[var(--brand-primary)] hover:underline">
+                      <tr key={`${role.soc}-${row.fips}`} className="hover:bg-bg-main transition-colors">
+                        <td className="table-cell">
+                          <Link href={`/cities/${row.slug}`} prefetch={false} className="font-semibold text-text-primary hover:text-brand-primary hover:underline">
                             {row.city}
                           </Link>
-                          <p className="text-[10px] text-[var(--foreground-muted)]">{row.label}</p>
+                          <p className="type-caption font-normal text-text-muted">{row.label}</p>
                         </td>
                         {[0, 1, 2, 3].map((idx) => (
-                          <td key={idx} className="px-3 py-2.5 text-right font-mono whitespace-nowrap">
-                            <span className="text-[var(--foreground-muted)]">${row.current[idx].toLocaleString()}</span>
-                            <span className="mx-1 text-slate-300">→</span>
-                            <span className="font-bold text-[var(--brand-primary)]">${row.projected[idx].toLocaleString()}</span>
+                          <td key={idx} className="table-cell px-3 text-right tabular-nums whitespace-nowrap">
+                            <span className="text-text-muted">${row.current[idx].toLocaleString()}</span>
+                            <span className="mx-1 text-text-muted" aria-hidden="true">→</span>
+                            <span className="font-semibold text-brand-primary">${row.projected[idx].toLocaleString()}</span>
                           </td>
                         ))}
                       </tr>
@@ -206,19 +231,22 @@ export default function WageLevelsExplainedPage() {
                   </tbody>
                 </table>
               </div>
+              <p className="border-t border-border bg-bg-main px-4 py-2 type-caption font-normal text-text-muted">
+                Values show active 2026–27 threshold → Est. Feb 2027 projected threshold.
+              </p>
             </div>
           ))}
         </section>
 
         {/* How DOL Determines Wage Level */}
         <section aria-labelledby="how-determined-heading" className="card-container p-5 sm:p-7 space-y-4">
-          <h2 id="how-determined-heading" className="text-xl font-bold tracking-tight text-[var(--foreground)]">
+          <h2 id="how-determined-heading" className="type-h2">
             How DOL Determines Your H-1B Wage Level
           </h2>
-          <p className="text-xs sm:text-sm font-medium leading-relaxed text-[var(--foreground-muted)]">
-            Wage levels are <strong>not</strong> chosen arbitrarily from your salary alone. Employers use the Department of Labor&apos;s step-by-step Prevailing Wage Determination worksheet comparing the job&apos;s requirements against the occupation&apos;s O*NET <strong>Job Zone</strong> baseline:
+          <p className="type-body-sm text-text-muted leading-relaxed">
+            Wage levels are <strong className="text-text-primary">not</strong> chosen arbitrarily from your salary alone. Employers use the Department of Labor&apos;s step-by-step Prevailing Wage Determination worksheet comparing the job&apos;s requirements against the occupation&apos;s O*NET <strong className="text-text-primary">Job Zone</strong> baseline:
           </p>
-          <ul className="space-y-2 text-xs sm:text-sm font-medium text-[var(--foreground-muted)]">
+          <ul className="space-y-2 type-body-sm text-text-secondary">
             {[
               "Education: Requirements exceeding the O*NET typical degree level add +1 (or more) wage levels.",
               "Experience: Required years above the Job Zone SVP range step the role up from Level I toward Level II–IV.",
@@ -227,7 +255,7 @@ export default function WageLevelsExplainedPage() {
               "ACWIA institutions: Universities, affiliated nonprofits, and nonprofit/government research organizations use separate ACWIA wage tables (not covered in standard All Industries thresholds on this site).",
             ].map((point) => (
               <li key={point} className="flex items-start gap-2.5">
-                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[var(--brand-primary)]" aria-hidden="true" />
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-brand-primary" aria-hidden="true" />
                 <span>{point}</span>
               </li>
             ))}
@@ -235,27 +263,27 @@ export default function WageLevelsExplainedPage() {
         </section>
 
         {/* $60,000 Myth Buster */}
-        <section aria-labelledby="minimum-salary-heading" className="rounded-2xl border border-blue-200/80 bg-[var(--brand-primary-muted)]/60 p-5 sm:p-6 space-y-2.5">
-          <div className="flex items-center gap-2 text-sm font-bold text-[var(--foreground)]">
-            <Info className="h-4 w-4 text-[var(--brand-primary)]" aria-hidden="true" />
+        <section aria-labelledby="minimum-salary-heading" className="card-info p-5 sm:p-6 space-y-2.5">
+          <div className="flex items-center gap-2 type-h4">
+            <Info className="h-4 w-4 text-brand-primary" aria-hidden="true" />
             <h2 id="minimum-salary-heading">Is There a Flat $60,000 H-1B Minimum Salary?</h2>
           </div>
-          <p className="text-xs sm:text-sm font-medium leading-relaxed text-[var(--foreground-muted)]">
-            <strong>No.</strong> The $60,000 figure is a statutory <em>exemption threshold</em> for H-1B-dependent employers (allowing exemption from certain recruitment/displacement attestations when a worker earns at least $60,000/yr or holds a U.S. master&apos;s degree in a related field). For every H-1B petition, the employer must pay the <strong>higher of</strong> the company&apos;s <em>actual wage</em> for similarly employed workers or the <em>OFLC prevailing wage</em> for that SOC code, wage level, and worksite county.
+          <p className="type-body-sm text-text-secondary leading-relaxed">
+            <strong className="text-text-primary">No.</strong> The $60,000 figure is a statutory <em>exemption threshold</em> for H-1B-dependent employers (allowing exemption from certain recruitment/displacement attestations when a worker earns at least $60,000/yr or holds a U.S. master&apos;s degree in a related field). For every H-1B petition, the employer must pay the <strong className="text-text-primary">higher of</strong> the company&apos;s <em>actual wage</em> for similarly employed workers or the <em>OFLC prevailing wage</em> for that SOC code, wage level, and worksite county.
           </p>
         </section>
 
         {/* Plain-English Glossary for First-Time Visitors */}
         <section aria-labelledby="glossary-heading" className="card-container p-5 sm:p-7 space-y-4">
           <div>
-            <h2 id="glossary-heading" className="text-xl font-bold tracking-tight text-[var(--foreground)]">
+            <h2 id="glossary-heading" className="type-h2">
               Key H-1B wage terms in plain English
             </h2>
-            <p className="mt-1 text-xs sm:text-sm text-[var(--foreground-muted)]">
+            <p className="mt-1 type-body-sm text-text-muted">
               Quick definitions for the acronyms and legal terms used across DOL wage tables and this site.
             </p>
           </div>
-          <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2 text-xs sm:text-[13px]">
+          <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {[
               {
                 term: "SOC code (Standard Occupational Classification)",
@@ -282,9 +310,9 @@ export default function WageLevelsExplainedPage() {
                 def: "Job Zone measures typical education/training for a role on O*NET. Universities and qualifying nonprofit/government research institutions use separate ACWIA wage tables rather than All Industries.",
               },
             ].map((item) => (
-              <div key={item.term} className="rounded-xl border border-[var(--border-subtle)] bg-[var(--background-alt)]/70 p-3.5">
-                <dt className="font-semibold text-[var(--foreground)]">{item.term}</dt>
-                <dd className="mt-1 leading-relaxed text-[var(--foreground-muted)]">{item.def}</dd>
+              <div key={item.term} className="rounded-xl border border-border bg-bg-main p-3.5">
+                <dt className="type-label">{item.term}</dt>
+                <dd className="mt-1 type-body-sm text-text-muted leading-relaxed">{item.def}</dd>
               </div>
             ))}
           </dl>
@@ -293,8 +321,8 @@ export default function WageLevelsExplainedPage() {
         {/* Next Steps CTA */}
         <section aria-label="Next steps" className="card-container p-5 sm:p-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="space-y-1">
-            <p className="text-sm font-bold text-[var(--foreground)]">Ready to check your exact offer?</p>
-            <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs font-bold text-[var(--brand-primary)]">
+            <p className="type-h4">Ready to check your exact offer?</p>
+            <div className="flex flex-wrap gap-x-4 gap-y-1 type-caption font-semibold text-brand-primary">
               <Link href="/employers" prefetch={false} className="hover:underline">Find SOC by Employer</Link>
               <Link href="/states" prefetch={false} className="hover:underline">Browse by State</Link>
               <Link href="/soc" prefetch={false} className="hover:underline">Top 50 SOC Codes</Link>
@@ -302,7 +330,7 @@ export default function WageLevelsExplainedPage() {
               <Link href="/cities/san-jose-santa-clara-ca" prefetch={false} className="hover:underline">San Jose</Link>
             </div>
           </div>
-          <Link href="/" prefetch={false} className="btn-primary gap-1.5 whitespace-nowrap text-xs sm:text-sm self-start sm:self-auto">
+          <Link href="/" prefetch={false} className="btn-primary whitespace-nowrap self-start sm:self-auto">
             Open Interactive Map
             <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
           </Link>

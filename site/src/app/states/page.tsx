@@ -22,18 +22,18 @@ export default function StatesIndexPage() {
     <main id="main-content" tabIndex={-1} className="dashboard-canvas min-h-dvh flex flex-col font-sans">
       <Navbar />
 
-      <div className="max-w-5xl mx-auto w-full px-4 sm:px-6 py-8 sm:py-10 flex-grow flex flex-col gap-6">
-        <header className="border-b border-[var(--border-subtle)] pb-6 space-y-3">
+      <div className="page-container-narrow py-8 sm:py-10 flex-grow flex flex-col gap-6">
+        <header className="border-b border-border pb-6 space-y-3">
           <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Wages by State" }]} />
           <div>
-          <div className="flex items-center gap-2 text-xs font-semibold text-[var(--brand-primary)] mb-1.5">
+          <div className="flex items-center gap-2 type-caption font-semibold text-brand-primary mb-1.5">
             <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
             State directory · OFLC 07/2026–06/2027
           </div>
-          <h1 className="text-3xl font-bold tracking-[-0.025em] text-[var(--foreground)] sm:text-4xl">
+          <h1 className="type-h1">
             H-1B Wage Levels by State
           </h1>
-          <p className="mt-2 max-w-2xl text-[15px] font-medium leading-7 text-[var(--foreground-muted)]">
+          <p className="mt-2 max-w-2xl type-body text-text-muted">
             Select any U.S. state or Washington, D.C. to explore county prevailing wage thresholds and popular H-1B occupation medians.
           </p>
           </div>
@@ -41,7 +41,7 @@ export default function StatesIndexPage() {
 
         <section aria-label="Popular states and metro hubs" className="card-container p-4 sm:p-5 space-y-3">
           <div>
-            <h2 className="text-xs font-semibold text-[var(--foreground-muted)]">
+            <h2 className="type-eyebrow text-text-muted">
               Top H-1B states
             </h2>
             <div className="mt-2 flex flex-wrap gap-1.5">
@@ -50,15 +50,15 @@ export default function StatesIndexPage() {
                   key={code}
                   href={`/states/${code.toLowerCase()}`}
                   prefetch={false}
-                  className="rounded-lg border border-blue-200 bg-[var(--brand-primary-muted)] px-3 py-1.5 text-xs font-bold text-[var(--brand-primary)] hover:bg-blue-100"
+                  className="rounded-lg border border-brand-primary-border bg-brand-primary-muted px-3 py-1.5 type-caption font-semibold text-brand-primary-hover transition-colors hover:border-brand-primary"
                 >
                   {US_STATE_NAMES[code]} ({code})
                 </Link>
               ))}
             </div>
           </div>
-          <div className="border-t border-[var(--border-subtle)] pt-3">
-            <h2 className="text-xs font-bold uppercase tracking-[0.14em] text-[var(--foreground-muted)]">
+          <div className="border-t border-border pt-3">
+            <h2 className="type-eyebrow text-text-muted">
               Featured Metro / County Guides
             </h2>
             <div className="mt-2 flex flex-wrap gap-1.5">
@@ -67,7 +67,7 @@ export default function StatesIndexPage() {
                   key={city.slug}
                   href={`/cities/${city.slug}`}
                   prefetch={false}
-                  className="rounded-lg border border-[var(--border-subtle)] bg-[var(--background-alt)] px-2.5 py-1 text-xs font-semibold text-[var(--foreground)] hover:border-[var(--brand-primary)] hover:text-[var(--brand-primary)]"
+                  className="rounded-lg border border-border bg-bg-main px-2.5 py-1 type-caption font-semibold text-text-primary transition-colors hover:border-brand-primary hover:text-brand-primary"
                 >
                   {city.city}, {city.state}
                 </Link>
@@ -93,17 +93,17 @@ export default function StatesIndexPage() {
                 prefetch={false}
                 data-state-card="true"
                 data-search-text={`${US_STATE_NAMES[code]} ${code}`}
-                className="group card-container flex items-center justify-between gap-2 px-4 py-3 transition-colors hover:border-[var(--brand-primary)]"
+                className="group card-container flex items-center justify-between gap-2 px-4 py-3 transition-colors hover:border-brand-primary"
               >
                 <span className="flex items-center gap-2.5">
-                  <span className="rounded-md bg-[var(--surface-muted)] px-2 py-0.5 font-mono text-xs font-bold text-[var(--foreground-muted)] group-hover:bg-[var(--brand-primary-muted)] group-hover:text-[var(--brand-primary)]">
+                  <span className="rounded-md border border-border bg-bg-subtle px-2 py-0.5 tabular-nums type-caption font-semibold text-text-muted-strong group-hover:border-brand-primary-border group-hover:bg-brand-primary-muted group-hover:text-brand-primary-hover">
                     {code}
                   </span>
-                  <span className="text-sm font-bold text-[var(--foreground)] group-hover:text-[var(--brand-primary)]">
+                  <span className="type-body-sm font-semibold text-text-primary group-hover:text-brand-primary">
                     {US_STATE_NAMES[code]}
                   </span>
                 </span>
-                <ArrowRight className="h-4 w-4 text-[var(--foreground-muted)] transition-transform group-hover:translate-x-0.5 group-hover:text-[var(--brand-primary)]" aria-hidden="true" />
+                <ArrowRight className="h-4 w-4 text-text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-brand-primary" aria-hidden="true" />
               </Link>
             ))}
           </div>

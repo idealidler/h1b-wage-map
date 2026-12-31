@@ -63,7 +63,7 @@ export default function TableSearchFilter({
             {label}
           </label>
           <Search
-            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--foreground-muted)]"
+            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-text-muted"
             aria-hidden="true"
           />
           <input
@@ -76,21 +76,21 @@ export default function TableSearchFilter({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={placeholder}
-            className="h-10 w-full rounded-lg border border-[var(--border-subtle)] bg-white pl-9 pr-9 text-sm font-medium text-[var(--foreground)] outline-none transition-colors hover:border-[var(--border-strong)] focus:border-[var(--brand-primary)] focus:ring-4 focus:ring-[var(--ring-subtle)] placeholder:text-[var(--foreground-muted)] placeholder:font-normal"
+            className="input-field pl-9 pr-10 text-base sm:text-sm"
           />
           {query && (
             <button
               type="button"
               onClick={() => setQuery("")}
               aria-label="Clear filter"
-              className="absolute right-1 top-1/2 -translate-y-1/2 flex h-8 w-8 items-center justify-center rounded-md text-[var(--foreground-muted)] hover:bg-[var(--surface-muted)] hover:text-[var(--foreground)]"
+              className="btn-icon-sm absolute right-1 top-1/2 -translate-y-1/2 text-text-muted hover:text-text-primary"
             >
               <X className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
           )}
         </div>
 
-        <p className="text-xs font-medium text-[var(--foreground-muted)] tabular-nums" aria-live="polite">
+        <p className="type-caption type-numeric text-text-muted" aria-live="polite">
           {query.trim()
             ? `Showing ${matchCount.toLocaleString()} of ${totalCount.toLocaleString()} ${totalNoun}`
             : `${totalCount.toLocaleString()} ${totalNoun}`}
@@ -100,7 +100,7 @@ export default function TableSearchFilter({
       {query.trim() && matchCount === 0 && (
         <p
           role="status"
-          className="rounded-lg border border-[var(--border-subtle)] bg-[var(--background-alt)] px-3 py-2 text-xs font-medium text-[var(--foreground-muted)]"
+          className="rounded-[var(--radius-control)] border border-border bg-bg-subtle px-3 py-2 text-xs font-medium text-text-muted-strong"
         >
           {emptyMessage}
         </p>

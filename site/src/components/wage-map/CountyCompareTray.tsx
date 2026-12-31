@@ -141,25 +141,25 @@ export default function CountyCompareTray({
 
   const formatTierShort = (level: 0 | 1 | 2 | 3 | 4) => {
     const info = getWageLevelOdds(level);
-    return info ? `${info.label} (${info.entries}x)` : "Below L1";
+    return info ? `${info.label} (${info.entries}×)` : "Below L1";
   };
 
   return (
     <section
       aria-label="Pinned county comparison tray"
-      className="card-container border-[var(--border-strong)] overflow-hidden"
+      className="card-container border-[var(--color-border-strong)] overflow-hidden"
     >
-      <div className="flex flex-wrap items-center justify-between gap-2 bg-[var(--background-alt)] px-4 py-3 border-b border-[var(--border-subtle)]">
+      <div className="flex flex-wrap items-center justify-between gap-2 bg-[var(--color-bg-main)] px-4 py-3 border-b border-[var(--color-border)]">
         <button
           type="button"
           onClick={() => setIsOpen((prev) => !prev)}
           aria-expanded={isOpen}
-          className="flex items-center gap-2 text-left text-sm font-bold text-[var(--foreground)]"
+          className="flex items-center gap-2 text-left text-sm font-bold text-[var(--color-text-primary)]"
         >
-          <Pin className="h-4 w-4 text-[var(--brand-primary)]" aria-hidden="true" />
+          <Pin className="h-4 w-4 text-[var(--color-brand-primary)]" aria-hidden="true" />
           <span>Compare Pinned Locations ({entries.length}/4)</span>
           <ChevronDown
-            className={`h-4 w-4 text-[var(--foreground-muted)] transition-transform ${isOpen ? "rotate-180" : ""}`}
+            className={`h-4 w-4 text-[var(--color-text-muted)] transition-transform ${isOpen ? "rotate-180" : ""}`}
             aria-hidden="true"
           />
         </button>
@@ -168,7 +168,7 @@ export default function CountyCompareTray({
           <button
             type="button"
             onClick={handleExportCsv}
-            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-white px-3 py-1.5 text-xs font-bold text-[var(--foreground)] transition-colors hover:border-[var(--brand-primary)] hover:text-[var(--brand-primary)]"
+            className="btn-secondary btn-sm"
           >
             <Download className="h-3.5 w-3.5" aria-hidden="true" />
             Export CSV
@@ -176,7 +176,7 @@ export default function CountyCompareTray({
           <button
             type="button"
             onClick={onClearAll}
-            className="inline-flex min-h-[36px] items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-[var(--foreground-muted)] transition-colors hover:bg-[var(--surface-muted)] hover:text-[var(--foreground)]"
+            className="btn-tertiary btn-sm"
           >
             <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
             Clear all
@@ -188,36 +188,36 @@ export default function CountyCompareTray({
         <div className="p-4 space-y-4">
           {/* Salary-Range Minimum & DHS Multi-Location Callout */}
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-            <div className="flex items-start gap-2.5 rounded-xl border border-[var(--brand-primary)]/20 bg-[var(--brand-primary-muted)]/45 px-3.5 py-2.5 text-xs">
-              <Scale className="mt-0.5 h-4 w-4 shrink-0 text-[var(--brand-primary)]" aria-hidden="true" />
-              <div className="space-y-0.5">
-                <p className="font-bold text-[var(--foreground)]">
+            <div className="flex items-start gap-2.5 rounded-[var(--radius-lg)] border border-[var(--color-brand-primary-border)] bg-[var(--color-brand-primary-muted)] px-3.5 py-2.5 text-xs">
+              <Scale className="mt-0.5 h-4 w-4 shrink-0 text-[var(--color-brand-primary)]" aria-hidden="true" />
+              <div className="space-y-1">
+                <p className="font-bold text-[var(--color-text-primary)]">
                   Lowest qualifying tier across pinned locations:{" "}
                   {currentLowest ? (
-                    <span className={`ml-1 inline-flex items-center rounded border px-1.5 py-0.5 text-[11px] font-bold ${getTierBadgeStyle(currentLowest.level)}`}>
+                    <span className={`badge ml-1 ${getTierBadgeStyle(currentLowest.level)}`}>
                       Current: {formatTierShort(currentLowest.level)}
                     </span>
                   ) : (
-                    <span className="text-[var(--foreground-muted)]">Enter salary above</span>
+                    <span className="text-[var(--color-text-secondary)]">Enter salary above</span>
                   )}
                   {projectedLowest && (
-                    <span className={`ml-1.5 inline-flex items-center rounded border px-1.5 py-0.5 text-[11px] font-bold ${getTierBadgeStyle(projectedLowest.level)}`}>
+                    <span className={`badge ml-1.5 ${getTierBadgeStyle(projectedLowest.level)}`}>
                       Est. 2027: {formatTierShort(projectedLowest.level)}
                     </span>
                   )}
                 </p>
-                <p className="text-[11px] font-medium text-[var(--foreground-muted)]">
+                <p className="text-xs font-medium text-[var(--color-text-secondary)]">
                   Under DHS&apos;s weighted selection rule, multi-location registrations must select the lowest qualifying OEWS wage level across all intended worksites and use the bottom of any salary range.
                 </p>
               </div>
             </div>
 
             <div className="flex items-center gap-2 shrink-0">
-              <label htmlFor="compare-salary-range-min" className="text-[11px] font-bold text-[var(--foreground-muted)] whitespace-nowrap">
+              <label htmlFor="compare-salary-range-min" className="text-xs font-bold text-[var(--color-text-secondary)] whitespace-nowrap">
                 Salary range min:
               </label>
               <div className="relative w-36">
-                <span className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-xs font-bold text-[var(--foreground-muted)]">
+                <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-[var(--color-text-muted)]">
                   $
                 </span>
                 <input
@@ -230,48 +230,48 @@ export default function CountyCompareTray({
                     setRangeMinRaw(digits ? Number.parseInt(digits, 10).toLocaleString() : "");
                   }}
                   placeholder={effectiveSalary > 0 ? effectiveSalary.toLocaleString() : "Optional"}
-                  className="h-9 w-full rounded-lg border border-[var(--border-subtle)] bg-white pl-6 pr-2.5 font-mono text-xs font-bold text-[var(--foreground)] outline-none focus:border-[var(--brand-primary)] focus:ring-2 focus:ring-[var(--ring-subtle)]"
+                  className="input-field min-h-[38px] py-1.5 pl-6 pr-2.5 text-base sm:text-xs font-semibold tabular-nums"
                 />
               </div>
             </div>
           </div>
 
           {/* Responsive Comparison Table */}
-          <p className="text-[11px] font-medium text-[var(--foreground-muted)] md:hidden">
+          <p className="text-xs font-medium text-[var(--color-text-muted)] lg:hidden">
             Scroll sideways to view all tiers and gaps
           </p>
-          <div className="overflow-x-auto rounded-xl border border-[var(--border-subtle)]">
-            <table className="w-full min-w-[700px] border-collapse text-left text-xs">
+          <div className="overflow-x-auto rounded-[var(--radius-lg)] border border-[var(--color-border)]">
+            <table className="w-full min-w-[780px] border-collapse text-left text-xs">
               <thead>
                 <tr className="table-header-row">
-                  <th className="px-3 py-2.5">Location</th>
-                  <th className="px-3 py-2.5 text-right">Current Tier</th>
-                  <th className="px-3 py-2.5 text-right">Current L1–L4</th>
-                  <th className="px-3 py-2.5 text-right text-[var(--brand-primary)]">Est. Feb 2027 L1–L4</th>
-                  <th className="px-3 py-2.5 text-right">Next Tier Gap</th>
-                  <th className="px-3 py-2.5 text-right">Remove</th>
+                  <th className="whitespace-nowrap px-3 py-2.5">Location</th>
+                  <th className="whitespace-nowrap px-3 py-2.5 text-right">Current Tier</th>
+                  <th className="whitespace-nowrap px-3 py-2.5 text-right">Current L1–L4</th>
+                  <th className="whitespace-nowrap px-3 py-2.5 text-right text-[var(--color-brand-primary-hover)]">Est. Feb 2027 L1–L4</th>
+                  <th className="whitespace-nowrap px-3 py-2.5 text-right">Next Tier Gap</th>
+                  <th className="whitespace-nowrap px-3 py-2.5 text-right">Remove</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[var(--border-subtle)] bg-white">
+              <tbody className="divide-y divide-[var(--color-border)] bg-[var(--color-bg-surface)]">
                 {entries.map((entry, idx) => {
                   const isLimiting = currentLowest?.limitingIndices.includes(idx) ?? false;
                   return (
                     <tr
                       key={entry.fips}
-                      className={isLimiting && entries.length > 1 ? "bg-amber-50/35" : "hover:bg-[var(--background-alt)]/50"}
+                      className={isLimiting && entries.length > 1 ? "bg-[var(--color-warning-bg)]" : "hover:bg-[var(--color-bg-main)]"}
                     >
                       <td className="px-3 py-2.5 align-top">
                         <button
                           type="button"
                           onClick={() => onSelectCountyFromTray(entry.state, entry.fips)}
-                          className="text-left font-bold text-[var(--foreground)] hover:text-[var(--brand-primary)] hover:underline"
+                          className="text-left font-bold text-[var(--color-text-primary)] hover:text-[var(--color-brand-primary)] hover:underline"
                         >
                           {entry.county}, {entry.state}
                         </button>
-                        <div className="mt-0.5 flex items-center gap-1.5 font-mono text-[10px] text-[var(--foreground-muted)]">
+                        <div className="mt-1 flex items-center gap-1.5 text-xs text-[var(--color-text-secondary)] tabular-nums whitespace-nowrap">
                           <span>FIPS {entry.fips}</span>
                           {isLimiting && entries.length > 1 && (
-                            <span className="rounded bg-amber-100 px-1.5 py-0.5 font-sans text-[9px] font-bold text-amber-900">
+                            <span className="badge badge-warning">
                               Limiting
                             </span>
                           )}
@@ -279,53 +279,53 @@ export default function CountyCompareTray({
                       </td>
                       <td className="px-3 py-2.5 text-right align-top">
                         <div className="flex flex-col items-end gap-1">
-                          <span className={`inline-flex items-center rounded border px-1.5 py-0.5 text-[10px] font-bold ${getTierBadgeStyle(entry.currentLevel)}`}>
+                          <span className={`badge ${getTierBadgeStyle(entry.currentLevel)}`}>
                             {entry.hasCurrent ? formatTierShort(entry.currentLevel) : "—"}
                           </span>
                           {entry.hasProjected && (
-                            <span className={`inline-flex items-center rounded border px-1.5 py-0.5 text-[10px] font-bold ${getTierBadgeStyle(entry.projectedLevel)}`}>
+                            <span className={`badge ${getTierBadgeStyle(entry.projectedLevel)}`}>
                               Est. {formatTierShort(entry.projectedLevel)}
                             </span>
                           )}
                         </div>
                       </td>
-                      <td className="px-3 py-2.5 text-right align-top font-mono text-[11px] text-[var(--foreground)] whitespace-nowrap">
+                      <td className="px-3 py-2.5 text-right align-top text-xs text-[var(--color-text-primary)] tabular-nums whitespace-nowrap">
                         {entry.hasCurrent ? (
                           <div className="space-y-0.5">
                             <p>L1 ${entry.current.l1.toLocaleString()} &middot; L2 ${entry.current.l2.toLocaleString()}</p>
                             <p>L3 ${entry.current.l3.toLocaleString()} &middot; L4 ${entry.current.l4.toLocaleString()}</p>
                           </div>
                         ) : (
-                          <span className="text-[var(--foreground-muted)]">—</span>
+                          <span className="text-[var(--color-text-muted)]">—</span>
                         )}
                       </td>
-                      <td className="px-3 py-2.5 text-right align-top font-mono text-[11px] text-[var(--brand-primary)] whitespace-nowrap">
+                      <td className="px-3 py-2.5 text-right align-top text-xs text-[var(--color-brand-primary-hover)] tabular-nums whitespace-nowrap">
                         {entry.hasProjected && entry.projected ? (
                           <div className="space-y-0.5">
                             <p>L1 ${entry.projected.l1.toLocaleString()} &middot; L2 ${entry.projected.l2.toLocaleString()}</p>
                             <p>L3 ${entry.projected.l3.toLocaleString()} &middot; L4 ${entry.projected.l4.toLocaleString()}</p>
                           </div>
                         ) : isProjectedLoading ? (
-                          <span className="inline-flex items-center justify-end gap-1.5 text-[var(--foreground-muted)]">
-                            <Loader2 className="h-3.5 w-3.5 animate-spin text-[var(--brand-primary)]" aria-hidden="true" />
+                          <span className="inline-flex items-center justify-end gap-1.5 text-[var(--color-text-muted)]">
+                            <Loader2 className="h-3.5 w-3.5 animate-spin text-[var(--color-brand-primary)]" aria-hidden="true" />
                             Loading...
                           </span>
                         ) : (
-                          <span className="text-[var(--foreground-muted)]">Unavailable</span>
+                          <span className="text-[var(--color-text-muted)]">Unavailable</span>
                         )}
                       </td>
-                      <td className="px-3 py-2.5 text-right align-top font-mono text-[11px] font-semibold">
+                      <td className="px-3 py-2.5 text-right align-top text-xs font-semibold tabular-nums">
                         {!entry.hasCurrent || evalSalary <= 0 ? (
-                          <span className="text-[var(--foreground-muted)]">—</span>
+                          <span className="text-[var(--color-text-muted)]">—</span>
                         ) : entry.nextDelta ? (
                           <span>
                             +${entry.nextDelta.gap.toLocaleString()}
-                            <span className="block text-[10px] font-sans font-medium text-[var(--foreground-muted)]">
+                            <span className="block text-xs font-medium text-[var(--color-text-secondary)]">
                               to Level {entry.nextDelta.nextLevel}
                             </span>
                           </span>
                         ) : (
-                          <span className="text-[var(--brand-success)]">Max tier (L4)</span>
+                          <span className="text-[var(--color-wage-l4-text)]">Max tier (L4)</span>
                         )}
                       </td>
                       <td className="px-3 py-2.5 text-right align-top">
@@ -333,7 +333,7 @@ export default function CountyCompareTray({
                           type="button"
                           onClick={() => onRemoveFips(entry.fips)}
                           aria-label={`Remove ${entry.county}, ${entry.state} from comparison`}
-                          className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[var(--foreground-muted)] hover:bg-[var(--surface-muted)] hover:text-[var(--foreground)]"
+                          className="btn-icon-sm"
                         >
                           <X className="h-4 w-4" aria-hidden="true" />
                         </button>
@@ -344,8 +344,8 @@ export default function CountyCompareTray({
               </tbody>
             </table>
           </div>
-          <p className="text-[10px] font-medium text-[var(--foreground-muted)]">
-            Evaluated at <span className="font-mono font-bold text-[var(--foreground)]">${evalSalary.toLocaleString()}</span> annual base salary. Projected Feb 2027 values are modeled estimates, not official DOL dollar figures.
+          <p className="text-xs font-medium text-[var(--color-text-muted)]">
+            Evaluated at <span className="font-bold text-[var(--color-text-primary)] tabular-nums">${evalSalary.toLocaleString()}</span> annual base salary. Projected Feb 2027 values are modeled estimates, not official DOL dollar figures.
           </p>
         </div>
       )}

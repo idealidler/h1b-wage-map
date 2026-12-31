@@ -88,7 +88,7 @@ export default function InfoTooltip({
           if (e.currentTarget.matches(":focus-visible")) setFocused(true);
         }}
         onBlur={() => setFocused(false)}
-        className="inline-flex h-6 w-6 items-center justify-center rounded-full text-[var(--foreground-muted)] transition-colors hover:bg-[var(--surface-muted)] hover:text-[var(--brand-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)]"
+        className="relative inline-flex h-6 w-6 items-center justify-center rounded-full text-text-muted transition-colors before:absolute before:-inset-1.5 before:content-[''] hover:bg-bg-subtle hover:text-brand-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
       >
         <Info className="h-3.5 w-3.5" aria-hidden="true" />
       </button>
@@ -97,7 +97,7 @@ export default function InfoTooltip({
         <span
           id={id}
           role="tooltip"
-          className={`absolute z-50 w-64 max-w-[calc(100vw-2rem)] rounded-xl border border-[var(--border-strong)] bg-[var(--foreground)] px-3 py-2.5 text-left text-xs font-normal leading-relaxed text-slate-100 shadow-[var(--shadow-floating)] ${placementClasses} ${alignClasses}`}
+          className={`tooltip-surface absolute z-[var(--z-tooltip)] w-64 max-w-[calc(100vw-2rem)] text-left font-normal leading-relaxed ${placementClasses} ${alignClasses}`}
         >
           {content}
         </span>

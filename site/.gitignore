@@ -19,7 +19,6 @@ __pycache__/
 *.tsbuildinfo
 
 # --- NEXT.JS AUTO-GENERATED AGENT FILES ---
-AGENTS.md
 CLAUDE.md
 
 # --- DATA PIPELINE (HEAVY FILES) ---

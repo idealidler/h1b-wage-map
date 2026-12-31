@@ -26,11 +26,11 @@ const WageMap = dynamic(() => import("@/components/WageMap"), {
   ssr: false,
   loading: () => (
     <div
-      className="h-[520px] w-full rounded-[var(--radius-surface)] border border-[var(--border-subtle)] bg-white p-4 flex flex-col gap-3"
+      className="h-[520px] w-full rounded-[var(--radius-surface)] border border-border bg-bg-surface p-4 flex flex-col gap-3"
       aria-label="Loading wage map"
     >
-      <div className="h-10 w-full animate-pulse rounded-lg bg-[var(--surface-muted)]" />
-      <div className="flex-1 w-full animate-pulse rounded-xl bg-[var(--background-alt)]" />
+      <div className="h-10 w-full animate-pulse rounded-[var(--radius-md)] bg-bg-subtle" />
+      <div className="flex-1 w-full animate-pulse rounded-[var(--radius-lg)] bg-bg-main" />
     </div>
   ),
 });
@@ -38,7 +38,7 @@ const WageMap = dynamic(() => import("@/components/WageMap"), {
 const LcaSearch = dynamic(() => import("@/components/LcaSearch"), {
   ssr: false,
   loading: () => (
-    <div className="h-40 w-full animate-pulse rounded-xl bg-[var(--surface-muted)]" aria-label="Loading employer search" />
+    <div className="h-40 w-full animate-pulse rounded-[var(--radius-lg)] bg-bg-subtle" aria-label="Loading employer search" />
   ),
 });
 
@@ -452,9 +452,9 @@ export default function WageWorkspace() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
           {/* Occupation Combobox */}
           <div className="lg:col-span-7 space-y-1.5">
-            <div className="flex items-center justify-between gap-2">
+            <div className="flex min-h-[36px] items-center justify-between gap-2">
               <div className="flex items-center gap-1">
-                <label htmlFor="soc-search-input" className="text-[13px] font-semibold text-[var(--foreground)]">
+                <label htmlFor="soc-search-input" className="type-label">
                   Occupation or SOC code
                 </label>
                 <InfoTooltip
@@ -468,7 +468,7 @@ export default function WageWorkspace() {
                 aria-expanded={aboutSocOpen}
                 aria-controls="about-soc-drawer"
                 onClick={() => setAboutSocOpen((prev) => !prev)}
-                className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--brand-primary)] hover:underline whitespace-nowrap"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-brand-primary hover:underline whitespace-nowrap rounded-[var(--radius-xs)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
               >
                 <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
                 About this role
@@ -497,17 +497,17 @@ export default function WageWorkspace() {
             />
 
             {isSocInputCleared && (
-              <p className="text-xs font-medium text-[var(--brand-accent)]" role="status">
+              <p className="text-xs font-medium text-warning-text" role="status">
                 Map still shows {selectedSoc} ({jobTitle}). Type a job title or SOC code above to switch.
               </p>
             )}
 
-            <p id="soc-search-help" className="text-xs text-[var(--foreground-muted)]">
+            <p id="soc-search-help" className="text-xs text-text-muted">
               Not sure of your SOC?{" "}
               <button
                 type="button"
                 onClick={triggerEmployerFocus}
-                className="text-[var(--brand-primary)] font-semibold hover:underline outline-none"
+                className="text-brand-primary font-semibold hover:underline rounded-[var(--radius-xs)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[var(--color-focus-ring)]"
               >
                 Look up past filings by employer
               </button>
@@ -516,9 +516,9 @@ export default function WageWorkspace() {
 
           {/* Salary Input */}
           <div className="lg:col-span-5 space-y-1.5">
-            <div className="flex items-center justify-between gap-2">
+            <div className="flex min-h-[36px] items-center justify-between gap-2">
               <div className="flex items-center gap-1">
-                <label htmlFor="target-salary" className="text-[13px] font-semibold text-[var(--foreground)]">
+                <label htmlFor="target-salary" className="type-label">
                   Base {payPeriod === "hourly" ? "hourly rate" : "annual salary"}
                 </label>
                 <InfoTooltip
@@ -532,16 +532,16 @@ export default function WageWorkspace() {
                 <div
                   role="group"
                   aria-label="Pay period input mode"
-                  className="inline-flex rounded-lg border border-[var(--border-subtle)] bg-[var(--background-alt)] p-0.5 text-[11px] font-semibold"
+                  className="inline-flex rounded-[var(--radius-control)] border border-border bg-bg-subtle p-0.5 text-xs font-semibold"
                 >
                   <button
                     type="button"
                     aria-pressed={payPeriod === "annual"}
                     onClick={() => handleTogglePayPeriod("annual")}
-                    className={`rounded-md px-2 py-0.5 transition-colors ${
+                    className={`rounded-[var(--radius-sm)] px-2 py-0.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus ${
                       payPeriod === "annual"
-                        ? "bg-white text-[var(--foreground)] shadow-xs"
-                        : "text-[var(--foreground-muted)] hover:text-[var(--foreground)]"
+                        ? "bg-bg-surface text-text-primary shadow-[var(--shadow-xs)]"
+                        : "text-text-muted-strong hover:text-text-primary"
                     }`}
                   >
                     Annual
@@ -550,10 +550,10 @@ export default function WageWorkspace() {
                     type="button"
                     aria-pressed={payPeriod === "hourly"}
                     onClick={() => handleTogglePayPeriod("hourly")}
-                    className={`rounded-md px-2 py-0.5 transition-colors ${
+                    className={`rounded-[var(--radius-sm)] px-2 py-0.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus ${
                       payPeriod === "hourly"
-                        ? "bg-white text-[var(--foreground)] shadow-xs"
-                        : "text-[var(--foreground-muted)] hover:text-[var(--foreground)]"
+                        ? "bg-bg-surface text-text-primary shadow-[var(--shadow-xs)]"
+                        : "text-text-muted-strong hover:text-text-primary"
                     }`}
                   >
                     Hourly
@@ -565,7 +565,7 @@ export default function WageWorkspace() {
                   onClick={resetBenchmark}
                   title="Reset to default Software Developer benchmark"
                   aria-label="Reset benchmark"
-                  className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-transparent text-[var(--foreground-muted)] transition-colors hover:border-[var(--border-subtle)] hover:bg-[var(--background-alt)] hover:text-[var(--foreground)]"
+                  className="btn-icon-sm text-text-muted hover:text-text-primary"
                 >
                   <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>
@@ -574,7 +574,7 @@ export default function WageWorkspace() {
 
             <div className="relative group">
               <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
-                <span className="text-[var(--foreground-muted)] font-semibold text-base group-focus-within:text-[var(--brand-primary)] transition-colors">
+                <span className="text-text-muted font-semibold text-base group-focus-within:text-brand-primary transition-colors">
                   $
                 </span>
               </div>
@@ -596,19 +596,19 @@ export default function WageWorkspace() {
                 onKeyDown={(e) => {
                   if (e.key === "Enter") e.currentTarget.blur();
                 }}
-                className="w-full pl-8 pr-12 py-2.5 min-h-[46px] bg-white border border-[var(--border-subtle)] hover:border-[var(--border-strong)] focus:ring-4 focus:ring-[var(--ring-subtle)] focus:border-[var(--brand-primary)] rounded-[var(--radius-control)] outline-none font-mono text-[var(--foreground)] font-semibold text-[15px] sm:text-base tabular-nums transition-all shadow-[var(--shadow-xs)] placeholder:text-slate-400 placeholder:font-normal"
+                className="input-field min-h-[var(--control-h-lg)] pl-8 pr-12 text-base font-semibold type-numeric shadow-[var(--shadow-xs)]"
                 placeholder={payPeriod === "hourly" ? "57.69" : "120,000"}
               />
-              <span className="pointer-events-none absolute inset-y-0 right-3.5 flex items-center text-xs font-medium text-[var(--foreground-muted)]">
+              <span className="pointer-events-none absolute inset-y-0 right-3.5 flex items-center text-xs font-medium text-text-muted">
                 {payPeriod === "hourly" ? "/hr" : "/yr"}
               </span>
             </div>
 
-            <p id="salary-help" className="text-xs text-[var(--foreground-muted)] tabular-nums">
+            <p id="salary-help" className="text-xs text-text-muted type-numeric">
               {payPeriod === "hourly" ? (
                 <>
                   Equals{" "}
-                  <span className="font-mono font-semibold text-[var(--foreground)]">
+                  <span className="font-semibold text-text-primary">
                     ${effectiveAnnual.toLocaleString()}/yr
                   </span>{" "}
                   at 2,080 hrs/yr. Base pay only.
@@ -616,7 +616,7 @@ export default function WageWorkspace() {
               ) : (
                 <>
                   Approx.{" "}
-                  <span className="font-mono font-semibold text-[var(--foreground)]">
+                  <span className="font-semibold text-text-primary">
                     ${(effectiveAnnual / HOURS_PER_YEAR).toFixed(2)}/hr
                   </span>{" "}
                   at 2,080 hrs/yr. Excludes bonus &amp; equity.
@@ -637,38 +637,38 @@ export default function WageWorkspace() {
               transition={{ duration: 0.2 }}
               className="overflow-hidden"
             >
-              <div className="mt-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--background-alt)] p-4 space-y-2.5">
+              <div className="mt-4 rounded-[var(--radius-lg)] border border-border bg-bg-main p-4 space-y-2.5">
                 {aboutSocLoading ? (
-                  <p className="inline-flex items-center gap-2 text-xs font-medium text-[var(--foreground-muted)]">
-                    <Loader2 className="h-3.5 w-3.5 animate-spin text-[var(--brand-primary)]" aria-hidden="true" />
+                  <p className="inline-flex items-center gap-2 text-xs font-medium text-text-muted">
+                    <Loader2 className="h-3.5 w-3.5 animate-spin text-brand-primary" aria-hidden="true" />
                     Loading O*NET occupation details...
                   </p>
                 ) : aboutSocError ? (
-                  <p className="text-xs font-medium text-[var(--foreground-muted)]">
+                  <p className="text-xs font-medium text-text-muted">
                     Could not load occupation description right now.
                   </p>
                 ) : aboutSocData ? (
                   <>
                     <div>
-                      <p className="text-xs font-semibold text-[var(--brand-primary)]">
+                      <p className="text-xs font-semibold text-brand-primary">
                         O*NET Occupation Profile &middot; {formatSocCode(aboutSocData.code)}
                       </p>
-                      <h3 className="mt-0.5 text-sm font-semibold text-[var(--foreground)]">{aboutSocData.title}</h3>
+                      <h3 className="mt-0.5 text-sm font-semibold text-text-primary">{aboutSocData.title}</h3>
                     </div>
                     {aboutSocData.description && (
-                      <p className="text-xs leading-relaxed text-[var(--foreground-muted)] max-w-4xl">
+                      <p className="text-xs leading-relaxed text-text-secondary max-w-4xl">
                         {aboutSocData.description}
                       </p>
                     )}
                     {aboutSocData.tech_examples && aboutSocData.tech_examples.length > 0 && (
                       <div className="flex flex-wrap items-center gap-1.5 pt-1">
-                        <span className="text-[11px] font-semibold text-[var(--foreground-muted)] mr-1">
+                        <span className="text-xs font-semibold text-text-muted mr-1">
                           Common tools:
                         </span>
                         {aboutSocData.tech_examples.slice(0, 12).map((tech) => (
                           <span
                             key={tech}
-                            className="rounded-md border border-[var(--border-subtle)] bg-white px-2 py-0.5 text-[11px] font-medium text-[var(--foreground)]"
+                            className="rounded-[var(--radius-sm)] border border-border bg-bg-surface px-2 py-0.5 text-xs font-medium text-text-primary"
                           >
                             {tech}
                           </span>
@@ -677,7 +677,7 @@ export default function WageWorkspace() {
                     )}
                   </>
                 ) : (
-                  <p className="text-xs font-medium text-[var(--foreground-muted)]">
+                  <p className="text-xs font-medium text-text-muted">
                     No extended O*NET profile found for SOC {selectedSoc}.
                   </p>
                 )}
@@ -716,15 +716,15 @@ export default function WageWorkspace() {
         transition={{ type: "spring", stiffness: 320, damping: 24 }}
         className={`scroll-mt-24 mt-3 card-container p-5 sm:p-6 transition-colors duration-500 ${
           employerSpotlight
-            ? "border-[var(--brand-primary)] ring-4 ring-[var(--ring-subtle)] shadow-[var(--shadow-floating)] relative z-20"
+            ? "border-brand-primary ring-4 ring-[var(--color-focus-ring)] shadow-[var(--shadow-floating)] relative z-20"
             : "relative z-0"
         }`}
       >
         <div className="mb-5 max-w-3xl">
-          <h2 className="text-xl font-bold tracking-[-0.02em] text-[var(--foreground)] sm:text-2xl">
+          <h2 className="type-h2">
             Find the SOC code your employer used
           </h2>
-          <p className="mt-1.5 text-sm leading-relaxed text-[var(--foreground-muted)]">
+          <p className="mt-1.5 type-body-sm text-text-muted">
             Search certified H-1B LCA disclosures (FY 2022–2026 Q3) by company and job title, then open the matched SOC directly on the wage map.
           </p>
         </div>

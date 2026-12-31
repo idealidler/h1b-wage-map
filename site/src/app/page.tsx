@@ -8,6 +8,7 @@ import WageRuleTopBanner from "@/components/WageRuleTopBanner";
 import ShareLinkButton from "@/components/ShareLinkButton";
 import WageWorkspace from "@/components/WageWorkspace";
 import { buildDatasetJsonLd, buildHomepageSoftwareAppJsonLd } from "@/lib/seoSchemas";
+import { WAGE_LEVEL_TOKENS } from "@/lib/designTokens";
 
 const FR_RULE_URL =
   "https://www.federalregister.gov/documents/2025/12/29/2025-23853/weighted-selection-process-for-registrants-and-petitioners-seeking-to-file-cap-subject-h-1b";
@@ -51,20 +52,20 @@ export default function Home() {
       <Navbar />
       <WageRuleTopBanner />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-5 pb-8 sm:pt-7 sm:pb-10 flex flex-col gap-4 sm:gap-5 flex-grow w-full">
+      <div className="page-container pt-5 pb-8 sm:pt-7 sm:pb-10 flex flex-col gap-4 sm:gap-5 flex-grow">
         {/* Compact, High-Clarity Page Header */}
         <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between" aria-labelledby="page-title">
           <div className="space-y-1.5 max-w-2xl">
-            <h1 id="page-title" className="text-2xl font-bold tracking-[-0.025em] text-[var(--foreground)] sm:text-[32px] leading-[1.15]">
+            <h1 id="page-title" className="type-h1">
               H-1B Wage Levels Map &amp; Checker
             </h1>
-            <p className="text-sm sm:text-[15px] font-normal leading-relaxed text-[var(--foreground-muted)]">
+            <p className="text-sm sm:text-base leading-relaxed text-text-muted">
               Check official Level I–IV prevailing wage thresholds across{" "}
-              <span className="font-mono font-semibold text-[var(--foreground)] tabular-nums">
+              <span className="tabular-nums font-semibold text-text-primary">
                 {countiesPerSoc.toLocaleString()}
               </span>{" "}
               U.S. counties and{" "}
-              <span className="font-mono font-semibold text-[var(--foreground)] tabular-nums">
+              <span className="tabular-nums font-semibold text-text-primary">
                 {socCount.toLocaleString()}
               </span>{" "}
               SOC codes, compare Feb 2027 estimates, and inspect employer LCA filings.
@@ -72,7 +73,7 @@ export default function Home() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2 sm:justify-end shrink-0">
-            <span className="inline-flex items-center gap-1.5 rounded-lg border border-[#0f9171]/25 bg-[var(--brand-success-bg)] px-2.5 py-1.5 text-xs font-semibold text-[var(--brand-success)]">
+            <span className="badge badge-success py-1.5 px-2.5">
               <FileCheck2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               OFLC 07/2026–06/2027
             </span>
@@ -89,51 +90,45 @@ export default function Home() {
             Data sources and freshness
           </h2>
           <div className="card-container p-4 flex items-start gap-3">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--brand-success-bg)] text-[var(--brand-success)]">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-success-border bg-success-bg text-success-text">
               <FileCheck2 className="h-4 w-4" aria-hidden="true" />
             </div>
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-1.5">
-                <h3 className="text-xs font-semibold text-[var(--foreground)]">Official DOL Wage Data</h3>
-                <span className="rounded bg-[var(--brand-success-bg)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--brand-success)]">
-                  Active
-                </span>
+                <h3 className="type-label">Official DOL Wage Data</h3>
+                <span className="badge badge-success">Active</span>
               </div>
-              <p className="mt-1 text-xs leading-relaxed text-[var(--foreground-muted)]">
+              <p className="mt-1 type-caption font-normal text-text-muted leading-relaxed">
                 U.S. DOL OFLC series 07/2026–06/2027. Updated annually each July across all counties.
               </p>
             </div>
           </div>
 
           <div className="card-container p-4 flex items-start gap-3">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--brand-primary-muted)] text-[var(--brand-primary)]">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-brand-primary-border bg-brand-primary-muted text-brand-primary">
               <Database className="h-4 w-4" aria-hidden="true" />
             </div>
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-1.5">
-                <h3 className="text-xs font-semibold text-[var(--foreground)]">Employer LCA Filings</h3>
-                <span className="rounded bg-[var(--brand-primary-muted)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--brand-primary)]">
-                  Historical
-                </span>
+                <h3 className="type-label">Employer LCA Filings</h3>
+                <span className="badge badge-primary">Historical</span>
               </div>
-              <p className="mt-1 text-xs leading-relaxed text-[var(--foreground-muted)]">
+              <p className="mt-1 type-caption font-normal text-text-muted leading-relaxed">
                 Certified DOL disclosures from FY 2022–2026 Q3 showing actual SOC codes filed.
               </p>
             </div>
           </div>
 
           <div className="card-container p-4 flex items-start gap-3">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--brand-accent-bg)] text-[var(--brand-accent)]">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-warning-border bg-warning-bg text-warning-text">
               <TrendingUp className="h-4 w-4" aria-hidden="true" />
             </div>
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-1.5">
-                <h3 className="text-xs font-semibold text-[var(--foreground)]">Feb 2027 Projections</h3>
-                <span className="rounded bg-[var(--brand-accent-bg)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--brand-accent)]">
-                  Modeled
-                </span>
+                <h3 className="type-label">Feb 2027 Projections</h3>
+                <span className="badge badge-warning">Modeled</span>
               </div>
-              <p className="mt-1 text-xs leading-relaxed text-[var(--foreground-muted)]">
+              <p className="mt-1 type-caption font-normal text-text-muted leading-relaxed">
                 Estimated 34th–88th percentile floors (FR Doc. 2026-25225). Not official DOL dollar tables.
               </p>
             </div>
@@ -142,59 +137,62 @@ export default function Home() {
 
         {/* Crawlable Level I-IV Summary Table */}
         <section aria-labelledby="levels-overview-heading" className="card-container overflow-hidden">
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between border-b border-[var(--border-subtle)] bg-[var(--background-alt)]/70 px-4 py-3.5 sm:px-5">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between border-b border-border bg-bg-subtle px-4 py-3.5 sm:px-5">
             <div>
-              <h2 id="levels-overview-heading" className="text-sm font-semibold text-[var(--foreground)] sm:text-[15px]">
+              <h2 id="levels-overview-heading" className="type-h4">
                 H-1B Prevailing Wage Levels (I–IV) at a Glance
               </h2>
-              <p className="text-xs text-[var(--foreground-muted)]">
+              <p className="type-caption font-normal text-text-muted-strong">
                 Dollar cutoffs vary by SOC code and county. Percentiles shift under DOL FR Doc. 2026-25225 on Feb 9, 2027.
               </p>
             </div>
-            <div className="flex flex-wrap gap-4 text-xs font-semibold whitespace-nowrap">
-              <Link href="/wage-levels-explained" prefetch={false} className="text-[var(--brand-primary)] hover:underline">
+            <div className="flex flex-wrap gap-4 type-caption font-semibold whitespace-nowrap">
+              <Link href="/wage-levels-explained" prefetch={false} className="text-brand-primary hover:underline">
                 Full Level 1–4 guide
               </Link>
-              <Link href="/wage-rule-2027" prefetch={false} className="text-[var(--foreground-muted)] hover:text-[var(--foreground)] hover:underline">
+              <Link href="/wage-rule-2027" prefetch={false} className="text-text-secondary hover:text-text-primary hover:underline">
                 Feb 9, 2027 rule
               </Link>
             </div>
           </div>
-          <p className="border-b border-[var(--border-subtle)] bg-white px-4 py-1.5 text-[11px] font-medium text-[var(--foreground-muted)] sm:hidden">
+          <p className="border-b border-border bg-bg-surface px-4 py-1.5 type-caption sm:hidden">
             Scroll sideways to compare percentiles and lottery weights
           </p>
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[540px] border-collapse text-left text-[13px]">
+            <table className="w-full min-w-[540px] border-collapse text-left">
               <thead>
-                <tr className="table-header-row bg-white">
+                <tr className="table-header-row">
                   <th className="px-4 py-2.5 sm:px-5">Wage level</th>
                   <th className="px-3 py-2.5">Active 2026–27</th>
                   <th className="px-3 py-2.5">Feb 9, 2027 rule</th>
                   <th className="px-4 py-2.5 text-right sm:px-5">Lottery entries</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[var(--border-subtle)] bg-white">
-                {[
-                  { name: "Level I (Entry)", cur: "17th percentile", next: "34th percentile", weight: "1x", dot: "#c94646", odds: "~15%" },
-                  { name: "Level II (Qualified)", cur: "34th percentile", next: "52nd percentile", weight: "2x", dot: "#d18417", odds: "~30%" },
-                  { name: "Level III (Experienced)", cur: "50th percentile", next: "70th percentile", weight: "3x", dot: "#2357b5", odds: "~46%" },
-                  { name: "Level IV (Fully Competent)", cur: "67th percentile", next: "88th percentile", weight: "4x", dot: "#0f9171", odds: "~61%" },
-                ].map((row) => (
-                  <tr key={row.name} className="hover:bg-[var(--background-alt)]/50 transition-colors">
-                    <td className="px-4 py-3 sm:px-5 font-semibold text-[var(--foreground)]">
-                      <span className="inline-flex items-center gap-2">
-                        <span className="h-2.5 w-2.5 rounded-sm shrink-0" style={{ backgroundColor: row.dot }} aria-hidden="true" />
-                        {row.name}
-                      </span>
-                    </td>
-                    <td className="px-3 py-3 font-mono text-xs text-[var(--foreground-secondary)] tabular-nums">{row.cur}</td>
-                    <td className="px-3 py-3 font-mono text-xs font-semibold text-[var(--brand-primary)] tabular-nums">{row.next}</td>
-                    <td className="px-4 py-3 sm:px-5 text-right font-mono text-xs tabular-nums">
-                      <span className="font-bold text-[var(--foreground)]">{row.weight}</span>
-                      <span className="ml-1.5 text-[var(--foreground-muted)] font-sans">({row.odds} est.)</span>
-                    </td>
-                  </tr>
-                ))}
+              <tbody className="bg-bg-surface">
+                {([
+                  { level: 1 as const, badgeClass: "badge-l1", name: "Level I (Entry)", cur: "17th percentile", next: "34th percentile", weight: "1×", odds: "~15%" },
+                  { level: 2 as const, badgeClass: "badge-l2", name: "Level II (Qualified)", cur: "34th percentile", next: "52nd percentile", weight: "2×", odds: "~30%" },
+                  { level: 3 as const, badgeClass: "badge-l3", name: "Level III (Experienced)", cur: "50th percentile", next: "70th percentile", weight: "3×", odds: "~46%" },
+                  { level: 4 as const, badgeClass: "badge-l4", name: "Level IV (Fully Competent)", cur: "67th percentile", next: "88th percentile", weight: "4×", odds: "~61%" },
+                ]).map((row) => {
+                  const token = WAGE_LEVEL_TOKENS[row.level];
+                  return (
+                    <tr key={row.name} className="hover:bg-bg-main transition-colors">
+                      <td className="table-cell sm:px-5 font-semibold text-text-primary">
+                        <span className={`badge ${row.badgeClass}`}>
+                          <span className="h-2 w-2 rounded-xs shrink-0" style={{ backgroundColor: token.graphic }} aria-hidden="true" />
+                          {row.name}
+                        </span>
+                      </td>
+                      <td className="table-cell px-3 tabular-nums text-text-secondary">{row.cur}</td>
+                      <td className="table-cell px-3 tabular-nums font-semibold text-brand-primary">{row.next}</td>
+                      <td className="table-cell sm:px-5 text-right tabular-nums">
+                        <span className="font-bold text-text-primary">{row.weight}</span>
+                        <span className="ml-1.5 text-text-muted font-normal">({row.odds} est.)</span>
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
@@ -208,12 +206,12 @@ export default function Home() {
           <div className="card-container p-4 sm:p-5 flex flex-col gap-3">
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-start gap-3">
-                <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--background-alt)] text-[var(--brand-primary)]">
+                <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border bg-bg-subtle text-brand-primary">
                   <MapPin className="h-4 w-4" aria-hidden="true" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-semibold text-[var(--foreground)]">Wages by State (50 + D.C.)</h3>
-                  <p className="text-xs text-[var(--foreground-muted)]">
+                  <h3 className="type-h4">Wages by State (50 + D.C.)</h3>
+                  <p className="type-caption font-normal text-text-muted">
                     County thresholds and state medians for top sponsored roles.
                   </p>
                 </div>
@@ -221,7 +219,7 @@ export default function Home() {
               <Link
                 href="/states"
                 prefetch={false}
-                className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-[var(--brand-primary)] hover:underline whitespace-nowrap"
+                className="inline-flex shrink-0 items-center gap-1 type-caption font-semibold text-brand-primary hover:underline whitespace-nowrap"
               >
                 All states
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -240,7 +238,7 @@ export default function Home() {
                   key={state.code}
                   href={`/states/${state.code.toLowerCase()}`}
                   prefetch={false}
-                  className="rounded-lg border border-[var(--border-subtle)] bg-[var(--background-alt)] px-2.5 py-1 text-xs font-medium text-[var(--foreground)] transition-colors hover:border-[var(--brand-primary)] hover:bg-[var(--brand-primary-muted)] hover:text-[var(--brand-primary)]"
+                  className="rounded-lg border border-border bg-bg-main px-2.5 py-1 type-caption text-text-primary transition-colors hover:border-brand-primary hover:bg-brand-primary-muted hover:text-brand-primary"
                 >
                   {state.name}
                 </Link>
@@ -251,12 +249,12 @@ export default function Home() {
           <div className="card-container p-4 sm:p-5 flex flex-col gap-3">
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-start gap-3">
-                <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--background-alt)] text-[var(--brand-primary)]">
+                <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border bg-bg-subtle text-brand-primary">
                   <Briefcase className="h-4 w-4" aria-hidden="true" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-semibold text-[var(--foreground)]">Top 50 H-1B SOC Codes</h3>
-                  <p className="text-xs text-[var(--foreground-muted)]">
+                  <h3 className="type-h4">Top 50 H-1B SOC Codes</h3>
+                  <p className="type-caption font-normal text-text-muted">
                     National and state medians ranked by certified LCA filings.
                   </p>
                 </div>
@@ -264,7 +262,7 @@ export default function Home() {
               <Link
                 href="/soc"
                 prefetch={false}
-                className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-[var(--brand-primary)] hover:underline whitespace-nowrap"
+                className="inline-flex shrink-0 items-center gap-1 type-caption font-semibold text-brand-primary hover:underline whitespace-nowrap"
               >
                 All 50 SOCs
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -281,7 +279,7 @@ export default function Home() {
                   key={role.soc}
                   href={`/soc/${role.soc}`}
                   prefetch={false}
-                  className="rounded-lg border border-[var(--border-subtle)] bg-[var(--background-alt)] px-2.5 py-1 text-xs font-medium text-[var(--foreground)] transition-colors hover:border-[var(--brand-primary)] hover:bg-[var(--brand-primary-muted)] hover:text-[var(--brand-primary)]"
+                  className="rounded-lg border border-border bg-bg-main px-2.5 py-1 type-caption text-text-primary transition-colors hover:border-brand-primary hover:bg-brand-primary-muted hover:text-brand-primary"
                 >
                   {role.label}
                 </Link>
@@ -291,12 +289,12 @@ export default function Home() {
         </section>
 
         {/* Official References & Methodology */}
-        <section className="pt-6 border-t border-[var(--border-subtle)]" aria-labelledby="sources-heading">
-          <h2 id="sources-heading" className="text-sm font-semibold text-[var(--foreground)] mb-4">
+        <section className="pt-6 border-t border-border" aria-labelledby="sources-heading">
+          <h2 id="sources-heading" className="type-h4 mb-4">
             Methodology &amp; Official Data Sources
           </h2>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-10 gap-y-4 text-sm">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-10 gap-y-4">
             {[
               {
                 href: DOL_WAGE_URL,
@@ -311,7 +309,7 @@ export default function Home() {
               {
                 href: FR_RULE_URL,
                 title: "Federal Register H-1B Registration Rule",
-                desc: "Final rule establishing the weighted-entry selection model (1x–4x). Estimates do not guarantee selection.",
+                desc: "Final rule establishing the weighted-entry selection model (1×–4×). Estimates do not guarantee selection.",
               },
               {
                 href: FR_PROBABILITY_IMAGE_URL,
@@ -324,12 +322,12 @@ export default function Home() {
                   href={src.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="font-semibold text-[var(--foreground)] hover:text-[var(--brand-primary)] hover:underline underline-offset-2 transition-colors inline-flex items-center gap-1.5 text-[13px]"
+                  className="type-body-sm font-semibold text-text-primary hover:text-brand-primary hover:underline underline-offset-2 transition-colors inline-flex items-center gap-1.5"
                 >
                   {src.title}
-                  <ExternalLink className="w-3 h-3 text-[var(--foreground-muted)] group-hover:text-[var(--brand-primary)]" aria-hidden="true" />
+                  <ExternalLink className="w-3.5 h-3.5 text-text-muted group-hover:text-brand-primary" aria-hidden="true" />
                 </a>
-                <p className="text-xs mt-1 leading-relaxed text-[var(--foreground-muted)] max-w-md">
+                <p className="type-caption font-normal mt-1 leading-relaxed text-text-muted max-w-md">
                   {src.desc}
                 </p>
               </div>

@@ -10,6 +10,7 @@ import type { Topology, GeometryCollection } from "topojson-specification";
 import { AlertCircle, Loader2, X } from "lucide-react";
 import { useDebounce } from "@/lib/hooks/useDebounce";
 import { trackEvent } from "@/lib/analytics";
+import { DESIGN_COLORS } from "@/lib/designTokens";
 import {
   compareWageLevels,
   findCountyWagesByFips,
@@ -870,38 +871,38 @@ export default function WageMap({
           aria-busy={status === "loading"}
           aria-label="Interactive county wage map"
           role="region"
-          className="h-[380px] sm:h-[480px] md:h-[580px] w-full overflow-hidden rounded-b-[var(--radius-surface)] relative z-0 bg-[var(--background-alt)]"
+          className="h-[380px] sm:h-[480px] md:h-[580px] w-full overflow-hidden rounded-b-[var(--radius-surface)] relative z-0 bg-[var(--color-bg-main)]"
         >
         <p className="sr-only" aria-live="polite">
           {mapStatusMessage}
         </p>
         {!TOKEN && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center bg-white/90 px-4 text-center backdrop-blur-sm z-50">
-            <AlertCircle className="w-10 h-10 text-[var(--brand-warning)] mb-3" aria-hidden="true" />
-            <p className="text-[var(--foreground)] font-bold text-lg">Interactive map unavailable</p>
-            <p className="mt-1.5 max-w-sm text-sm text-[var(--foreground-muted)]">
+          <div className="absolute inset-0 flex flex-col items-center justify-center bg-[var(--color-bg-surface)]/92 px-4 text-center backdrop-blur-sm z-50">
+            <AlertCircle className="w-10 h-10 text-[var(--color-error-text)] mb-3" aria-hidden="true" />
+            <p className="text-[var(--color-text-primary)] font-bold text-lg">Interactive map unavailable</p>
+            <p className="mt-1.5 max-w-sm text-sm text-[var(--color-text-muted)]">
               Missing Mapbox token configuration. Use the state and county selectors above or browse county wages by state and SOC directory.
             </p>
           </div>
         )}
         {status === "loading" && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center bg-white/55 z-40 backdrop-blur-[2px]">
-            <Loader2 className="w-8 h-8 text-[var(--brand-primary)] animate-spin mb-3" />
-            <span className="text-sm font-bold text-[var(--foreground)] tracking-wide">
+          <div className="absolute inset-0 flex flex-col items-center justify-center bg-[var(--color-bg-surface)]/65 z-40 backdrop-blur-[2px]">
+            <Loader2 className="w-8 h-8 text-[var(--color-brand-primary)] animate-spin mb-3" />
+            <span className="text-sm font-bold text-[var(--color-text-primary)] tracking-wide">
               Updating wage data...
             </span>
-            <span className="mt-1 text-xs font-medium text-[var(--foreground-muted)]">
+            <span className="mt-1 text-xs font-medium text-[var(--color-text-secondary)]">
               Your map stays visible while the new role loads.
             </span>
           </div>
         )}
         {status === "error" && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center bg-white/90 z-40 px-4 text-center backdrop-blur-md">
-            <AlertCircle className="w-12 h-12 text-[var(--brand-accent)] mb-3" />
-            <p className="text-[var(--foreground)] font-bold text-lg">
+          <div className="absolute inset-0 flex flex-col items-center justify-center bg-[var(--color-bg-surface)]/92 z-40 px-4 text-center backdrop-blur-md">
+            <AlertCircle className="w-12 h-12 text-[var(--color-warning-text)] mb-3" />
+            <p className="text-[var(--color-text-primary)] font-bold text-lg">
               {loadError === "geometry" ? "Map boundary data could not load" : "No wage data found"}
             </p>
-            <p className="text-sm text-[var(--foreground-muted)] mt-1.5 max-w-sm">
+            <p className="text-sm text-[var(--color-text-muted)] mt-1.5 max-w-sm">
               {loadError === "geometry"
                 ? "Check your connection and try loading the map again."
                 : "Try selecting a broader role title or choose a nearby SOC option from the list."}
@@ -909,7 +910,7 @@ export default function WageMap({
             <button
               type="button"
               onClick={() => setRetryNonce((current) => current + 1)}
-              className="btn-secondary mt-4 !min-h-10 !px-4 !py-2 text-sm"
+              className="btn-secondary btn-sm mt-4"
             >
               Try again
             </button>
@@ -917,23 +918,23 @@ export default function WageMap({
         )}
 
         {mapError && status !== "error" && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center bg-white/95 z-40 px-4 text-center backdrop-blur-md">
-            <AlertCircle className="w-10 h-10 text-[var(--brand-accent)] mb-3" aria-hidden="true" />
-            <p className="text-[var(--foreground)] font-bold text-lg">Interactive map unavailable</p>
-            <p className="text-sm text-[var(--foreground-muted)] mt-1.5 max-w-md">{mapError}</p>
+          <div className="absolute inset-0 flex flex-col items-center justify-center bg-[var(--color-bg-surface)]/95 z-40 px-4 text-center backdrop-blur-md">
+            <AlertCircle className="w-10 h-10 text-[var(--color-warning-text)] mb-3" aria-hidden="true" />
+            <p className="text-[var(--color-text-primary)] font-bold text-lg">Interactive map unavailable</p>
+            <p className="text-sm text-[var(--color-text-muted)] mt-1.5 max-w-md">{mapError}</p>
             <button
               type="button"
               onClick={() => {
                 setMapError(null);
                 setIsMapLoaded(false);
               }}
-              className="btn-secondary mt-3 !min-h-9 !px-4 !py-1.5 text-xs"
+              className="btn-secondary btn-sm mt-3"
             >
               Retry map
             </button>
             {activePopup && activePopupProps && (
-              <div className="mt-4 w-full max-w-sm rounded-2xl border border-[var(--border-subtle)] bg-white p-4 text-left shadow-sm">
-                <p className="font-bold text-[var(--foreground)]">
+              <div className="mt-4 w-full max-w-sm rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-bg-surface)] p-4 text-left shadow-[var(--shadow-sm)]">
+                <p className="font-bold text-[var(--color-text-primary)]">
                   {activePopupProps.c}, {activePopupProps.s}
                 </p>
                 {(isEstimatedOnlyMode ? activePopupHasValidProjected : activePopupHasValidWages) ? (
@@ -976,7 +977,7 @@ export default function WageMap({
                     />
                   </div>
                 ) : (
-                  <p className="mt-2 text-xs font-medium text-[var(--foreground-muted)]">
+                  <p className="mt-2 text-xs font-medium text-[var(--color-text-muted)]">
                     OEWS wage thresholds are unavailable for this occupation in this county.
                   </p>
                 )}
@@ -1066,7 +1067,7 @@ export default function WageMap({
               <Layer
                 id="county-outline"
                 type="line"
-                paint={{ "line-color": "#ffffff", "line-width": 0.5, "line-opacity": 0.3 }}
+                paint={{ "line-color": DESIGN_COLORS.bgSurface, "line-width": 0.5, "line-opacity": 0.3 }}
               />
               <Layer
                 id="county-label"
@@ -1079,7 +1080,11 @@ export default function WageMap({
                   "text-anchor": "center",
                   "text-max-width": 6,
                 }}
-                paint={{ "text-color": "#0f172a", "text-halo-color": "#ffffff", "text-halo-width": 2 }}
+                paint={{
+                  "text-color": DESIGN_COLORS.textPrimary,
+                  "text-halo-color": DESIGN_COLORS.bgSurface,
+                  "text-halo-width": 2,
+                }}
               />
             </Source>
 
@@ -1090,7 +1095,7 @@ export default function WageMap({
                 offset={15}
                 closeButton={false}
                 closeOnClick={false}
-                className="z-50 !rounded-2xl overflow-hidden"
+                className="z-50"
                 maxWidth="380px"
               >
                 <CountyPopupContent
@@ -1115,7 +1120,7 @@ export default function WageMap({
           <div
             role="status"
             aria-label="Selected county quick summary"
-            className="sm:hidden absolute left-3 right-14 top-3 z-20 flex items-center justify-between gap-2 rounded-xl border border-[var(--border-strong)] bg-white/95 px-3 py-2 shadow-[var(--shadow-floating)] backdrop-blur-md"
+            className="sm:hidden absolute left-3 right-14 top-3 z-20 flex items-center justify-between gap-2 rounded-[var(--radius-lg)] border border-[var(--color-border-strong)] bg-[var(--color-bg-floating)] px-3 py-2 shadow-[var(--shadow-floating)] backdrop-blur-md"
           >
             <div className="min-w-0 flex items-center gap-2">
               <span
@@ -1127,10 +1132,10 @@ export default function WageMap({
                 }}
                 aria-hidden="true"
               />
-              <span className="truncate text-xs font-bold text-[var(--foreground)]">
+              <span className="truncate text-xs font-bold text-[var(--color-text-primary)]">
                 {selectedCountyProps.c}, {selectedCountyProps.s}
               </span>
-              <span className="shrink-0 rounded bg-[var(--background-alt)] px-1.5 py-0.5 font-mono text-[11px] font-bold text-[var(--foreground)]">
+              <span className="shrink-0 rounded-[var(--radius-xs)] bg-[var(--color-bg-subtle)] px-1.5 py-0.5 text-xs font-bold text-[var(--color-text-primary)] tabular-nums">
                 {isEstimatedOnlyMode
                   ? !selectedHasValidProjected
                     ? "No data"
@@ -1148,9 +1153,9 @@ export default function WageMap({
               type="button"
               aria-label="Clear selected county"
               onClick={handleClearCounty}
-              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-[var(--foreground-muted)] hover:bg-[var(--surface-muted)]"
+              className="btn-icon-sm shrink-0 text-[var(--color-text-secondary)] hover:bg-[var(--color-bg-subtle)] hover:text-[var(--color-text-primary)]"
             >
-              <X className="h-3.5 w-3.5" aria-hidden="true" />
+              <X className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
         )}

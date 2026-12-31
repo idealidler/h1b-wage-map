@@ -9,7 +9,7 @@ import { WAGE_RULE_2027_PAGE_PATH } from "@/lib/wageRule2027";
 export default function WageRuleTopBanner() {
   return (
     <div
-      className="bg-[var(--notice-bg)] text-[var(--notice-fg)] border-b border-white/10"
+      className="bg-[var(--color-notice-bg)] text-[var(--color-notice-fg)] border-b border-white/10"
       role="region"
       aria-label="New 2027 H-1B wage rule announcement"
     >
@@ -17,13 +17,13 @@ export default function WageRuleTopBanner() {
         href={WAGE_RULE_2027_PAGE_PATH}
         prefetch={false}
         onClick={() => trackEvent("wage_rule_cta_clicked", { placement: "top_banner" })}
-        className="group mx-auto flex min-h-[40px] max-w-7xl items-center justify-between gap-3 px-4 py-1.5 transition-colors hover:bg-white/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--notice-accent)] sm:px-6"
+        className="page-container group flex min-h-[40px] items-center justify-between gap-3 py-1.5 transition-colors hover:bg-white/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--color-notice-accent)]"
       >
         <div className="flex min-w-0 items-center gap-2.5">
-          <span className="inline-flex shrink-0 items-center rounded-md border border-blue-300/30 bg-blue-400/15 px-1.5 py-0.5 text-[11px] font-semibold tracking-wide text-[var(--notice-accent)]">
+          <span className="inline-flex shrink-0 items-center rounded-[var(--radius-sm)] border border-[var(--color-notice-chip-border)] bg-[var(--color-notice-chip-bg)] px-2 py-0.5 text-xs font-semibold tracking-wide text-[var(--color-notice-accent)]">
             Rule update
           </span>
-          <p className="truncate text-xs font-medium text-slate-100 sm:text-[13px]">
+          <p className="truncate text-xs font-medium text-[var(--color-notice-fg)]">
             <span className="sm:hidden">DOL raises H-1B wage floors Feb 9, 2027</span>
             <span className="hidden sm:inline lg:hidden">
               DOL raises H-1B prevailing wage cutoffs on Feb 9, 2027 (34th–88th percentile)
@@ -34,7 +34,7 @@ export default function WageRuleTopBanner() {
           </p>
         </div>
 
-        <span className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-[var(--notice-accent)] group-hover:text-white transition-colors whitespace-nowrap">
+        <span className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-[var(--color-notice-accent)] group-hover:text-[var(--color-notice-fg)] transition-colors whitespace-nowrap">
           <span>Read guide</span>
           <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
         </span>

@@ -47,20 +47,20 @@ export default function ShareLinkButton() {
       type="button"
       onClick={() => void handleCopy()}
       aria-live="polite"
-      className={`inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-lg border px-3 py-1.5 min-h-[34px] text-xs font-semibold transition-colors shadow-[var(--shadow-xs)] ${
+      className={`btn-sm shrink-0 whitespace-nowrap ${
         status === "copied"
-          ? "border-[var(--brand-success)] bg-[var(--brand-success)] text-white"
+          ? "inline-flex items-center justify-center gap-1.5 rounded-[var(--radius-control)] border border-success-text bg-success-text text-white font-semibold shadow-[var(--shadow-xs)] transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[var(--color-focus-ring)]"
           : status === "error"
-            ? "border-[var(--brand-warning)] bg-[var(--brand-warning-bg)] text-[var(--brand-warning)]"
-            : "border-[var(--border-subtle)] bg-white text-[var(--foreground)] hover:border-[var(--border-strong)] hover:bg-[var(--background-alt)]"
+            ? "inline-flex items-center justify-center gap-1.5 rounded-[var(--radius-control)] border border-error-border bg-error-bg text-error-text font-semibold shadow-[var(--shadow-xs)] transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[var(--color-focus-ring)]"
+            : "btn-secondary"
       }`}
     >
       {status === "copied" ? (
-        <Check className="w-3.5 h-3.5 mr-1.5" aria-hidden="true" />
+        <Check className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
       ) : status === "error" ? (
-        <AlertCircle className="w-3.5 h-3.5 mr-1.5" aria-hidden="true" />
+        <AlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
       ) : (
-        <LinkIcon className="w-3.5 h-3.5 mr-1.5 text-[var(--foreground-muted)]" aria-hidden="true" />
+        <LinkIcon className="w-3.5 h-3.5 shrink-0 text-text-muted" aria-hidden="true" />
       )}
       {status === "copied" ? "Link copied" : status === "error" ? "Copy unavailable" : "Share link"}
     </button>

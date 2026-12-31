@@ -17,7 +17,7 @@ export default function FaqAccordion({ items }: FaqAccordionProps) {
   };
 
   return (
-    <div className="divide-y divide-[var(--border-subtle)]">
+    <div className="divide-y divide-border">
       {items.map((item, idx) => {
         const isOpen = openIndex === idx;
         const buttonId = `faq-question-${idx}`;
@@ -31,28 +31,28 @@ export default function FaqAccordion({ items }: FaqAccordionProps) {
               aria-expanded={isOpen}
               aria-controls={panelId}
               onClick={() => toggleFaq(idx)}
-              className={`w-full text-left px-5 sm:px-6 py-4 flex items-start justify-between gap-4 transition-colors ${
-                isOpen ? "bg-[var(--brand-primary-muted)]/35" : "hover:bg-[var(--background-alt)]"
+              className={`w-full text-left px-5 sm:px-6 py-4 flex items-start justify-between gap-4 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-border-focus ${
+                isOpen ? "bg-brand-primary-muted/50" : "hover:bg-bg-main"
               }`}
             >
               <span
-                className={`font-semibold text-[15px] sm:text-base pr-4 transition-colors leading-snug ${
+                className={`type-body font-semibold pr-4 transition-colors leading-snug ${
                   isOpen
-                    ? "text-[var(--brand-primary)]"
-                    : "text-[var(--foreground)] group-hover:text-[var(--brand-primary)]"
+                    ? "text-brand-primary"
+                    : "text-text-primary group-hover:text-brand-primary"
                 }`}
               >
                 {item.q}
               </span>
               <span
-                className={`p-1 rounded-md transition-all duration-300 shrink-0 ${
+                className={`p-1.5 rounded-[var(--radius-sm)] transition-all duration-200 shrink-0 ${
                   isOpen
-                    ? "bg-[var(--brand-primary)] text-white"
-                    : "bg-[var(--surface-muted)] text-[var(--foreground-muted)] group-hover:bg-white border border-[var(--border-subtle)]"
+                    ? "bg-brand-primary text-white"
+                    : "bg-bg-subtle text-text-muted-strong group-hover:bg-bg-surface border border-border"
                 }`}
               >
                 <ChevronDown
-                  className={`w-4 h-4 transition-transform duration-300 ${isOpen ? "rotate-180" : ""}`}
+                  className={`w-4 h-4 transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`}
                   aria-hidden="true"
                 />
               </span>
@@ -70,8 +70,8 @@ export default function FaqAccordion({ items }: FaqAccordionProps) {
                   transition={{ duration: 0.3, ease: [0.04, 0.62, 0.23, 0.98] }}
                   className="overflow-hidden"
                 >
-                  <div className="px-5 sm:px-6 pb-5 pt-1 bg-[var(--brand-primary-muted)]/35">
-                    <p className="text-sm sm:text-[15px] text-[var(--foreground-secondary)] leading-relaxed max-w-[74ch]">
+                  <div className="px-5 sm:px-6 pb-5 pt-1 bg-brand-primary-muted/50">
+                    <p className="type-body-sm sm:text-base sm:leading-relaxed text-text-secondary max-w-[74ch]">
                       {item.a}
                     </p>
                   </div>

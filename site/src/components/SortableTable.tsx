@@ -118,7 +118,7 @@ export default function SortableTableControls({
 
     const clickableHeaders = thead.querySelectorAll<HTMLTableCellElement>("th[data-sort-col]");
     clickableHeaders.forEach((th) => {
-      th.classList.add("cursor-pointer", "select-none", "hover:text-[var(--brand-primary)]");
+      th.classList.add("cursor-pointer", "select-none", "hover:text-brand-primary");
       th.tabIndex = 0;
       th.setAttribute("role", "button");
     });
@@ -155,7 +155,7 @@ export default function SortableTableControls({
       thead.removeEventListener("click", onClick);
       thead.removeEventListener("keydown", onKeyDown);
       clickableHeaders.forEach((th) => {
-        th.classList.remove("cursor-pointer", "select-none", "hover:text-[var(--brand-primary)]");
+        th.classList.remove("cursor-pointer", "select-none", "hover:text-brand-primary");
         th.removeAttribute("tabindex");
         th.removeAttribute("role");
       });
@@ -168,7 +168,7 @@ export default function SortableTableControls({
       aria-label={ariaLabel}
       className="flex flex-wrap items-center gap-1.5"
     >
-      <span className="mr-1 text-[11px] font-semibold text-[var(--foreground-muted)]">
+      <span className="mr-1 text-xs font-semibold text-text-muted">
         Sort by:
       </span>
       {columns.map((col) => {
@@ -185,10 +185,10 @@ export default function SortableTableControls({
                 ? `Sort by ${col.label}, currently ${sortDir === "asc" ? "ascending" : "descending"}. Click to reverse.`
                 : `Sort by ${col.label}`
             }
-            className={`inline-flex min-h-[30px] items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition-colors ${
+            className={`inline-flex min-h-[36px] items-center gap-1 rounded-[var(--radius-control)] border px-2.5 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus ${
               isActive
-                ? "border-[var(--brand-primary)] bg-[var(--brand-primary-muted)] text-[var(--brand-primary)]"
-                : "border-[var(--border-subtle)] bg-white text-[var(--foreground-muted)] hover:border-[var(--border-strong)] hover:text-[var(--foreground)]"
+                ? "border-brand-primary bg-brand-primary-muted text-brand-primary"
+                : "border-border bg-bg-surface text-text-muted hover:border-border-strong hover:text-text-primary"
             }`}
           >
             <span>{col.label}</span>

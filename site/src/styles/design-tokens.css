@@ -1,0 +1,304 @@
+/* ==========================================================================
+ * WageMap Design Tokens — Single Source of Truth
+ * ==========================================================================
+ * Canonical design tokens for wagelevelh1b.com.
+ * Every color pair has been verified against WCAG 2.1 AA contrast ratios
+ * (>= 4.5:1 for normal text, >= 3.0:1 for large text & non-text UI graphics).
+ *
+ * Mirror for non-CSS consumers (Mapbox GL, SVG attributes, inline styles):
+ *   site/src/lib/designTokens.ts
+ * ========================================================================== */
+
+:root {
+  /* ------------------------------------------------------------------------
+   * 1. Brand Colors
+   * ------------------------------------------------------------------------ */
+  --color-brand-navy: #17365d;
+  --color-brand-primary: #2563eb;
+  --color-brand-primary-hover: #1d4ed8;
+  --color-brand-primary-active: #1e40af;
+  --color-brand-primary-muted: #eff6ff;
+  --color-brand-primary-border: #bfdbfe;
+
+  /* ------------------------------------------------------------------------
+   * 2. Neutral Colors
+   * ------------------------------------------------------------------------ */
+  --color-bg-main: #f8fafc;
+  --color-bg-surface: #ffffff;
+  --color-bg-subtle: #f1f5f9;
+  --color-bg-floating: rgba(255, 255, 255, 0.96);
+
+  --color-text-primary: #0f172a;     /* 17.85:1 on white, 17.06:1 on main */
+  --color-text-secondary: #475569;   /* 7.58:1 on white, 7.24:1 on main, 6.92:1 on subtle */
+  --color-text-muted: #64748b;       /* 4.76:1 on white, 4.55:1 on main (4.34:1 on subtle — use -strong on subtle!) */
+  --color-text-muted-strong: #526071;/* 6.42:1 on white, 5.86:1 on subtle (#f1f5f9) */
+  --color-text-inverse: #f8fafc;     /* 11.65:1 on brand-navy */
+
+  --color-border: #e2e8f0;
+  --color-border-strong: #cbd5e1;
+  --color-border-focus: #2563eb;
+
+  /* ------------------------------------------------------------------------
+   * 3. Semantic Status Colors
+   * Graphic/dot colors pass >= 3:1 non-text contrast on light surfaces.
+   * Text-safe colors pass >= 4.5:1 on both white and their paired bg tint.
+   * ------------------------------------------------------------------------ */
+  /* Success */
+  --color-success: #16a34a;          /* Graphic/dot only (3.30:1 vs white) */
+  --color-success-text: #15803d;     /* 5.02:1 on white, 4.79:1 on success-bg */
+  --color-success-bg: #f0fdf4;
+  --color-success-border: #bbf7d0;
+
+  /* Warning */
+  --color-warning: #d97706;          /* Graphic/dot only (3.19:1 vs white) */
+  --color-warning-solid: #b45309;    /* Solid badge bg: 5.02:1 with white text */
+  --color-warning-text: #92400e;     /* 7.09:1 on white, 6.84:1 on warning-bg */
+  --color-warning-bg: #fffbeb;
+  --color-warning-border: #fde68a;
+
+  /* Error / Destructive */
+  --color-error: #dc2626;            /* Base / solid button: 4.83:1 with white text */
+  --color-error-hover: #b91c1c;      /* 6.47:1 with white text */
+  --color-error-text: #b91c1c;       /* 6.47:1 on white, 5.91:1 on error-bg */
+  --color-error-bg: #fef2f2;
+  --color-error-border: #fecaca;
+
+  /* Info */
+  --color-info: #0284c7;             /* Graphic/dot (4.10:1 vs white) */
+  --color-info-text: #0369a1;        /* 5.93:1 on white, 5.57:1 on info-bg */
+  --color-info-bg: #f0f9ff;
+  --color-info-border: #bae6fd;
+
+  /* ------------------------------------------------------------------------
+   * 4. Notice Bar (Brand Navy)
+   * ------------------------------------------------------------------------ */
+  --color-notice-bg: #17365d;
+  --color-notice-fg: #f8fafc;        /* 11.65:1 on notice-bg */
+  --color-notice-muted: #cbd5e1;     /* 8.21:1 on notice-bg */
+  --color-notice-accent: #93c5fd;    /* 6.76:1 on notice-bg */
+  --color-notice-chip-bg: rgba(147, 197, 253, 0.16);
+  --color-notice-chip-border: rgba(147, 197, 253, 0.35);
+
+  /* ------------------------------------------------------------------------
+   * 5. H-1B Wage Level 1–4 Unified Tokens (Restored Dec 28, 2026 Palette)
+   * Used across Mapbox layers, charts, legends, badges, popups, rulers, BrandMark.
+   * Restores the exact classic map colors from commit `1fe5422` (`d3ca6d6`):
+   *   L1 Red #ef4444 · L2 Orange #f59e0b · L3 Blue #2563eb · L4 Green #10b981
+   * with WCAG AA text-safe badge tones for every soft and solid label.
+   * ------------------------------------------------------------------------ */
+  /* Level IV — Experienced / Best (green — emerald) */
+  --color-wage-l4-fill: #10b981;     /* Map/bar/dot fill (2.54:1 vs white — use badge-bg for white text) */
+  --color-wage-l4-graphic: #10b981;
+  --color-wage-l4-badge-bg: #047857; /* Solid badge bg (white text: 5.48:1 — WCAG AA) */
+  --color-wage-l4-text: #047857;     /* 5.21:1 on L4 bg, 5.48:1 on white */
+  --color-wage-l4-bg: #ecfdf5;
+  --color-wage-l4-border: #6ee7b7;
+
+  /* Level III — Qualified (blue) */
+  --color-wage-l3-fill: #2563eb;     /* Map/bar/dot fill & solid white text: 5.17:1 */
+  --color-wage-l3-graphic: #2563eb;
+  --color-wage-l3-badge-bg: #2563eb; /* Solid badge bg (white text: 5.17:1) */
+  --color-wage-l3-text: #1d4ed8;     /* 6.16:1 on L3 bg, 6.70:1 on white */
+  --color-wage-l3-bg: #eff6ff;
+  --color-wage-l3-border: #93c5fd;
+
+  /* Level II — Developing (orange — amber) */
+  --color-wage-l2-fill: #f59e0b;       /* Map/bar/dot fill (exact match to solid badge!) */
+  --color-wage-l2-graphic: #f59e0b;
+  --color-wage-l2-badge-bg: #f59e0b;   /* Solid badge bg (pair with dark #0f172a text: 8.31:1 AAA!) */
+  --color-wage-l2-badge-text: #0f172a; /* Dark ink on #f59e0b (never white text: 2.15:1) */
+  --color-wage-l2-text: #b45309;       /* 4.84:1 on L2 bg, 5.02:1 on white */
+  --color-wage-l2-bg: #fffbeb;
+  --color-wage-l2-border: #fcd34d;
+
+  /* Level I — Entry (red) */
+  --color-wage-l1-fill: #ef4444;     /* Map/bar/dot fill (3.76:1 vs white — use badge-bg for white text) */
+  --color-wage-l1-graphic: #ef4444;
+  --color-wage-l1-badge-bg: #b91c1c; /* Solid badge bg (white text: 6.47:1 — WCAG AA) */
+  --color-wage-l1-text: #b91c1c;     /* 5.91:1 on L1 bg, 6.47:1 on white */
+  --color-wage-l1-bg: #fef2f2;
+  --color-wage-l1-border: #fca5a5;
+
+  /* Below Level I */
+  --color-wage-below-fill: #cbd5e1;
+  --color-wage-below-text: #475569;  /* 6.92:1 on below bg */
+  --color-wage-below-bg: #f1f5f9;
+  --color-wage-below-border: #cbd5e1;
+
+  /* No Data */
+  --color-wage-nodata-fill: #f5f7fa;
+  --color-wage-nodata-text: #475569; /* 7.06:1 on #f5f7fa, 7.24:1 on nodata bg */
+  --color-wage-nodata-bg: #f8fafc;
+  --color-wage-nodata-border: #e2e8f0;
+
+  /* Drop 2+ Tiers (2027 Rule Impact Alert — burnt orange) */
+  --color-wage-drop-major-fill: #c2410c;   /* Map/bar fill & white text: 5.18:1 */
+  --color-wage-drop-major-text: #9a3412;   /* 7.31:1 on white, 6.88:1 on #fff7ed */
+  --color-wage-drop-major-bg: #fff7ed;
+  --color-wage-drop-major-border: #fed7aa;
+
+  /* ------------------------------------------------------------------------
+   * 6. Interactive / Focus / Disabled / Surface Helpers
+   * ------------------------------------------------------------------------ */
+  --color-focus-ring: rgba(37, 99, 235, 0.24);
+  --color-disabled-bg: #f1f5f9;
+  --color-disabled-text: #64748b;
+  --color-disabled-border: #e2e8f0;
+  --color-grid-line: rgba(15, 23, 42, 0.03);
+
+  /* ------------------------------------------------------------------------
+   * 7. Typography Tokens (Inter single primary family)
+   * ------------------------------------------------------------------------ */
+  --font-sans-stack: var(--font-inter), "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono-stack: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Display */
+  --text-display-size: 2.5rem;       /* 40px desktop */
+  --text-display-line: 1.1;
+  --text-display-weight: 700;
+  --text-display-tracking: -0.03em;
+
+  /* Headings */
+  --text-h1-size: 2rem;              /* 32px desktop */
+  --text-h1-line: 1.18;
+  --text-h1-weight: 700;
+  --text-h1-tracking: -0.025em;
+
+  --text-h2-size: 1.5rem;            /* 24px desktop */
+  --text-h2-line: 1.25;
+  --text-h2-weight: 700;
+  --text-h2-tracking: -0.02em;
+
+  --text-h3-size: 1.125rem;          /* 18px */
+  --text-h3-line: 1.35;
+  --text-h3-weight: 600;
+  --text-h3-tracking: -0.015em;
+
+  --text-h4-size: 1rem;              /* 16px */
+  --text-h4-line: 1.4;
+  --text-h4-weight: 600;
+  --text-h4-tracking: -0.01em;
+
+  /* Body */
+  --text-body-lg-size: 1.125rem;     /* 18px */
+  --text-body-lg-line: 1.6;
+  --text-body-lg-weight: 400;
+
+  --text-body-size: 1rem;            /* 16px */
+  --text-body-line: 1.55;
+  --text-body-weight: 400;
+
+  --text-body-sm-size: 0.875rem;     /* 14px */
+  --text-body-sm-line: 1.5;
+  --text-body-sm-weight: 400;
+
+  /* Micro & UI */
+  --text-caption-size: 0.75rem;      /* 12px */
+  --text-caption-line: 1.4;
+  --text-caption-weight: 500;
+
+  --text-label-size: 0.8125rem;      /* 13px */
+  --text-label-line: 1.35;
+  --text-label-weight: 600;
+
+  --text-button-size: 0.875rem;      /* 14px */
+  --text-button-line: 1.25;
+  --text-button-weight: 600;
+
+  --text-input-size: 0.9375rem;      /* 15px */
+  --text-input-line: 1.4;
+  --text-input-weight: 500;
+
+  --text-nav-size: 0.875rem;         /* 14px */
+  --text-nav-line: 1.25;
+  --text-nav-weight: 500;
+
+  --text-table-head-size: 0.75rem;   /* 12px */
+  --text-table-head-line: 1.333;     /* 16px */
+  --text-table-head-weight: 600;
+  --text-table-head-tracking: 0.06em;
+
+  --text-table-cell-size: 0.875rem;  /* 14px */
+  --text-table-cell-line: 1.45;
+  --text-table-cell-weight: 400;
+
+  --text-stat-size: 1.75rem;         /* 28px */
+  --text-stat-line: 1.15;
+  --text-stat-weight: 700;
+  --text-stat-tracking: -0.025em;
+
+  /* ------------------------------------------------------------------------
+   * 8. Spacing Scale (4px base grid) & Layout
+   * ------------------------------------------------------------------------ */
+  --space-1: 0.25rem;   /* 4px */
+  --space-2: 0.5rem;    /* 8px */
+  --space-3: 0.75rem;   /* 12px */
+  --space-4: 1rem;      /* 16px */
+  --space-5: 1.25rem;   /* 20px */
+  --space-6: 1.5rem;    /* 24px */
+  --space-8: 2rem;      /* 32px */
+  --space-10: 2.5rem;   /* 40px */
+  --space-12: 3rem;     /* 48px */
+  --space-16: 4rem;     /* 64px */
+  --space-20: 5rem;     /* 80px */
+
+  --container-wide: 80rem;    /* 1280px */
+  --container-narrow: 64rem;  /* 1024px */
+  --nav-height: 3.75rem;      /* 60px */
+
+  /* ------------------------------------------------------------------------
+   * 9. Border Radius Scale
+   * ------------------------------------------------------------------------ */
+  --radius-xs: 0.25rem;   /* 4px */
+  --radius-sm: 0.375rem;  /* 6px */
+  --radius-md: 0.5rem;    /* 8px */
+  --radius-lg: 0.75rem;   /* 12px */
+  --radius-xl: 1rem;      /* 16px */
+  --radius-full: 9999px;
+
+  /* Semantic Radius Aliases */
+  --radius-control: var(--radius-md);
+  --radius-surface: var(--radius-lg);
+  --radius-floating: var(--radius-xl);
+
+  /* ------------------------------------------------------------------------
+   * 10. Shadow Scale (calibrated to #0f172a slate-navy tint)
+   * ------------------------------------------------------------------------ */
+  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08), 0 1px 3px rgba(15, 23, 42, 0.04);
+  --shadow-lg: 0 12px 32px rgba(15, 23, 42, 0.14), 0 2px 6px rgba(15, 23, 42, 0.05);
+
+  /* Semantic Shadow Aliases */
+  --shadow-surface: var(--shadow-sm);
+  --shadow-floating: var(--shadow-lg);
+
+  /* ------------------------------------------------------------------------
+   * 11. Component & Motion Tokens
+   * ------------------------------------------------------------------------ */
+  --control-h-sm: 2.25rem;   /* 36px */
+  --control-h-md: 2.75rem;   /* 44px */
+  --control-h-lg: 3rem;      /* 48px */
+  --border-width: 1px;
+
+  --duration-fast: 150ms;
+  --duration-normal: 220ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+
+  --z-base: 0;
+  --z-sticky: 20;
+  --z-dropdown: 40;
+  --z-nav: 50;
+  --z-modal: 100;
+  --z-tooltip: 150;
+  --z-skip-link: 250;
+
+  /* ------------------------------------------------------------------------
+   * 12. Breakpoints Reference (matches Tailwind CSS defaults)
+   *   sm:  640px   (40rem)
+   *   md:  768px   (48rem)
+   *   lg:  1024px  (64rem)
+   *   xl:  1280px  (80rem)
+   *   2xl: 1536px  (96rem)
+   * ------------------------------------------------------------------------ */
+}

@@ -1,13 +1,16 @@
 import type { Metadata } from "next";
 import Script from "next/script";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Inter } from "next/font/google";
 import "./globals.css";
 import MotionProvider from "@/components/MotionProvider";
 import { normalizeCfWebAnalyticsToken, normalizeGaMeasurementId } from "@/lib/analytics";
 import { DEFAULT_OG_IMAGE, SITE_NAME, SITE_URL } from "@/lib/seoMetadata";
 
-const geist = Geist({ subsets: ["latin"], variable: "--font-geist" });
-const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono" });
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-inter",
+  display: "swap",
+});
 
 // --- SEO CONFIGURATION ---
 export const metadata: Metadata = {
@@ -75,7 +78,6 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "WebSite",
@@ -88,8 +90,8 @@ export default function RootLayout({
   const cfWebAnalyticsToken = normalizeCfWebAnalyticsToken(process.env.NEXT_PUBLIC_CF_WEB_ANALYTICS_TOKEN);
 
   return (
-    <html lang="en">
-      <body className={`${geist.variable} ${geistMono.variable}`}>
+    <html lang="en" className={inter.variable}>
+      <body>
         <a className="skip-link" href="#main-content">
           Skip to main content
         </a>
@@ -97,7 +99,7 @@ export default function RootLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
-        
+
         <MotionProvider>
           {children}
         </MotionProvider>

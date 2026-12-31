@@ -21,13 +21,13 @@ export function MapModeToolbar({
     <div
       role="region"
       aria-label="Map view mode and color key"
-      className="relative z-10 flex flex-col gap-2.5 border-b border-[var(--border-subtle)] bg-[var(--background-alt)]/75 px-4 py-2.5 sm:px-5 lg:flex-row lg:items-center lg:justify-between"
+      className="relative z-10 flex flex-col gap-2.5 border-b border-[var(--color-border)] bg-[var(--color-bg-main)] px-4 py-2.5 sm:px-5 lg:flex-row lg:items-center lg:justify-between"
     >
       <div className="flex flex-wrap items-center gap-2">
         <div
           role="tablist"
           aria-label="Map dataset view"
-          className="inline-flex rounded-lg border border-[var(--border-subtle)] bg-white p-0.5 shadow-[var(--shadow-xs)]"
+          className="inline-flex rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-bg-surface)] p-0.5 shadow-[var(--shadow-xs)]"
         >
           {(
             [
@@ -43,12 +43,12 @@ export function MapModeToolbar({
                 role="tab"
                 aria-selected={isActive}
                 onClick={() => onChangeMode(tab.id)}
-                className={`inline-flex min-h-[32px] items-center justify-center gap-1.5 rounded-md px-3 py-1 text-xs font-semibold transition-colors whitespace-nowrap ${
+                className={`inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-[var(--radius-sm)] px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap ${
                   isActive
                     ? tab.id === "current"
-                      ? "bg-[var(--foreground)] text-white"
-                      : "bg-[var(--brand-primary)] text-white"
-                    : "text-[var(--foreground-muted)] hover:text-[var(--foreground)]"
+                      ? "bg-[var(--color-text-primary)] text-white"
+                      : "bg-[var(--color-brand-primary)] text-white"
+                    : "text-[var(--color-text-secondary)] hover:bg-[var(--color-bg-subtle)] hover:text-[var(--color-text-primary)]"
                 }`}
               >
                 {tab.id === "projected2027" && isProjectedLoading && (
@@ -62,7 +62,7 @@ export function MapModeToolbar({
         </div>
 
         {isEstimatedOnlyMode ? (
-          <span className="inline-flex items-center gap-1 rounded-md border border-[#d18417]/35 bg-[var(--brand-accent-bg)] px-2 py-0.5 text-[11px] font-semibold text-[var(--brand-accent)]">
+          <span className="badge badge-warning">
             Modeled estimate
             <InfoTooltip
               label="About Est. Feb 2027 mode"
@@ -72,7 +72,7 @@ export function MapModeToolbar({
             />
           </span>
         ) : (
-          <span className="hidden sm:inline-flex items-center gap-1 text-[11px] font-medium text-[var(--foreground-muted)]">
+          <span className="hidden sm:inline-flex items-center gap-1 text-xs font-medium text-[var(--color-text-muted-strong)]">
             Click any county to compare
             <InfoTooltip
               label="About map data"
@@ -85,7 +85,7 @@ export function MapModeToolbar({
       </div>
 
       {/* Unified Compact Color Key */}
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[11px] font-semibold text-[var(--foreground)]">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs font-semibold text-[var(--color-text-primary)]">
         {MAP_COLOR_KEY.map((item) => (
           <span key={item.short} className="inline-flex items-center gap-1.5 whitespace-nowrap">
             <span
@@ -95,26 +95,26 @@ export function MapModeToolbar({
             />
             <span>
               {item.short}{" "}
-              <span className="font-normal text-[var(--foreground-muted)]">
+              <span className="font-normal text-[var(--color-text-muted-strong)] tabular-nums">
                 ({item.entries} · {item.odds})
               </span>
             </span>
           </span>
         ))}
-        <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-[var(--foreground-muted)]">
+        <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-[var(--color-text-secondary)]">
           <span
-            className="h-2.5 w-2.5 shrink-0 rounded-sm border border-slate-400/50"
+            className="h-2.5 w-2.5 shrink-0 rounded-sm border border-[var(--color-border-strong)]"
             style={{ backgroundColor: COLORS.BELOW_L1 }}
             aria-hidden="true"
           />
           <span>&lt;L1</span>
         </span>
         <span
-          className="inline-flex items-center gap-1.5 whitespace-nowrap text-[var(--foreground-muted)]"
+          className="inline-flex items-center gap-1.5 whitespace-nowrap text-[var(--color-text-secondary)]"
           title="Blank areas (including Puerto Rico, FIPS 72xxx) have no published OEWS data in this county file."
         >
           <span
-            className="h-2.5 w-2.5 shrink-0 rounded-sm border border-slate-300"
+            className="h-2.5 w-2.5 shrink-0 rounded-sm border border-[var(--color-border-strong)]"
             style={{ backgroundColor: COLORS.NONE }}
             aria-hidden="true"
           />
@@ -130,17 +130,17 @@ export function DesktopFloatingLegend({ isEstimatedOnlyMode }: { isEstimatedOnly
     <div
       role="group"
       aria-label="Estimated registration odds legend"
-      className="absolute bottom-10 left-4 z-10 hidden w-56 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-floating)] p-3.5 shadow-[var(--shadow-floating)] backdrop-blur-md lg:block"
+      className="absolute bottom-10 left-4 z-10 hidden w-56 rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-bg-floating)] p-3.5 shadow-[var(--shadow-floating)] backdrop-blur-md lg:block"
     >
       <div className="flex items-center justify-between gap-2 mb-2">
-        <h4 className="text-xs font-semibold text-[var(--foreground)]">
+        <h4 className="text-xs font-semibold text-[var(--color-text-primary)]">
           {isEstimatedOnlyMode ? "Est. 2027 odds" : "Est. lottery odds"}
         </h4>
         <a
           href={FR_RULE_URL}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-[var(--brand-primary)] hover:underline"
+          className="inline-flex items-center gap-0.5 text-xs font-semibold text-[var(--color-brand-primary)] hover:underline"
         >
           Rule <ExternalLink className="h-3 w-3" aria-hidden="true" />
         </a>
@@ -148,22 +148,22 @@ export function DesktopFloatingLegend({ isEstimatedOnlyMode }: { isEstimatedOnly
       <div className="space-y-1.5">
         {MAP_COLOR_KEY.map((item) => (
           <div key={item.short} className="flex items-center justify-between text-xs">
-            <span className="inline-flex items-center gap-2 font-medium text-[var(--foreground)]">
+            <span className="inline-flex items-center gap-2 font-medium text-[var(--color-text-primary)]">
               <span
                 className="h-2.5 w-2.5 rounded-sm shrink-0"
                 style={{ backgroundColor: item.color }}
                 aria-hidden="true"
               />
               {item.label}
-              <span className="text-[11px] text-[var(--foreground-muted)]">{item.entries}</span>
+              <span className="text-xs text-[var(--color-text-muted)] tabular-nums">{item.entries}</span>
             </span>
-            <span className="font-mono font-semibold tabular-nums" style={{ color: item.textColor }}>
+            <span className="font-semibold tabular-nums" style={{ color: item.textColor }}>
               {item.odds}
             </span>
           </div>
         ))}
       </div>
-      <p className="mt-2.5 border-t border-[var(--border-subtle)] pt-2 text-[11px] leading-snug text-[var(--foreground-muted)]">
+      <p className="mt-2.5 border-t border-[var(--color-border)] pt-2 text-xs leading-snug text-[var(--color-text-muted)]">
         Weighted-entry estimates only; not a guarantee of selection.
       </p>
     </div>
@@ -178,14 +178,14 @@ export function MobileLegend({ isEstimatedOnlyMode }: { isEstimatedOnlyMode: boo
       className="card-container p-3.5 lg:hidden"
     >
       <div className="flex items-center justify-between gap-2">
-        <h4 className="text-xs font-semibold text-[var(--foreground)]">
-          {isEstimatedOnlyMode ? "Est. Feb 2027 lottery odds" : "Estimated lottery odds (1x–4x)"}
+        <h4 className="text-xs font-semibold text-[var(--color-text-primary)]">
+          {isEstimatedOnlyMode ? "Est. Feb 2027 lottery odds" : "Estimated lottery odds (1×–4×)"}
         </h4>
         <a
           href={FR_RULE_URL}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1 shrink-0 text-[11px] font-semibold text-[var(--brand-primary)] hover:underline"
+          className="inline-flex items-center gap-1 shrink-0 text-xs font-semibold text-[var(--color-brand-primary)] hover:underline"
         >
           Rule source <ExternalLink className="h-3 w-3" aria-hidden="true" />
         </a>
@@ -194,14 +194,14 @@ export function MobileLegend({ isEstimatedOnlyMode }: { isEstimatedOnlyMode: boo
         {MAP_COLOR_KEY.map((item) => (
           <div
             key={item.short}
-            className="rounded-lg border border-[var(--border-subtle)] bg-[var(--background-alt)] px-1.5 py-2 text-center"
+            className="rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-bg-main)] px-1.5 py-2 text-center"
           >
-            <span className="inline-flex items-center justify-center gap-1 text-[11px] font-semibold text-[var(--foreground)]">
-              <span className="h-2 w-2 rounded-sm" style={{ backgroundColor: item.color }} aria-hidden="true" />
+            <span className="inline-flex items-center justify-center gap-1 text-xs font-semibold text-[var(--color-text-primary)]">
+              <span className="h-2 w-2 rounded-sm shrink-0" style={{ backgroundColor: item.color }} aria-hidden="true" />
               {item.short}
             </span>
-            <span className="block text-[11px] text-[var(--foreground-muted)]">{item.entries}</span>
-            <span className="block font-mono text-xs font-bold tabular-nums" style={{ color: item.textColor }}>
+            <span className="block text-xs text-[var(--color-text-muted-strong)] tabular-nums">{item.entries}</span>
+            <span className="block text-xs font-bold tabular-nums" style={{ color: item.textColor }}>
               {item.odds}
             </span>
           </div>

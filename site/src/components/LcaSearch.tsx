@@ -660,29 +660,29 @@ export default function LcaSearch({
       {pendingCompany && !selectedCompany ? (
         <div
           role="status"
-          className="flex items-center justify-center gap-2.5 rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--background-alt)] px-4 py-10 text-sm font-medium text-[var(--foreground-muted)]"
+          className="flex items-center justify-center gap-2.5 rounded-[var(--radius-control)] border border-[var(--color-border)] bg-[var(--color-bg-main)] px-4 py-10 text-sm font-medium text-[var(--color-text-muted)]"
         >
-          <Loader2 className="h-4 w-4 animate-spin text-[var(--brand-primary)]" aria-hidden="true" />
-          Loading filings for <span className="font-bold text-[var(--foreground)]">{pendingCompany}</span>...
+          <Loader2 className="h-4 w-4 animate-spin text-[var(--color-brand-primary)]" aria-hidden="true" />
+          Loading filings for <span className="font-bold text-[var(--color-text-primary)]">{pendingCompany}</span>...
         </div>
       ) : !selectedCompany ? (
         <div className="space-y-4">
           <div className="relative group" ref={searchContainerRef} role="search">
-            <label htmlFor={inputId} className="mb-2 block text-sm font-bold text-[var(--foreground)]">
+            <label htmlFor={inputId} className="mb-2 block text-sm font-bold text-[var(--color-text-primary)]">
               Company name
             </label>
             <div
-              className={`relative flex items-center overflow-hidden rounded-[var(--radius-control)] border bg-white transition-all duration-200 shadow-[var(--shadow-xs)] ${
+              className={`relative flex items-center overflow-hidden rounded-[var(--radius-control)] border bg-[var(--color-bg-surface)] transition-all duration-200 shadow-[var(--shadow-xs)] ${
                 spotlight
-                  ? "border-[var(--brand-primary)] ring-4 ring-[var(--ring-subtle)]"
-                  : "border-[var(--border-subtle)] hover:border-[var(--border-strong)] focus-within:border-[var(--brand-primary)] focus-within:ring-4 focus-within:ring-[var(--ring-subtle)]"
+                  ? "border-[var(--color-border-focus)] ring-4 ring-[var(--color-focus-ring)]"
+                  : "border-[var(--color-border)] hover:border-[var(--color-border-strong)] focus-within:border-[var(--color-border-focus)] focus-within:ring-4 focus-within:ring-[var(--color-focus-ring)]"
               }`}
             >
-              <div className="ml-3.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--brand-primary-muted)]">
+              <div className="ml-3.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-brand-primary-muted)]">
                 {isSearchingCompanies ? (
-                  <Loader2 className="h-4 w-4 animate-spin text-[var(--brand-primary)]" aria-hidden="true" />
+                  <Loader2 className="h-4 w-4 animate-spin text-[var(--color-brand-primary)]" aria-hidden="true" />
                 ) : (
-                  <Search className="h-4 w-4 text-[var(--brand-primary)]" aria-hidden="true" />
+                  <Search className="h-4 w-4 text-[var(--color-brand-primary)]" aria-hidden="true" />
                 )}
               </div>
 
@@ -711,7 +711,7 @@ export default function LcaSearch({
                 onFocus={() => setIsCompanyInputFocused(true)}
                 onKeyDown={handleCompanyKeyDown}
                 placeholder="Type your company name (e.g. Google, Deloitte, Microsoft)"
-                className="min-h-[52px] w-full border-0 bg-transparent px-3 py-2.5 text-[15px] font-medium text-[var(--foreground)] outline-none focus:outline-none focus:ring-0 focus-visible:outline-none placeholder:text-[var(--foreground-muted)] placeholder:font-normal"
+                className="min-h-[52px] w-full border-0 bg-transparent px-3 py-2.5 text-base sm:text-sm font-medium text-[var(--color-text-primary)] outline-none focus:outline-none focus:ring-0 focus-visible:outline-none placeholder:text-text-muted placeholder:font-normal"
               />
 
               {companySearch && (
@@ -721,7 +721,7 @@ export default function LcaSearch({
                     clearCompanySearch();
                     companyInputRef.current?.focus();
                   }}
-                  className="mr-1.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[var(--foreground-muted)] transition-colors hover:bg-[var(--surface-muted)] hover:text-[var(--foreground)]"
+                  className="mr-1.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[var(--color-text-secondary)] transition-colors hover:bg-[var(--color-bg-subtle)] hover:text-[var(--color-text-primary)]"
                   aria-label="Clear employer search"
                 >
                   <X className="h-4 w-4" aria-hidden="true" />
@@ -738,16 +738,16 @@ export default function LcaSearch({
                   transition={{ type: "spring", stiffness: 400, damping: 30 }}
                   id={companyListboxId}
                   role="listbox"
-                  className="absolute left-0 right-0 top-full z-50 mt-2 max-h-[min(360px,38dvh)] overflow-y-auto overscroll-contain rounded-2xl border border-[var(--border-subtle)] bg-white/95 p-1.5 shadow-lg backdrop-blur-xl"
+                  className="absolute left-0 right-0 top-full z-50 mt-2 max-h-[min(360px,38dvh)] overflow-y-auto overscroll-contain rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-bg-surface)] p-1.5 shadow-[var(--shadow-floating)]"
                 >
                   {isSearchingCompanies && (
-                    <li className="flex items-center gap-2 px-4 py-5 text-sm font-medium text-[var(--foreground-muted)]" role="status">
-                      <Loader2 className="h-4 w-4 animate-spin text-[var(--brand-primary)]" aria-hidden="true" />
+                    <li className="flex items-center gap-2 px-4 py-5 text-sm font-medium text-[var(--color-text-muted)]" role="status">
+                      <Loader2 className="h-4 w-4 animate-spin text-[var(--color-brand-primary)]" aria-hidden="true" />
                       Loading employer records...
                     </li>
                   )}
                   {filteredCompanies.length > 0 && !isSearchingCompanies && (
-                    <li role="presentation" className="px-3 pb-1.5 pt-2 text-[10px] font-bold uppercase tracking-widest text-[var(--foreground-muted)]">
+                    <li role="presentation" className="px-3 pb-1.5 pt-2 text-xs font-bold uppercase tracking-wider text-[var(--color-text-muted)]">
                       Matching employers
                     </li>
                   )}
@@ -759,26 +759,26 @@ export default function LcaSearch({
                         role="option"
                         aria-selected={activeCompanyIndex === index}
                         onClick={() => openCompany(company.name)}
-                        className={`group flex w-full items-center justify-between gap-3 rounded-xl px-4 py-3 text-left transition-all duration-200 ${activeCompanyIndex === index ? "bg-[var(--brand-primary-muted)]" : "hover:bg-[var(--surface-muted)]"}`}
+                        className={`group flex w-full items-center justify-between gap-3 rounded-[var(--radius-md)] px-4 py-3 text-left transition-all duration-200 ${activeCompanyIndex === index ? "bg-[var(--color-brand-primary-muted)]" : "hover:bg-[var(--color-bg-subtle)]"}`}
                       >
                         <div className="flex min-w-0 items-center gap-3">
-                          <Building2 className="h-5 w-5 shrink-0 text-[var(--foreground-muted)] transition-colors group-hover:text-[var(--brand-primary)]" aria-hidden="true" />
+                          <Building2 className="h-5 w-5 shrink-0 text-[var(--color-text-muted)] transition-colors group-hover:text-[var(--color-brand-primary)]" aria-hidden="true" />
                           <div className="min-w-0">
-                            <span className="block truncate text-[15px] font-bold text-[var(--foreground)] transition-colors group-hover:text-[var(--brand-primary)]">
+                            <span className="block truncate text-sm sm:text-base font-bold text-[var(--color-text-primary)] transition-colors group-hover:text-[var(--color-brand-primary-hover)]">
                               {company.name}
                             </span>
-                            <span className="text-xs font-medium text-[var(--foreground-muted)]">
+                            <span className="text-xs font-medium text-[var(--color-text-muted-strong)] tabular-nums">
                               {company.filings.toLocaleString()} certified filings
                             </span>
                           </div>
                         </div>
-                        <ChevronRight className="h-4 w-4 shrink-0 text-[var(--foreground-muted)] transition-all duration-200 group-hover:translate-x-0.5 group-hover:text-[var(--brand-primary)]" aria-hidden="true" />
+                        <ChevronRight className="h-4 w-4 shrink-0 text-[var(--color-text-muted)] transition-all duration-200 group-hover:translate-x-0.5 group-hover:text-[var(--color-brand-primary)]" aria-hidden="true" />
                       </button>
                     </li>
                   ))}
 
                   {filteredCompanies.length === 0 && normalizedCompanySearch.length >= 2 && !isSearchingCompanies && (
-                    <li role="presentation" className="px-4 py-6 text-center text-sm font-medium text-[var(--foreground-muted)]">
+                    <li role="presentation" className="px-4 py-6 text-center text-sm font-medium text-[var(--color-text-muted)]">
                       {companyError ?? "No company matches found. Try a legal entity, parent, or former company name."}
                     </li>
                   )}
@@ -790,10 +790,8 @@ export default function LcaSearch({
           {deepLinkNotice && (
             <div
               role={deepLinkNotice.reason === "error" ? "alert" : "status"}
-              className={`flex items-start gap-2.5 rounded-xl border px-3.5 py-2.5 text-xs leading-relaxed ${
-                deepLinkNotice.reason === "error"
-                  ? "border-[var(--brand-warning)]/30 bg-[var(--brand-warning-bg)] text-[var(--brand-warning)]"
-                  : "border-[#d18417]/30 bg-[var(--brand-accent-bg)] text-[#6b3e06]"
+              className={`alert px-3.5 py-2.5 text-xs leading-relaxed ${
+                deepLinkNotice.reason === "error" ? "alert-error" : "alert-warning"
               }`}
             >
               <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
@@ -817,9 +815,9 @@ export default function LcaSearch({
 
           <div
             id={`${inputId}-name-note`}
-            className="flex items-start gap-2.5 rounded-xl border border-[#d18417]/25 bg-[var(--brand-accent-bg)]/65 px-3.5 py-2.5 text-xs leading-relaxed text-[#6b3e06]"
+            className="alert alert-warning px-3.5 py-2.5 text-xs leading-relaxed"
           >
-            <Info className="mt-0.5 h-4 w-4 shrink-0 text-[var(--brand-accent)]" aria-hidden="true" />
+            <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
             <p>
               <strong className="font-semibold">Tip:</strong> Employers may file under a legal entity, parent company, subsidiary, or former name (for example, <em>Facebook</em> vs. <em>Meta Platforms</em>, or <em>Square</em> vs. <em>Block</em>).
             </p>
@@ -827,18 +825,18 @@ export default function LcaSearch({
         </div>
       ) : (
         <div className="space-y-4">
-          <div className="flex flex-col gap-3 border-b border-[var(--border-subtle)] pb-4 sm:flex-row sm:items-end sm:justify-between">
+          <div className="flex flex-col gap-3 border-b border-[var(--color-border)] pb-4 sm:flex-row sm:items-end sm:justify-between">
             <div className="min-w-0">
               <button
                 type="button"
                 onClick={closeCompany}
-                className="group mb-2 inline-flex items-center gap-1.5 text-sm font-bold text-[var(--brand-primary)] transition-colors hover:text-[var(--brand-primary-hover)]"
+                className="group mb-2 inline-flex items-center gap-1.5 text-sm font-bold text-[var(--color-brand-primary)] transition-colors hover:text-[var(--color-brand-primary-hover)]"
               >
                 <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-0.5" aria-hidden="true" />
                 Change company
               </button>
-              <h2 className="truncate text-2xl font-bold tracking-tight text-[var(--foreground)]">{selectedCompany}</h2>
-              <p className="mt-1 text-xs font-medium text-[var(--foreground-muted)] sm:text-sm">
+              <h2 className="truncate text-2xl font-bold tracking-tight text-[var(--color-text-primary)]">{selectedCompany}</h2>
+              <p className="mt-1 text-xs font-medium text-[var(--color-text-muted)] sm:text-sm tabular-nums">
                 {companyStats?.totalFilings.toLocaleString()} certified filings &middot; {companyStats?.uniqueRoles.toLocaleString()} job titles &middot; FY {companyStats?.coverageYears}
               </p>
             </div>
@@ -848,16 +846,12 @@ export default function LcaSearch({
                 aria-expanded={showTrend}
                 aria-controls="historical-filing-trend-panel"
                 onClick={() => setShowTrend((prev) => !prev)}
-                className={`inline-flex min-h-[44px] sm:min-h-0 items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-bold transition-colors ${
-                  showTrend
-                    ? "border-[var(--brand-primary)] bg-[var(--brand-primary)] text-white shadow-sm"
-                    : "border-[var(--border-subtle)] bg-white text-[var(--foreground)] hover:border-[var(--brand-primary)] hover:text-[var(--brand-primary)]"
-                }`}
+                className={showTrend ? "btn-primary btn-sm" : "btn-secondary btn-sm"}
               >
                 <TrendingUp className="h-4 w-4" aria-hidden="true" />
                 Historical Filing Trend
               </button>
-              <p className="text-xs font-medium text-[var(--foreground-muted)]">
+              <p className="text-xs font-medium text-[var(--color-text-muted)]">
                 Select your job title below to see its historical SOC code.
               </p>
             </div>
@@ -896,8 +890,8 @@ export default function LcaSearch({
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center" aria-label="Employer role filters">
             <label className="relative group block">
               <span className="sr-only">Filter by your job title</span>
-              <div className="relative flex items-center overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-white transition-all duration-300 focus-within:border-[var(--brand-primary)] focus-within:ring-4 focus-within:ring-[var(--ring-subtle)]">
-                <Search className="ml-3.5 h-4 w-4 shrink-0 text-[var(--foreground-muted)] transition-colors group-focus-within:text-[var(--brand-primary)]" aria-hidden="true" />
+              <div className="relative flex items-center overflow-hidden rounded-[var(--radius-control)] border border-[var(--color-border-strong)] bg-[var(--color-bg-surface)] transition-all duration-200 focus-within:border-[var(--color-border-focus)] focus-within:ring-4 focus-within:ring-[var(--color-focus-ring)]">
+                <Search className="ml-3.5 h-4 w-4 shrink-0 text-[var(--color-text-muted)] transition-colors group-focus-within:text-[var(--color-brand-primary)]" aria-hidden="true" />
                 <input
                   type="text"
                   enterKeyHint="search"
@@ -907,13 +901,13 @@ export default function LcaSearch({
                   value={titleSearch}
                   onChange={(e) => setTitleSearch(e.target.value)}
                   placeholder="Search your job title (e.g. Software Engineer, Data Scientist)"
-                  className="min-h-11 w-full border-0 bg-transparent px-3 py-2.5 text-base sm:text-sm font-semibold text-[var(--foreground)] outline-none focus:ring-0 placeholder:text-slate-400 placeholder:font-medium"
+                  className="min-h-11 w-full border-0 bg-transparent px-3 py-2.5 text-base sm:text-sm font-medium text-[var(--color-text-primary)] outline-none focus:outline-none focus:ring-0 focus-visible:outline-none placeholder:text-text-muted placeholder:font-normal"
                 />
                 {titleSearch && (
                   <button
                     type="button"
                     onClick={() => setTitleSearch("")}
-                    className="mr-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[var(--foreground-muted)] transition-colors hover:bg-[var(--surface-muted)] hover:text-[var(--foreground)]"
+                    className="mr-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[var(--color-text-secondary)] transition-colors hover:bg-[var(--color-bg-subtle)] hover:text-[var(--color-text-primary)]"
                     aria-label="Clear job title filter"
                   >
                     <X className="h-4 w-4" aria-hidden="true" />
@@ -923,31 +917,30 @@ export default function LcaSearch({
             </label>
 
             <div className="flex items-center justify-between gap-3 sm:justify-end">
-              <span className="text-xs font-semibold text-[var(--foreground-muted)]" aria-live="polite">
+              <span className="text-xs font-semibold text-[var(--color-text-muted)] tabular-nums" aria-live="polite">
                 {preparedTitles.length.toLocaleString()} title{preparedTitles.length !== 1 ? "s" : ""}
               </span>
-              <label className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-white px-3">
-                <SlidersHorizontal className="h-4 w-4 text-[var(--foreground-muted)]" aria-hidden="true" />
-                <span className="sr-only">Sort titles</span>
+              <div className="relative flex items-center">
+                <SlidersHorizontal className="pointer-events-none absolute left-3 h-4 w-4 text-[var(--color-text-muted)]" aria-hidden="true" />
                 <select
                   value={sortMode}
                   onChange={(e) => setSortMode(e.target.value as SortMode)}
-                  className="bg-transparent text-base sm:text-sm font-semibold text-[var(--foreground)] outline-none"
+                  className="select-field w-auto pl-9 text-base sm:text-sm font-semibold"
                   aria-label="Sort titles"
                 >
                   <option value="filings">Most filings</option>
                   <option value="alphabetical">A–Z</option>
                 </select>
-              </label>
+              </div>
             </div>
           </div>
 
           {/* Multi-Year Checkbox Slicer */}
           {availableYears.length > 0 && (
-            <fieldset className="flex flex-wrap items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--background-alt)] px-3.5 py-2.5">
+            <fieldset className="flex flex-wrap items-center gap-2 rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-bg-main)] px-3.5 py-2.5">
               <legend className="sr-only">Filter by filing years</legend>
-              <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--foreground-muted)] mr-1">
-                <CalendarDays className="h-3.5 w-3.5 text-[var(--brand-primary)]" aria-hidden="true" />
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--color-text-secondary)] mr-1">
+                <CalendarDays className="h-3.5 w-3.5 text-[var(--color-brand-primary)]" aria-hidden="true" />
                 Filing years:
               </span>
 
@@ -956,17 +949,17 @@ export default function LcaSearch({
                 return (
                   <label
                     key={year}
-                    className={`inline-flex min-h-[44px] sm:min-h-0 cursor-pointer select-none items-center gap-1.5 rounded-lg border px-3 py-2 sm:px-2.5 sm:py-1 text-xs font-semibold transition-colors ${
+                    className={`inline-flex min-h-[44px] sm:min-h-[32px] cursor-pointer select-none items-center gap-1.5 rounded-[var(--radius-md)] border px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs font-semibold tabular-nums transition-colors ${
                       isChecked
-                        ? "border-[var(--brand-primary)] bg-[var(--brand-primary-muted)] text-[var(--brand-primary)]"
-                        : "border-[var(--border-subtle)] bg-white text-[var(--foreground)] hover:bg-[var(--surface-muted)]"
+                        ? "border-[var(--color-brand-primary)] bg-[var(--color-brand-primary-muted)] text-[var(--color-brand-primary-hover)]"
+                        : "border-[var(--color-border)] bg-[var(--color-bg-surface)] text-[var(--color-text-primary)] hover:bg-[var(--color-bg-subtle)]"
                     }`}
                   >
                     <input
                       type="checkbox"
                       checked={isChecked}
                       onChange={() => toggleYear(year)}
-                      className="h-4 w-4 sm:h-3.5 sm:w-3.5 rounded accent-[var(--brand-primary)]"
+                      className="h-4 w-4 sm:h-3.5 sm:w-3.5 rounded accent-[var(--color-brand-primary)]"
                     />
                     <span>{year}</span>
                   </label>
@@ -977,7 +970,7 @@ export default function LcaSearch({
                 <button
                   type="button"
                   onClick={() => setSelectedYears([])}
-                  className="ml-auto inline-flex min-h-[44px] sm:min-h-0 items-center px-2 sm:px-0 text-xs font-bold text-[var(--brand-primary)] hover:underline"
+                  className="ml-auto inline-flex min-h-[44px] sm:min-h-[32px] items-center px-2 sm:px-1 text-xs font-bold text-[var(--color-brand-primary)] hover:underline"
                 >
                   All years
                 </button>
@@ -986,12 +979,12 @@ export default function LcaSearch({
           )}
 
           {selectedYears.length > 0 && (
-            <p className="text-xs font-medium text-[var(--foreground-muted)]">
-              Showing filings strictly from <span className="font-bold text-[var(--foreground)]">FY {activeYearsLabel}</span>.
+            <p className="text-xs font-medium text-[var(--color-text-muted)]">
+              Showing filings strictly from <span className="font-bold text-[var(--color-text-primary)] tabular-nums">FY {activeYearsLabel}</span>.
             </p>
           )}
 
-          <div className="overflow-hidden rounded-[var(--radius-surface)] border border-[var(--border-subtle)] bg-white" aria-live="polite">
+          <div className="overflow-hidden rounded-[var(--radius-surface)] border border-[var(--color-border)] bg-[var(--color-bg-surface)]" aria-live="polite">
             <div className="hidden grid-cols-[minmax(0,1fr)_140px_130px_32px] gap-4 table-header-row px-4 py-2.5 md:grid">
               <span>Job title</span>
               <span>Primary SOC</span>
@@ -1011,9 +1004,9 @@ export default function LcaSearch({
 
             {preparedTitles.length === 0 && (
               <div className="px-4 py-10 text-center">
-                <Search className="mx-auto h-8 w-8 text-[var(--border-strong)]" aria-hidden="true" />
-                <p className="mt-2.5 text-sm font-bold text-[var(--foreground)]">No matching job titles</p>
-                <p className="mx-auto mt-1 max-w-sm text-xs font-medium leading-5 text-[var(--foreground-muted)]">
+                <Search className="mx-auto h-8 w-8 text-[var(--color-border-strong)]" aria-hidden="true" />
+                <p className="mt-2.5 text-sm font-bold text-[var(--color-text-primary)]">No matching job titles</p>
+                <p className="mx-auto mt-1 max-w-sm text-xs font-medium leading-5 text-[var(--color-text-muted)]">
                   {titleSearch
                     ? `Nothing matched "${titleSearch}"${selectedYears.length > 0 ? ` in FY ${activeYearsLabel}` : ""}.`
                     : `No filings matched FY ${activeYearsLabel}.`}
@@ -1025,7 +1018,7 @@ export default function LcaSearch({
                       setTitleSearch("");
                       setSelectedYears([]);
                     }}
-                    className="btn-secondary mt-4 !min-h-9 !px-4 !py-1.5 text-xs"
+                    className="btn-secondary btn-sm mt-4"
                   >
                     Reset filters
                   </button>
@@ -1039,7 +1032,7 @@ export default function LcaSearch({
               <button
                 type="button"
                 onClick={() => setVisibleCount((prev) => prev + 10)}
-                className="btn-secondary !rounded-full !px-7 text-sm"
+                className="btn-secondary rounded-full px-7"
               >
                 Show more titles
               </button>

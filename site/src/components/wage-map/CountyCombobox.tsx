@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { ChevronDown, MapPin, Search, X } from "lucide-react";
+import { MapPin, Search, X } from "lucide-react";
 import type { StateLocationGroup } from "./types";
 
 const QUICK_HUBS = [
@@ -88,12 +88,12 @@ export default function CountyCombobox({
   }, [countyQuery, selectedCountyLabel, stateCounties]);
 
   return (
-    <div className="flex flex-col gap-3 rounded-t-[var(--radius-surface)] border-b border-[var(--border-subtle)] bg-white px-4 py-3.5 sm:px-5 z-20 relative">
+    <div className="flex flex-col gap-3 rounded-t-[var(--radius-surface)] border-b border-[var(--color-border)] bg-[var(--color-bg-surface)] px-4 py-3.5 sm:px-5 z-20 relative">
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         {/* Location Pickers */}
         <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
-          <div className="flex items-center gap-2 text-xs font-semibold text-[var(--foreground)] shrink-0">
-            <MapPin className="h-4 w-4 text-[var(--brand-primary)]" aria-hidden="true" />
+          <div className="flex items-center gap-2 text-xs font-semibold text-[var(--color-text-primary)] shrink-0">
+            <MapPin className="h-4 w-4 text-[var(--color-brand-primary)]" aria-hidden="true" />
             <span>Location</span>
           </div>
 
@@ -110,7 +110,7 @@ export default function CountyCombobox({
                   setActiveCountyIndex(-1);
                   onSelectState(nextState);
                 }}
-                className="select-clean h-10 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--background-alt)] px-3 pr-8 text-sm font-medium text-[var(--foreground)] outline-none transition-colors hover:border-[var(--border-strong)] focus:border-[var(--brand-primary)] focus:bg-white focus:ring-4 focus:ring-[var(--ring-subtle)] disabled:opacity-50"
+                className="select-field min-h-[40px] py-2 text-base sm:text-sm"
               >
                 <option value="">All states</option>
                 {locationList.map((loc) => (
@@ -119,10 +119,6 @@ export default function CountyCombobox({
                   </option>
                 ))}
               </select>
-              <ChevronDown
-                className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--foreground-muted)]"
-                aria-hidden="true"
-              />
             </div>
 
             <div
@@ -131,7 +127,7 @@ export default function CountyCombobox({
             >
               <div className="relative">
                 <Search
-                  className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[var(--foreground-muted)]"
+                  className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--color-text-muted)]"
                   aria-hidden="true"
                 />
                 <input
@@ -194,7 +190,7 @@ export default function CountyCombobox({
                       setIsCountyDropdownOpen(false);
                     }
                   }}
-                  className="h-10 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--background-alt)] pl-8 pr-9 text-sm font-medium text-[var(--foreground)] outline-none transition-colors hover:border-[var(--border-strong)] focus:border-[var(--brand-primary)] focus:bg-white focus:ring-4 focus:ring-[var(--ring-subtle)] disabled:opacity-50 placeholder:text-[var(--foreground-muted)]"
+                  className="input-field min-h-[40px] py-2 pl-9 pr-10 text-base sm:text-sm"
                 />
                 {countyQuery && selectedState && (
                   <button
@@ -207,9 +203,9 @@ export default function CountyCombobox({
                       onClearCounty();
                       countyInputRef.current?.focus();
                     }}
-                    className="absolute right-0.5 top-1/2 -translate-y-1/2 flex h-9 w-9 items-center justify-center rounded-md text-[var(--foreground-muted)] hover:bg-[var(--surface-muted)] hover:text-[var(--foreground)]"
+                    className="absolute right-0.5 top-1/2 -translate-y-1/2 flex h-9 w-9 items-center justify-center rounded-[var(--radius-md)] text-[var(--color-text-secondary)] hover:bg-[var(--color-bg-subtle)] hover:text-[var(--color-text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-border-focus)]"
                   >
-                    <X className="h-3.5 w-3.5" aria-hidden="true" />
+                    <X className="h-4 w-4" aria-hidden="true" />
                   </button>
                 )}
               </div>
@@ -220,7 +216,7 @@ export default function CountyCombobox({
                   id={listboxId}
                   role="listbox"
                   aria-label={`Counties in ${selectedState}`}
-                  className="absolute left-0 right-0 top-full z-40 mt-1.5 max-h-[min(280px,36dvh)] overflow-y-auto overscroll-contain rounded-xl border border-[var(--border-subtle)] bg-white p-1 shadow-[var(--shadow-floating)]"
+                  className="absolute left-0 right-0 top-full z-40 mt-1.5 max-h-[min(280px,36dvh)] overflow-y-auto overscroll-contain rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-bg-surface)] p-1 shadow-[var(--shadow-floating)]"
                 >
                   {filteredCounties.length > 0 ? (
                     filteredCounties.map((county, idx) => {
@@ -243,10 +239,10 @@ export default function CountyCombobox({
                               onSelectCounty(paddedFips, county.name, selectedState);
                               countyInputRef.current?.blur();
                             }}
-                            className={`flex w-full min-h-[38px] items-center justify-between rounded-lg px-3 py-1.5 text-left text-sm font-medium transition-colors ${
+                            className={`flex w-full min-h-[38px] items-center justify-between rounded-[var(--radius-md)] px-3 py-1.5 text-left text-sm font-medium transition-colors ${
                               isHighlighted || isSelected
-                                ? "bg-[var(--brand-primary-muted)] font-semibold text-[var(--brand-primary)]"
-                                : "text-[var(--foreground)] hover:bg-[var(--background-alt)]"
+                                ? "bg-[var(--color-brand-primary-muted)] font-semibold text-[var(--color-brand-primary-hover)]"
+                                : "text-[var(--color-text-primary)] hover:bg-[var(--color-bg-main)]"
                             }`}
                           >
                             <span className="truncate">{county.name}</span>
@@ -255,7 +251,7 @@ export default function CountyCombobox({
                       );
                     })
                   ) : (
-                    <li role="presentation" className="px-3 py-4 text-center text-xs font-medium text-[var(--foreground-muted)]">
+                    <li role="presentation" className="px-3 py-4 text-center text-xs font-medium text-[var(--color-text-muted)]">
                       No matching counties in {selectedState}
                     </li>
                   )}
@@ -267,7 +263,7 @@ export default function CountyCombobox({
 
         {/* Quick Hub Shortcuts */}
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="text-[11px] font-medium text-[var(--foreground-muted)] mr-0.5 hidden xl:inline">
+          <span className="text-xs font-medium text-[var(--color-text-muted)] mr-0.5 hidden xl:inline">
             Jump to:
           </span>
           {QUICK_HUBS.map((hub) => {
@@ -278,10 +274,10 @@ export default function CountyCombobox({
                 type="button"
                 disabled={disabled}
                 onClick={() => onSelectCounty(hub.fips, hub.label, hub.state)}
-                className={`rounded-md border px-2.5 py-1 text-[11px] font-semibold transition-colors whitespace-nowrap disabled:opacity-50 ${
+                className={`inline-flex min-h-[32px] items-center rounded-[var(--radius-sm)] border px-2.5 py-1 text-xs font-semibold transition-colors whitespace-nowrap disabled:opacity-50 ${
                   isActive
-                    ? "border-[var(--brand-primary)] bg-[var(--brand-primary-muted)] text-[var(--brand-primary)]"
-                    : "border-[var(--border-subtle)] bg-[var(--background-alt)] text-[var(--foreground-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--foreground)]"
+                    ? "border-[var(--color-brand-primary)] bg-[var(--color-brand-primary-muted)] text-[var(--color-brand-primary-hover)]"
+                    : "border-[var(--color-border)] bg-[var(--color-bg-main)] text-[var(--color-text-secondary)] hover:border-[var(--color-border-strong)] hover:text-[var(--color-text-primary)]"
                 }`}
               >
                 {hub.label}

@@ -164,21 +164,21 @@ export default function EmployerTrendChart({
       exit={{ opacity: 0, y: -6 }}
       transition={{ duration: 0.18 }}
     >
-      <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--background-alt)] p-4 sm:p-5 space-y-4">
+      <div className="rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-bg-main)] p-4 sm:p-5 space-y-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0">
-            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--brand-primary)]">
+            <p className="type-eyebrow">
               Historical Filing Trend
             </p>
-            <h4 className="mt-0.5 break-words text-base font-bold text-[var(--foreground)]">
+            <h4 className="mt-0.5 break-words text-base font-bold text-[var(--color-text-primary)]">
               {trendJobTitle === "all" ? "All job titles" : trendJobTitle} &middot;{" "}
-              <span className="font-mono text-[var(--brand-primary)]">
+              <span className="text-[var(--color-brand-primary)] tabular-nums">
                 {trendTotal.toLocaleString()}
               </span>{" "}
               total filing{trendTotal !== 1 ? "s" : ""}
             </h4>
             {isYearFiltered && (
-              <p className="mt-0.5 text-[11px] font-medium text-[var(--foreground-muted)]">
+              <p className="mt-0.5 text-xs font-medium text-[var(--color-text-muted)]">
                 Chart always displays all available years for comparison.
               </p>
             )}
@@ -197,16 +197,16 @@ export default function EmployerTrendChart({
                   setTimeout(() => inputRef.current?.focus(), 0);
                 }
               }}
-              className="flex min-h-11 sm:min-h-10 w-full items-center justify-between gap-2 rounded-xl border border-[var(--border-subtle)] bg-white px-3 py-2 text-left text-xs font-semibold text-[var(--foreground)] transition-colors hover:border-[var(--brand-primary)]"
+              className="flex min-h-11 sm:min-h-10 w-full items-center justify-between gap-2 rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-bg-surface)] px-3 py-2 text-left text-xs font-semibold text-[var(--color-text-primary)] transition-colors hover:border-[var(--color-brand-primary)]"
             >
               <span className="truncate">
-                <span className="text-[var(--foreground-muted)] font-bold">Job title: </span>
+                <span className="text-[var(--color-text-muted)] font-bold">Job title: </span>
                 {trendJobTitle === "all"
                   ? `All job titles (${companyAllYearsTotal.toLocaleString()})`
                   : trendJobTitle}
               </span>
               <ChevronDown
-                className={`h-4 w-4 shrink-0 text-[var(--foreground-muted)] transition-transform ${
+                className={`h-4 w-4 shrink-0 text-[var(--color-text-muted)] transition-transform ${
                   dropdownOpen ? "rotate-180" : ""
                 }`}
                 aria-hidden="true"
@@ -216,11 +216,11 @@ export default function EmployerTrendChart({
             {dropdownOpen && (
               <div
                 id="trend-title-dropdown"
-                className="absolute right-0 top-full z-40 mt-1.5 w-full rounded-xl border border-[var(--border-subtle)] bg-white p-2 shadow-xl"
+                className="absolute right-0 top-full z-40 mt-1.5 w-full rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-bg-surface)] p-2 shadow-[var(--shadow-floating)]"
               >
                 <div className="relative mb-1.5">
                   <Search
-                    className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--foreground-muted)]"
+                    className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--color-text-muted)]"
                     aria-hidden="true"
                   />
                   <input
@@ -247,14 +247,14 @@ export default function EmployerTrendChart({
                     onKeyDown={handleInputKeyDown}
                     placeholder="Search job titles..."
                     aria-label="Search job titles in trend dropdown"
-                    className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--background-alt)] py-2 sm:py-1.5 pl-8 pr-3 text-base sm:text-xs font-medium text-[var(--foreground)] outline-none focus:border-[var(--brand-primary)] focus:bg-white"
+                    className="input-field min-h-[38px] py-1.5 pl-8 pr-3 text-base sm:text-xs"
                   />
                 </div>
                 <ul
                   id={listboxId}
                   role="listbox"
                   aria-label="Job titles"
-                  className="max-h-[min(240px,35dvh)] overflow-y-auto overscroll-contain divide-y divide-[var(--border-subtle)]"
+                  className="max-h-[min(240px,35dvh)] overflow-y-auto overscroll-contain divide-y divide-[var(--color-border)]"
                 >
                   <li role="none">
                     <button
@@ -268,14 +268,14 @@ export default function EmployerTrendChart({
                       onClick={() => selectTitle("all")}
                       className={`flex w-full items-center justify-between gap-2 px-2.5 py-2 text-left text-xs transition-colors ${
                         trendJobTitle === "all"
-                          ? "bg-[var(--brand-primary-muted)] font-bold text-[var(--brand-primary)]"
+                          ? "bg-[var(--color-brand-primary-muted)] font-bold text-[var(--color-brand-primary-hover)]"
                           : activeOptionIndex === 0
-                            ? "bg-[var(--background-alt)] font-semibold text-[var(--foreground)]"
-                            : "font-semibold text-[var(--foreground)] hover:bg-[var(--background-alt)]"
-                      }${activeOptionIndex === 0 ? " ring-2 ring-inset ring-[var(--brand-primary)]/40" : ""}`}
+                            ? "bg-[var(--color-bg-subtle)] font-semibold text-[var(--color-text-primary)]"
+                            : "font-semibold text-[var(--color-text-primary)] hover:bg-[var(--color-bg-main)]"
+                      }${activeOptionIndex === 0 ? " ring-2 ring-inset ring-[var(--color-border-focus)]/40" : ""}`}
                     >
                       <span>All job titles</span>
-                      <span className="font-mono text-[11px] text-[var(--foreground-muted)]">
+                      <span className="text-xs text-[var(--color-text-muted-strong)] tabular-nums">
                         {companyAllYearsTotal.toLocaleString()}
                       </span>
                     </button>
@@ -297,14 +297,14 @@ export default function EmployerTrendChart({
                           onClick={() => selectTitle(item.title)}
                           className={`flex w-full items-center justify-between gap-2 px-2.5 py-2 text-left text-xs transition-colors ${
                             isSelected
-                              ? "bg-[var(--brand-primary-muted)] font-bold text-[var(--brand-primary)]"
+                              ? "bg-[var(--color-brand-primary-muted)] font-bold text-[var(--color-brand-primary-hover)]"
                               : isActive
-                                ? "bg-[var(--background-alt)] font-medium text-[var(--foreground)]"
-                                : "font-medium text-[var(--foreground)] hover:bg-[var(--background-alt)]"
-                          }${isActive ? " ring-2 ring-inset ring-[var(--brand-primary)]/40" : ""}`}
+                                ? "bg-[var(--color-bg-subtle)] font-medium text-[var(--color-text-primary)]"
+                                : "font-medium text-[var(--color-text-primary)] hover:bg-[var(--color-bg-main)]"
+                          }${isActive ? " ring-2 ring-inset ring-[var(--color-border-focus)]/40" : ""}`}
                         >
                           <span className="truncate">{item.title}</span>
-                          <span className="shrink-0 font-mono text-[11px] text-[var(--foreground-muted)]">
+                          <span className="shrink-0 text-xs text-[var(--color-text-muted-strong)] tabular-nums">
                             {item.total.toLocaleString()}
                           </span>
                         </button>
@@ -312,12 +312,12 @@ export default function EmployerTrendChart({
                     );
                   })}
                   {hiddenTrendTitleCount > 0 && (
-                    <li role="presentation" className="px-2.5 py-2 text-center text-[11px] font-medium text-[var(--foreground-muted)]">
+                    <li role="presentation" className="px-2.5 py-2 text-center text-xs font-medium text-[var(--color-text-muted)]">
                       Showing top 40 of {matchedTrendTitleOptions.length.toLocaleString()} titles. Refine search to see more.
                     </li>
                   )}
                   {filteredTrendTitleOptions.length === 0 && (
-                    <li role="presentation" className="px-2.5 py-4 text-center text-xs text-[var(--foreground-muted)]">
+                    <li role="presentation" className="px-2.5 py-4 text-center text-xs text-[var(--color-text-muted)]">
                       No matching job titles
                     </li>
                   )}
@@ -330,21 +330,17 @@ export default function EmployerTrendChart({
         {coords.length > 0 && (
           <div
             ref={chartRef}
-            className="rounded-xl border border-[var(--border-subtle)] bg-white px-3 pt-4 pb-3 sm:px-5 sm:pt-5 sm:pb-4"
+            className="rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-bg-surface)] px-3 pt-4 pb-3 sm:px-5 sm:pt-5 sm:pb-4"
           >
             <div
               className="relative h-44 w-full select-none"
-              role="img"
-              aria-label={`Filing trend line chart: ${coords
-                .map((c) => `FY ${c.year}: ${c.filings.toLocaleString()} filings`)
-                .join(", ")}`}
               onMouseLeave={() => onHoverTrendYear(null)}
             >
               {[topPadPct, topPadPct + usablePct / 2, bottomYPct].map((yVal) => (
                 <div
                   key={yVal}
                   aria-hidden="true"
-                  className="pointer-events-none absolute left-0 right-0 border-t border-dashed border-slate-200/90"
+                  className="pointer-events-none absolute left-0 right-0 border-t border-dashed border-[var(--color-border)]"
                   style={{ top: `${yVal}%` }}
                 />
               ))}
@@ -352,13 +348,16 @@ export default function EmployerTrendChart({
               <svg
                 viewBox="0 0 100 100"
                 preserveAspectRatio="none"
+                role="img"
+                aria-label={`Filing trend line chart: ${coords
+                  .map((c) => `FY ${c.year}: ${c.filings.toLocaleString()} filings`)
+                  .join(", ")}`}
                 className="pointer-events-none absolute inset-0 h-full w-full overflow-visible"
-                aria-hidden="true"
               >
                 <defs>
                   <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="var(--brand-primary)" stopOpacity="0.18" />
-                    <stop offset="100%" stopColor="var(--brand-primary)" stopOpacity="0.01" />
+                    <stop offset="0%" stopColor="var(--color-brand-primary)" stopOpacity="0.18" />
+                    <stop offset="100%" stopColor="var(--color-brand-primary)" stopOpacity="0.01" />
                   </linearGradient>
                 </defs>
                 {coords.length > 1 && (
@@ -367,7 +366,7 @@ export default function EmployerTrendChart({
                     <polyline
                       points={linePoints}
                       fill="none"
-                      stroke="var(--brand-primary)"
+                      stroke="var(--color-brand-primary)"
                       strokeWidth="2.5"
                       strokeLinecap="round"
                       strokeLinejoin="round"
@@ -392,15 +391,15 @@ export default function EmployerTrendChart({
                     {isActive && (
                       <div
                         aria-hidden="true"
-                        className="pointer-events-none absolute top-[10%] bottom-[12%] border-l border-dashed border-[var(--brand-primary)]/40"
+                        className="pointer-events-none absolute top-[10%] bottom-[12%] border-l border-dashed border-[var(--color-brand-primary)]/40"
                         style={{ left: `${point.xPct}%` }}
                       />
                     )}
 
                     <span
                       aria-hidden="true"
-                      className={`pointer-events-none absolute -translate-x-1/2 whitespace-nowrap font-mono text-[11px] font-bold transition-opacity ${
-                        isActive ? "opacity-0" : "text-[var(--foreground)] opacity-100"
+                      className={`pointer-events-none absolute -translate-x-1/2 whitespace-nowrap text-xs font-bold tabular-nums transition-opacity ${
+                        isActive ? "opacity-0" : "text-[var(--color-text-primary)] opacity-100"
                       }`}
                       style={{
                         left: `${point.xPct}%`,
@@ -417,12 +416,12 @@ export default function EmployerTrendChart({
                       {isActive && (
                         <div
                           role="tooltip"
-                          className={`pointer-events-none absolute bottom-full mb-2.5 z-30 whitespace-nowrap rounded-lg bg-[var(--foreground)] px-2.5 py-1.5 text-[11px] font-semibold text-white shadow-lg ${tooltipAlignClass}`}
+                          className={`tooltip-surface pointer-events-none absolute bottom-full mb-2.5 z-30 whitespace-nowrap font-semibold ${tooltipAlignClass}`}
                         >
-                          <span className="font-bold">FY {point.year}</span>
-                          <span className="mx-1.5 text-slate-400">&middot;</span>
-                          <span className="font-mono">{point.filings.toLocaleString()}</span>{" "}
-                          <span className="text-slate-300">({point.sharePct}%)</span>
+                          <span className="font-bold text-[var(--color-text-primary)]">FY {point.year}</span>
+                          <span className="mx-1.5 text-[var(--color-text-muted)]">&middot;</span>
+                          <span className="tabular-nums text-[var(--color-text-primary)]">{point.filings.toLocaleString()}</span>{" "}
+                          <span className="text-[var(--color-text-secondary)] tabular-nums">({point.sharePct}%)</span>
                         </div>
                       )}
 
@@ -440,13 +439,13 @@ export default function EmployerTrendChart({
                         onClick={() => onTogglePinTrendYear(point.year)}
                         aria-label={`FY ${point.year}: ${point.filings.toLocaleString()} filings (${point.sharePct}% of total)`}
                         aria-pressed={pinnedTrendYear === point.year}
-                        className="group flex h-11 w-11 items-center justify-center rounded-full focus:outline-none"
+                        className="group flex h-11 w-11 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-border-focus)]"
                       >
                         <span
-                          className={`block h-3 w-3 rounded-full border-[2.5px] border-[var(--brand-primary)] transition-transform duration-150 ${
+                          className={`block h-3 w-3 rounded-full border-[2.5px] border-[var(--color-brand-primary)] transition-transform duration-150 ${
                             isActive
-                              ? "scale-125 bg-[var(--brand-primary)] ring-4 ring-[var(--ring-subtle)]"
-                              : "bg-white group-hover:scale-125"
+                              ? "scale-125 bg-[var(--color-brand-primary)] ring-4 ring-[var(--color-focus-ring)]"
+                              : "bg-[var(--color-bg-surface)] group-hover:scale-125"
                           }`}
                         />
                       </button>
@@ -463,10 +462,10 @@ export default function EmployerTrendChart({
               {coords.map((point) => (
                 <span
                   key={point.year}
-                  className={`text-xs font-bold transition-colors ${
+                  className={`text-xs font-bold tabular-nums transition-colors ${
                     activeTrendYear === point.year
-                      ? "text-[var(--brand-primary)]"
-                      : "text-[var(--foreground-muted)]"
+                      ? "text-[var(--color-brand-primary)]"
+                      : "text-[var(--color-text-muted)]"
                   }`}
                 >
                   FY {point.year}
@@ -476,7 +475,7 @@ export default function EmployerTrendChart({
           </div>
         )}
 
-        <p className="text-[11px] font-medium text-[var(--foreground-muted)]">
+        <p className="text-xs font-medium text-[var(--color-text-muted)]">
           Note: Reflects certified DOL LCA disclosures in this database (FY 2026 includes filings through Q3).
         </p>
       </div>

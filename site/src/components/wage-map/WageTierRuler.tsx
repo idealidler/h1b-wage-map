@@ -1,6 +1,5 @@
 "use client";
 
-import { COLORS } from "./types";
 import type { WageThresholds } from "@/lib/soc";
 
 interface WageTierRulerProps {
@@ -35,6 +34,10 @@ export default function WageTierRuler({
   const p2 = toPct(l2);
   const p3 = toPct(l3);
   const p4 = toPct(l4);
+  const l1Width = p2 - p1;
+  const l2Width = p3 - p2;
+  const l3Width = p4 - p3;
+  const l4Width = 100 - p4;
   const markerPct = salary > 0 ? toPct(salary) : null;
   const isClampedLow = salary > 0 && salary < minVal;
   const isClampedHigh = salary > maxVal;
@@ -42,16 +45,16 @@ export default function WageTierRuler({
   return (
     <div className="space-y-1.5">
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-        <span className="font-semibold text-[var(--foreground-secondary)]">
+        <span className="font-semibold text-[var(--color-text-secondary)]">
           {label}
           {projected && (
-            <span className="ml-1.5 rounded bg-[var(--brand-primary-muted)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--brand-primary)]">
+            <span className="badge badge-primary ml-1.5">
               Modeled
             </span>
           )}
         </span>
         {salary > 0 && (
-          <span className="font-mono text-xs font-semibold text-[var(--foreground)] tabular-nums">
+          <span className="text-xs font-semibold text-[var(--color-text-primary)] tabular-nums">
             Your pay: ${salary.toLocaleString()}
           </span>
         )}
@@ -59,45 +62,55 @@ export default function WageTierRuler({
 
       {/* Ruler track */}
       <div
-        className="relative pt-3 pb-5"
+        className="relative pt-2.5 pb-6"
         role="img"
         aria-label={`${label}: Level I $${l1.toLocaleString()}, Level II $${l2.toLocaleString()}, Level III $${l3.toLocaleString()}, Level IV $${l4.toLocaleString()}${
           salary > 0 ? `. Your salary $${salary.toLocaleString()}.` : ""
         }`}
       >
-        <div className="relative flex h-2.5 w-full overflow-hidden rounded-full bg-slate-200">
+        <div className="relative flex h-5 w-full overflow-hidden rounded-full bg-[var(--color-bg-subtle)]">
           <div
-            className="h-full"
-            style={{ width: `${p1}%`, backgroundColor: COLORS.BELOW_L1 }}
-          />
+            className="flex h-full items-center justify-center text-xs font-semibold text-[var(--color-wage-below-text)]"
+            style={{ width: `${p1}%`, backgroundColor: "var(--color-wage-below-fill)" }}
+          >
+            {p1 >= 10 && <span className="hidden sm:inline leading-none">&lt;L1</span>}
+          </div>
           <div
-            className="h-full"
-            style={{ width: `${p2 - p1}%`, backgroundColor: COLORS.L1 }}
-          />
+            className="flex h-full items-center justify-center text-xs font-semibold text-white"
+            style={{ width: `${l1Width}%`, backgroundColor: "var(--color-wage-l1-badge-bg)" }}
+          >
+            {l1Width >= 9 && <span className="hidden sm:inline leading-none">L1</span>}
+          </div>
           <div
-            className="h-full"
-            style={{ width: `${p3 - p2}%`, backgroundColor: COLORS.L2 }}
-          />
+            className="flex h-full items-center justify-center text-xs font-semibold text-[var(--color-wage-l2-badge-text)]"
+            style={{ width: `${l2Width}%`, backgroundColor: "var(--color-wage-l2-badge-bg)" }}
+          >
+            {l2Width >= 9 && <span className="hidden sm:inline leading-none">L2</span>}
+          </div>
           <div
-            className="h-full"
-            style={{ width: `${p4 - p3}%`, backgroundColor: COLORS.L3 }}
-          />
+            className="flex h-full items-center justify-center text-xs font-semibold text-white"
+            style={{ width: `${l3Width}%`, backgroundColor: "var(--color-wage-l3-badge-bg)" }}
+          >
+            {l3Width >= 9 && <span className="hidden sm:inline leading-none">L3</span>}
+          </div>
           <div
-            className="h-full flex-1"
-            style={{ backgroundColor: COLORS.L4 }}
-          />
+            className="flex h-full flex-1 items-center justify-center text-xs font-semibold text-white"
+            style={{ backgroundColor: "var(--color-wage-l4-badge-bg)" }}
+          >
+            {l4Width >= 9 && <span className="hidden sm:inline leading-none">L4</span>}
+          </div>
         </div>
 
         {/* Threshold tick marks & labels (collapse flat identical wages into a single badge) */}
         {l1 === l4 ? (
           <div
-            className="pointer-events-none absolute top-3 -translate-x-1/2 flex flex-col items-center"
+            className="pointer-events-none absolute top-2.5 -translate-x-1/2 flex flex-col items-center"
             style={{ left: "50%" }}
           >
-            <span className="h-2.5 w-[1.5px] bg-white/90" aria-hidden="true" />
-            <span className="mt-1.5 font-mono text-[11px] font-semibold text-[var(--foreground-muted)] whitespace-nowrap tabular-nums">
+            <span className="h-5 w-[1.5px] bg-[var(--color-bg-surface)]/90" aria-hidden="true" />
+            <span className="mt-1 text-xs font-semibold text-[var(--color-text-muted-strong)] whitespace-nowrap tabular-nums">
               L1–L4
-              <span className="text-[10px] font-medium ml-1">
+              <span className="font-medium ml-1">
                 ${Math.round(l1 / 1000)}k
               </span>
             </span>
@@ -113,13 +126,13 @@ export default function WageTierRuler({
           ).map((tick) => (
             <div
               key={tick.key}
-              className="pointer-events-none absolute top-3 -translate-x-1/2 flex flex-col items-center"
+              className="pointer-events-none absolute top-2.5 -translate-x-1/2 flex flex-col items-center"
               style={{ left: `${tick.pct}%` }}
             >
-              <span className="h-2.5 w-[1.5px] bg-white/90" aria-hidden="true" />
-              <span className="mt-1.5 font-mono text-[11px] font-semibold text-[var(--foreground-muted)] whitespace-nowrap tabular-nums">
+              <span className="h-5 w-[1.5px] bg-[var(--color-bg-surface)]/90" aria-hidden="true" />
+              <span className="mt-1 text-xs font-semibold text-[var(--color-text-muted-strong)] whitespace-nowrap tabular-nums">
                 {tick.key}
-                <span className="hidden sm:inline text-[10px] font-medium ml-0.5">
+                <span className="hidden sm:inline font-medium ml-0.5">
                   ${Math.round(tick.val / 1000)}k
                 </span>
               </span>
@@ -134,7 +147,7 @@ export default function WageTierRuler({
             style={{ left: `${markerPct}%` }}
           >
             <span
-              className="flex h-6 w-1.5 items-center justify-center rounded-full bg-[var(--foreground)] ring-2 ring-white shadow-sm"
+              className="flex h-8 w-1.5 items-center justify-center rounded-full bg-[var(--color-text-primary)] ring-2 ring-[var(--color-bg-surface)] shadow-[var(--shadow-sm)]"
               title={`Your salary: $${salary.toLocaleString()}${
                 isClampedLow ? " (below displayed range)" : isClampedHigh ? " (above displayed range)" : ""
               }`}

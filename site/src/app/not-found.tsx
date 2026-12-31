@@ -16,23 +16,23 @@ export default function NotFound() {
       <Navbar />
       <div className="max-w-xl mx-auto px-4 py-20 flex-grow flex items-center justify-center w-full">
         <div className="w-full card-container p-8 text-center">
-          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-[var(--brand-primary-muted)] text-[var(--brand-primary)]">
+          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl border border-brand-primary-border bg-brand-primary-muted text-brand-primary">
             <MapPin className="h-6 w-6" aria-hidden="true" />
           </div>
-          <p className="text-xs font-semibold text-[var(--brand-primary)]">404</p>
-          <h1 className="mt-1 text-2xl font-bold text-[var(--foreground)]">Page not found</h1>
-          <p className="mt-2 text-sm text-[var(--foreground-muted)] leading-relaxed">
+          <p className="type-eyebrow">404</p>
+          <h1 className="mt-1 type-h2">Page not found</h1>
+          <p className="mt-2 type-body-sm text-text-muted leading-relaxed">
             This page does not exist or may have moved. Use the links below to find county wage thresholds, look up employer filings, or browse guides.
           </p>
           <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
-            <Link href="/" prefetch={false} className="btn-primary text-sm">
+            <Link href="/" prefetch={false} className="btn-primary">
               Open Wage Map
             </Link>
-            <Link href="/employers" prefetch={false} className="btn-secondary text-sm">
+            <Link href="/employers" prefetch={false} className="btn-secondary">
               Employer SOC Lookup
             </Link>
           </div>
-          <div className="mt-6 border-t border-[var(--border-subtle)] pt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs font-semibold text-[var(--brand-primary)]">
+          <div className="mt-6 border-t border-border pt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 type-caption font-semibold text-brand-primary">
             <Link href="/states" prefetch={false} className="hover:underline">Wages by State</Link>
             <Link href="/soc" prefetch={false} className="hover:underline">Top 50 SOC Codes</Link>
             <Link href="/wage-levels-explained" prefetch={false} className="hover:underline">Wage Levels 1–4 Guide</Link>
