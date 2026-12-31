@@ -54,7 +54,7 @@ To render 3,100+ counties smoothly:
 * **Frontend:** Next.js 16 (App Router, Server + Client Components), TypeScript, Tailwind CSS
 * **Maps:** Mapbox GL JS (`react-map-gl`), Turf.js (Geospatial analysis)
 * **Data Pipeline:** Python (Pandas) for ETL, Static JSON Sharding
-* **Infrastructure:** Vercel (Edge Network)
+* **Infrastructure:** Cloudflare Workers (Static Assets)
 
 ---
 

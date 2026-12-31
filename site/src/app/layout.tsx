@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Script from "next/script";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import { Analytics } from "@vercel/analytics/react";
 import WageRuleAnnouncementModal from "@/components/WageRuleAnnouncementModal";
 import { normalizeCfWebAnalyticsToken, normalizeGaMeasurementId } from "@/lib/analytics";
 import { DEFAULT_OG_IMAGE, SITE_NAME, SITE_URL } from "@/lib/seoMetadata";
@@ -87,7 +86,6 @@ export default function RootLayout({
 
   const gaMeasurementId = normalizeGaMeasurementId(process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID);
   const cfWebAnalyticsToken = normalizeCfWebAnalyticsToken(process.env.NEXT_PUBLIC_CF_WEB_ANALYTICS_TOKEN);
-  const enableVercelAnalytics = process.env.NEXT_OUTPUT !== "export" && !cfWebAnalyticsToken;
 
   return (
     <html lang="en">
@@ -124,7 +122,6 @@ gtag('config', '${gaMeasurementId}', { send_page_view: true });`}
             data-cf-beacon={JSON.stringify({ token: cfWebAnalyticsToken, spa: false })}
           />
         ) : null}
-        {enableVercelAnalytics ? <Analytics /> : null}
       </body>
     </html>
   );
