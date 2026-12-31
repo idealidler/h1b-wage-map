@@ -378,6 +378,7 @@ export default function WageWorkspace() {
     setSelectedSoc(DEFAULT_SOC_CODE);
     setJobTitle(DEFAULT_JOB_TITLE);
     setNeedsTitleResolve(false);
+    setPayPeriod("annual");
     setSalary(DEFAULT_SALARY);
     setHourlyDraft((DEFAULT_SALARY / HOURS_PER_YEAR).toFixed(2));
     setSelectedState("");

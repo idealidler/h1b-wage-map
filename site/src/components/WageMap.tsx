@@ -1060,7 +1060,7 @@ export default function WageMap({
                 type="fill"
                 paint={{
                   "fill-color": fillColorExpression,
-                  "fill-opacity": ["case", ["boolean", ["feature-state", "hover"], false], 1, 0.85],
+                  "fill-opacity": 0.85,
                 }}
               />
               <Layer
@@ -1132,12 +1132,16 @@ export default function WageMap({
               </span>
               <span className="shrink-0 rounded bg-[var(--background-alt)] px-1.5 py-0.5 font-mono text-[11px] font-bold text-[var(--foreground)]">
                 {isEstimatedOnlyMode
-                  ? selectedCountyProjectedLevel > 0
-                    ? `Est. L${selectedCountyProjectedLevel}`
-                    : "<L1"
-                  : selectedCountyLevel > 0
-                    ? `L${selectedCountyLevel}`
-                    : "<L1"}
+                  ? !selectedHasValidProjected
+                    ? "No data"
+                    : selectedCountyProjectedLevel > 0
+                      ? `Est. L${selectedCountyProjectedLevel}`
+                      : "<L1"
+                  : !selectedHasValidWages
+                    ? "No data"
+                    : selectedCountyLevel > 0
+                      ? `L${selectedCountyLevel}`
+                      : "<L1"}
               </span>
             </div>
             <button

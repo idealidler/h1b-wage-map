@@ -48,10 +48,15 @@ export default function SortableTableControls({
   const [sortKey, setSortKey] = useState(defaultKey);
   const [sortDir, setSortDir] = useState<SortDirection>(defaultDir);
   const sortKeyRef = useRef(sortKey);
+  const columnsRef = useRef(columns);
 
   useEffect(() => {
     sortKeyRef.current = sortKey;
   }, [sortKey]);
+
+  useEffect(() => {
+    columnsRef.current = columns;
+  }, [columns]);
 
   const handleSort = (col: SortColumnOption) => {
     if (sortKeyRef.current === col.key) {
@@ -120,7 +125,7 @@ export default function SortableTableControls({
 
     const toggleSortForHeader = (th: HTMLTableCellElement | null) => {
       if (!th) return;
-      const col = columns.find((item) => item.key === th.dataset.sortCol);
+      const col = columnsRef.current.find((item) => item.key === th.dataset.sortCol);
       if (!col) return;
       if (sortKeyRef.current === col.key) {
         setSortDir((prev) => (prev === "asc" ? "desc" : "asc"));
@@ -155,7 +160,7 @@ export default function SortableTableControls({
         th.removeAttribute("role");
       });
     };
-  }, [columns, tableId]);
+  }, [tableId]);
 
   return (
     <div

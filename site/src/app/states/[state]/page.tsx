@@ -6,7 +6,7 @@ import Navbar from "@/components/Navbar";
 import SiteFooter from "@/components/SiteFooter";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import TableSearchFilter from "@/components/TableSearchFilter";
-import SortableTableControls from "@/components/SortableTable";
+import SortableTableControls, { type SortColumnOption } from "@/components/SortableTable";
 import {
   ALL_STATE_CODES,
   US_STATE_NAMES,
@@ -19,6 +19,15 @@ import { getCitiesForState, getPeerStates } from "@/lib/seoContent";
 import { buildBreadcrumbJsonLd, buildDatasetJsonLd } from "@/lib/seoSchemas";
 
 export const dynamicParams = false;
+
+const COUNTY_SORT_COLUMNS: SortColumnOption[] = [
+  { key: "name", label: "County", type: "text", defaultDir: "asc" },
+  { key: "l1", label: "L1", type: "number", defaultDir: "desc" },
+  { key: "l2", label: "L2 (26–27)", type: "number", defaultDir: "desc" },
+  { key: "projl2", label: "Est. 27 L2", type: "number", defaultDir: "desc" },
+  { key: "l3", label: "L3", type: "number", defaultDir: "desc" },
+  { key: "l4", label: "L4", type: "number", defaultDir: "desc" },
+];
 
 export function generateStaticParams() {
   return ALL_STATE_CODES.map((code) => ({ state: code.toLowerCase() }));
@@ -236,18 +245,12 @@ export default async function StateWagePage({
           />
 
           <SortableTableControls
+            key={code}
             tableId="state-counties-table"
             ariaLabel={`Sort ${stateName} counties table`}
             defaultKey="l2"
             defaultDir="desc"
-            columns={[
-              { key: "name", label: "County", type: "text", defaultDir: "asc" },
-              { key: "l1", label: "L1", type: "number", defaultDir: "desc" },
-              { key: "l2", label: "L2 (26–27)", type: "number", defaultDir: "desc" },
-              { key: "projl2", label: "Est. 27 L2", type: "number", defaultDir: "desc" },
-              { key: "l3", label: "L3", type: "number", defaultDir: "desc" },
-              { key: "l4", label: "L4", type: "number", defaultDir: "desc" },
-            ]}
+            columns={COUNTY_SORT_COLUMNS}
           />
 
           <p className="text-[11px] font-medium text-[var(--foreground-muted)] sm:hidden">

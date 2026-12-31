@@ -130,8 +130,10 @@ export default function LcaSearch({
 
   const searchContainerRef = useRef<HTMLDivElement>(null);
   const trendDropdownRef = useRef<HTMLDivElement>(null);
+  const trendDropdownTriggerRef = useRef<HTMLButtonElement>(null);
   const trendChartRef = useRef<HTMLDivElement>(null);
   const companyInputRef = useRef<HTMLInputElement>(null);
+  const isTrendDropdownOpenRef = useRef(isTrendDropdownOpen);
   const inFlightShardRef = useRef<{ key: string; controller: AbortController } | null>(null);
   const urlHydratedRef = useRef(false);
   const lastWrittenQueryRef = useRef<string | null>(null);
@@ -146,6 +148,10 @@ export default function LcaSearch({
   useEffect(() => {
     loadedShardsRef.current = loadedShards;
   }, [loadedShards]);
+
+  useEffect(() => {
+    isTrendDropdownOpenRef.current = isTrendDropdownOpen;
+  }, [isTrendDropdownOpen]);
 
   const debouncedCompanySearch = useDebounce(companySearch, 200);
   const normalizedCompanySearch = companySearch.trim();
@@ -173,7 +179,10 @@ export default function LcaSearch({
     }
     function handleEscape(event: KeyboardEvent) {
       if (event.key === "Escape") {
-        setIsTrendDropdownOpen(false);
+        if (isTrendDropdownOpenRef.current) {
+          setIsTrendDropdownOpen(false);
+          trendDropdownTriggerRef.current?.focus();
+        }
         setHoveredTrendYear(null);
         setPinnedTrendYear(null);
       }
@@ -572,6 +581,7 @@ export default function LcaSearch({
     setDeepLinkNotice(null);
     setExpandedJob(null);
     setTitleSearch("");
+    setSortMode("filings");
     setSelectedYears([]);
     resetTrendState();
     setCompanySearch("");
@@ -583,6 +593,7 @@ export default function LcaSearch({
     setPendingCompany(null);
     setDeepLinkNotice(null);
     setTitleSearch("");
+    setSortMode("filings");
     setSelectedYears([]);
     resetTrendState();
     setExpandedJob(null);
@@ -874,6 +885,7 @@ export default function LcaSearch({
                 dropdownOpen={isTrendDropdownOpen}
                 onToggleDropdown={setIsTrendDropdownOpen}
                 dropdownRef={trendDropdownRef}
+                dropdownTriggerRef={trendDropdownTriggerRef}
                 chartRef={trendChartRef}
                 isYearFiltered={selectedYears.length > 0}
               />

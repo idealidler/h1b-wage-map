@@ -47,12 +47,30 @@ export default function Navbar() {
   const [browseMenuOpen, setBrowseMenuOpen] = useState(false);
   const navRef = useRef<HTMLElement>(null);
   const browseRef = useRef<HTMLDivElement>(null);
+  const browseTriggerRef = useRef<HTMLButtonElement>(null);
+  const mobileMenuTriggerRef = useRef<HTMLButtonElement>(null);
+  const browseMenuOpenRef = useRef(browseMenuOpen);
+  const mobileMenuOpenRef = useRef(mobileMenuOpen);
+
+  useEffect(() => {
+    browseMenuOpenRef.current = browseMenuOpen;
+  }, [browseMenuOpen]);
+
+  useEffect(() => {
+    mobileMenuOpenRef.current = mobileMenuOpen;
+  }, [mobileMenuOpen]);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
-        setMobileMenuOpen(false);
-        setBrowseMenuOpen(false);
+        if (browseMenuOpenRef.current) {
+          setBrowseMenuOpen(false);
+          browseTriggerRef.current?.focus();
+        }
+        if (mobileMenuOpenRef.current) {
+          setMobileMenuOpen(false);
+          mobileMenuTriggerRef.current?.focus();
+        }
       }
     };
     const handleClickOutside = (event: PointerEvent) => {
@@ -156,6 +174,7 @@ export default function Navbar() {
           {/* Directories Dropdown */}
           <div ref={browseRef} className="relative">
             <button
+              ref={browseTriggerRef}
               type="button"
               aria-expanded={browseMenuOpen}
               aria-controls="desktop-browse-menu"
@@ -202,12 +221,13 @@ export default function Navbar() {
                   {browseItems.map((item) => {
                     const Icon = item.icon;
                     const active = pathname === item.path || pathname.startsWith(`${item.path}/`);
+                    const isExact = pathname === item.path;
                     return (
                       <Link
                         key={item.path}
                         href={item.path}
                         prefetch={false}
-                        aria-current={active ? "page" : undefined}
+                        aria-current={isExact ? "page" : undefined}
                         onClick={() => setBrowseMenuOpen(false)}
                         className={`flex items-start gap-3 rounded-lg px-3 py-2.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)] ${
                           active
@@ -309,6 +329,7 @@ export default function Navbar() {
             </Link>
           )}
           <button
+            ref={mobileMenuTriggerRef}
             type="button"
             onClick={() => setMobileMenuOpen((prev) => !prev)}
             aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
@@ -365,12 +386,13 @@ export default function Navbar() {
                 {browseItems.map((item) => {
                   const Icon = item.icon;
                   const active = pathname === item.path || pathname.startsWith(`${item.path}/`);
+                  const isExact = pathname === item.path;
                   return (
                     <Link
                       key={item.path}
                       href={item.path}
                       prefetch={false}
-                      aria-current={active ? "page" : undefined}
+                      aria-current={isExact ? "page" : undefined}
                       onClick={() => setMobileMenuOpen(false)}
                       className={`flex min-h-[44px] items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-medium transition-colors ${
                         active

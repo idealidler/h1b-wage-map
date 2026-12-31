@@ -119,7 +119,7 @@ export default function EmployersPage() {
           __html: JSON.stringify([
             buildBreadcrumbJsonLd([
               { name: "Home", path: "/" },
-              { name: "Employer LCA & SOC Lookup", path: "/employers" },
+              { name: "Employer SOC Lookup", path: "/employers" },
             ]),
             buildDatasetJsonLd({
               name: "DOL Certified H-1B LCA Disclosure Filings (FY 2022–2026 Q3)",

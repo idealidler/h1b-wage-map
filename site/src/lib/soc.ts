@@ -493,7 +493,12 @@ export interface CountyCompareCsvRow {
 }
 
 function escapeCsvCell(value: string | number | null | undefined): string {
-  const str = value == null ? "" : String(value);
+  if (value == null) return "";
+  const raw = String(value);
+  const needsFormulaGuard =
+    typeof value === "string" &&
+    (/^[=+\-@\t\r]/.test(raw) || /^[=+\-@]/.test(raw.trimStart()));
+  const str = needsFormulaGuard ? `'${raw}` : raw;
   if (/[",\n\r]/.test(str)) {
     return `"${str.replace(/"/g, '""')}"`;
   }

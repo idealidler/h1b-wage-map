@@ -8,7 +8,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = "https://www.wagelevelh1b.com";
 
   const staticRoutes: MetadataRoute.Sitemap = [
-    { url: `${baseUrl}/`, lastModified: SITEMAP_LASTMOD.home, changeFrequency: "weekly", priority: 1 },
+    { url: baseUrl, lastModified: SITEMAP_LASTMOD.home, changeFrequency: "weekly", priority: 1 },
     { url: `${baseUrl}/wage-levels-explained`, lastModified: SITEMAP_LASTMOD.wageLevelsExplained, changeFrequency: "monthly", priority: 0.9 },
     { url: `${baseUrl}/wage-rule-2027`, lastModified: SITEMAP_LASTMOD.wageRule2027, changeFrequency: "monthly", priority: 0.9 },
     { url: `${baseUrl}/employers`, lastModified: SITEMAP_LASTMOD.employers, changeFrequency: "monthly", priority: 0.9 },

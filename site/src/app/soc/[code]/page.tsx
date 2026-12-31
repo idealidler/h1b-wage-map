@@ -6,13 +6,22 @@ import Navbar from "@/components/Navbar";
 import SiteFooter from "@/components/SiteFooter";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import TableSearchFilter from "@/components/TableSearchFilter";
-import SortableTableControls from "@/components/SortableTable";
+import SortableTableControls, { type SortColumnOption } from "@/components/SortableTable";
 import { TOP_SOCS, US_STATE_NAMES, getSocPageData } from "@/lib/seoData";
 import { buildPageMetadata, buildSocMeta } from "@/lib/seoMetadata";
 import { SOC_ROLE_ALIASES, TOP_CITIES, TOP_H1B_STATES } from "@/lib/seoContent";
 import { buildBreadcrumbJsonLd, buildDatasetJsonLd } from "@/lib/seoSchemas";
 
 export const dynamicParams = false;
+
+const SOC_STATE_SORT_COLUMNS: SortColumnOption[] = [
+  { key: "name", label: "State", type: "text", defaultDir: "asc" },
+  { key: "l1", label: "L1", type: "number", defaultDir: "desc" },
+  { key: "l2", label: "L2 (26–27)", type: "number", defaultDir: "desc" },
+  { key: "projl2", label: "Est. 27 L2", type: "number", defaultDir: "desc" },
+  { key: "l3", label: "L3", type: "number", defaultDir: "desc" },
+  { key: "l4", label: "L4", type: "number", defaultDir: "desc" },
+];
 
 export function generateStaticParams() {
   return TOP_SOCS.map((item) => ({ code: item.soc }));
@@ -200,18 +209,12 @@ export default async function SocDetailPage({
             emptyMessage="No matching state or county found."
           />
           <SortableTableControls
+            key={data.soc}
             tableId="soc-states-table"
             ariaLabel={`Sort states table for SOC ${data.soc}`}
             defaultKey="l2"
             defaultDir="desc"
-            columns={[
-              { key: "name", label: "State", type: "text", defaultDir: "asc" },
-              { key: "l1", label: "L1", type: "number", defaultDir: "desc" },
-              { key: "l2", label: "L2 (26–27)", type: "number", defaultDir: "desc" },
-              { key: "projl2", label: "Est. 27 L2", type: "number", defaultDir: "desc" },
-              { key: "l3", label: "L3", type: "number", defaultDir: "desc" },
-              { key: "l4", label: "L4", type: "number", defaultDir: "desc" },
-            ]}
+            columns={SOC_STATE_SORT_COLUMNS}
           />
           <p className="text-[11px] font-medium text-[var(--foreground-muted)] sm:hidden">
             Scroll sideways to see all wage levels and highest county

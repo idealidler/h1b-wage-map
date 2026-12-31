@@ -159,6 +159,46 @@ describe("SOC and wage helpers", () => {
     assert.ok(lines[1].includes("186289,225355,264421,303487"));
   });
 
+  it("neutralizes CSV formula-injection prefixes without altering numeric cells", () => {
+    const csv = buildCountyCompareCsv([
+      {
+        socCode: "15-1252.00",
+        jobTitle: "=CMD|' /C calc'!A0",
+        salary: 120000,
+        fips: "+06085",
+        county: "-Santa Clara",
+        state: "@CA",
+        current: { l1: 100000, l2: 120000, l3: 140000, l4: 160000 },
+        projected: null,
+        currentLevel: 2,
+        projectedLevel: 0,
+      },
+      {
+        socCode: "\t=1+1",
+        jobTitle: "\r+SUM(A1)",
+        salary: 150000,
+        fips: "  =2+2",
+        county: "King County",
+        state: "WA",
+        current: null,
+        projected: null,
+        currentLevel: 0,
+        projectedLevel: 0,
+      },
+    ]);
+    const lines = csv.split("\n");
+    assert.ok(lines[1].includes("'=CMD|' /C calc'!A0"));
+    assert.ok(lines[1].includes(",120000,"));
+    assert.ok(lines[1].includes("'+06085"));
+    assert.ok(lines[1].includes("'-Santa Clara"));
+    assert.ok(lines[1].includes("'@CA"));
+    assert.ok(lines[1].includes(",100000,120000,140000,160000,"));
+    const secondRow = lines.slice(2).join("\n");
+    assert.ok(secondRow.includes("'\t=1+1"));
+    assert.ok(secondRow.includes("\"'\r+SUM(A1)\""));
+    assert.ok(secondRow.includes("'  =2+2"));
+  });
+
   it("computes highest matching OEWS wage level", () => {
     const thresholds = { l1: 80000, l2: 100000, l3: 120000, l4: 145000 };
     assert.equal(getWageLevel(0, thresholds), 0);

@@ -5,6 +5,7 @@ import { ChevronDown, Download, Loader2, Pin, Scale, Trash2, X } from "lucide-re
 import {
   buildCountyCompareCsv,
   findCountyWagesByFips,
+  getBaseSocCode,
   getLowestQualifyingTier,
   getNextWageTierDelta,
   getWageLevel,
@@ -127,11 +128,11 @@ export default function CountyCompareTray({
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = `h1b-wage-compare-${socCode.replace(/[^0-9-]/g, "")}.csv`;
+    link.download = `h1b-wage-compare-${getBaseSocCode(socCode).replace(/[^0-9-]/g, "")}.csv`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
-    URL.revokeObjectURL(url);
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     trackEvent("compare_csv_exported", {
       soc_code: socCode,
       pinned_count: entries.length,

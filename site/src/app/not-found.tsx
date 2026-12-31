@@ -6,7 +6,8 @@ import SiteFooter from "@/components/SiteFooter";
 
 export const metadata: Metadata = {
   title: "Page Not Found",
-  robots: { index: false, follow: false },
+  robots: null,
+  alternates: { canonical: null },
 };
 
 export default function NotFound() {

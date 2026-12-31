@@ -83,7 +83,7 @@ export default function WageLevelsExplainedPage() {
 
       <div className="max-w-5xl mx-auto w-full px-4 sm:px-6 py-8 sm:py-10 flex-grow flex flex-col gap-8">
         <header className="border-b border-[var(--border-subtle)] pb-6 space-y-4">
-          <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Wage Levels 1–4 Guide" }]} />
+          <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "H-1B Wage Levels 1–4 Guide" }]} />
           <div className="flex items-center gap-2 text-xs font-semibold text-[var(--brand-primary)]">
             <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
             Evergreen guide · OFLC 2026–27 &amp; Feb 9, 2027 rule
