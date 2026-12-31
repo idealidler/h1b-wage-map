@@ -241,6 +241,7 @@ export default function WageMap({
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const lastZoomedFipsRef = useRef<string>("");
   const lastZoomedStateRef = useRef<string>("");
+  const activeBaseSocRef = useRef<string>("");
 
   const [geoJson, setGeoJson] = useState<GeoJSON.FeatureCollection | null>(null);
   const [wageMapData, setWageMapData] = useState<Record<string, WageData>>({});
@@ -308,6 +309,25 @@ export default function WageMap({
 
   const debouncedSalary = useDebounce(userSalary, 150);
   const baseSocCode = getBaseSocCode(socCode);
+
+  useEffect(() => {
+    activeBaseSocRef.current = baseSocCode;
+  }, [baseSocCode]);
+
+  // Clear local popup/zoom state whenever parent clears controlled county/state (e.g. Reset benchmark or browser Back)
+  useEffect(() => {
+    if (controlledFips === undefined || controlledFips) return;
+    lastZoomedFipsRef.current = "";
+    const timer = window.setTimeout(() => {
+      setSelectedInfo(null);
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [controlledFips]);
+
+  useEffect(() => {
+    if (controlledState === undefined || controlledState) return;
+    lastZoomedStateRef.current = "";
+  }, [controlledState]);
 
   useEffect(() => {
     if (isMapNearViewport) return;
@@ -419,7 +439,7 @@ export default function WageMap({
         if (isMounted) {
           setLoadError("geometry");
           setStatus("error");
-          trackEvent("map_load_error", { error_type: "geometry", soc_code: baseSocCode });
+          trackEvent("map_load_error", { error_type: "geometry", soc_code: activeBaseSocRef.current });
         }
       });
     return () => {
@@ -432,18 +452,26 @@ export default function WageMap({
       if (!soc || projectedLoadedForSoc === soc) return;
       const cached = projectedDataCache.get(soc);
       if (cached) {
-        setProjectedMapData(cached);
-        setProjectedLoadedForSoc(soc);
+        if (activeBaseSocRef.current === soc) {
+          setProjectedMapData(cached);
+          setProjectedLoadedForSoc(soc);
+        }
         return;
       }
       setIsProjectedLoading(true);
       void loadProjectedWageData(soc)
         .then((data) => {
-          setProjectedMapData(data);
-          setProjectedLoadedForSoc(soc);
+          // Ignore stale responses if the user switched SOC codes while fetching
+          if (activeBaseSocRef.current !== soc) return;
+          if (Object.keys(data).length > 0) {
+            setProjectedMapData(data);
+            setProjectedLoadedForSoc(soc);
+          }
         })
         .finally(() => {
-          setIsProjectedLoading(false);
+          if (activeBaseSocRef.current === soc) {
+            setIsProjectedLoading(false);
+          }
         });
     },
     [projectedLoadedForSoc]
@@ -641,7 +669,8 @@ export default function WageMap({
   }, [geoData, handleJumpToCounty, handleJumpToState, isMapLoaded, selectedCountyFips, selectedState, status]);
 
   const liveSelectedCountyProps = useMemo<WageFeatureProperties | null>(() => {
-    if (selectedCountyFips && Object.keys(wageMapData).length > 0) {
+    if (!selectedCountyFips) return null;
+    if (Object.keys(wageMapData).length > 0) {
       const fresh = findCountyWagesByFips(wageMapData, selectedCountyFips);
       const freshProjected = hasProjectedDataset
         ? findCountyWagesByFips(projectedMapData, selectedCountyFips)
@@ -947,7 +976,8 @@ export default function WageMap({
               if (selectedInfo || isCompactMobile) return;
               const { features, lngLat } = event;
               const f = features && features[0];
-              if (f && f.properties?.l1) {
+              const hasValue = activeMapMode === "projected2027" ? f?.properties?.p1 || f?.properties?.l1 : f?.properties?.l1;
+              if (f && hasValue) {
                 setHoverInfo({
                   longitude: lngLat.lng,
                   latitude: lngLat.lat,

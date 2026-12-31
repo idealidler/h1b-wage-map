@@ -90,18 +90,18 @@ const nextConfig: NextConfig = {
             },
             {
               // Generated employer reference data updates quarterly when new DOL LCA data arrives
-              // and is cache-busted with ?v=LCA_DATA_VERSION.
+              // and is cache-busted with ?v=LCA_DATA_VERSION (mirrors public/_headers).
               source: "/db/:path*",
               headers: [
                 {
                   key: "Cache-Control",
-                  value: "public, max-age=86400, stale-while-revalidate=604800",
+                  value: "public, max-age=31536000, immutable",
                 },
               ],
             },
             {
               // Small reference files are replaced by new names when data changes.
-              source: "/:path*(soc_data|soc_search_index|counties|job-index).json",
+              source: "/:path*(soc_data|soc_search_index|counties).json",
               headers: [
                 {
                   key: "Cache-Control",

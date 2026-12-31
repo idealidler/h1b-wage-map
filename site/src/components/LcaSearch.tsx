@@ -21,9 +21,9 @@ import {
   type EmployerSocOption,
   type ScopedSocOption,
   foldToAsciiUpper,
-  formatSocCode,
   getEmployerShardKey,
   getEmployerYearlyTrend,
+  resolveMapSocCode,
   scopeEmployerSocOption,
 } from "@/lib/soc";
 import EmployerTrendChart from "@/components/lca/EmployerTrendChart";
@@ -80,6 +80,7 @@ export default function LcaSearch({
   const trendDropdownRef = useRef<HTMLDivElement>(null);
   const trendChartRef = useRef<HTMLDivElement>(null);
   const companyInputRef = useRef<HTMLInputElement>(null);
+  const inFlightShardRef = useRef<{ key: string; controller: AbortController } | null>(null);
 
   const debouncedCompanySearch = useDebounce(companySearch, 200);
   const normalizedCompanySearch = companySearch.trim();
@@ -123,6 +124,13 @@ export default function LcaSearch({
   }, [spotlight]);
 
   useEffect(() => {
+    return () => {
+      inFlightShardRef.current?.controller.abort();
+      inFlightShardRef.current = null;
+    };
+  }, []);
+
+  useEffect(() => {
     const query = debouncedCompanySearch.trim();
     if (query.length < 2) {
       const clearTimer = setTimeout(() => {
@@ -134,6 +142,12 @@ export default function LcaSearch({
 
     const key = getEmployerShardKey(query);
     if (loadedShards.has(key)) return;
+    // Keep the existing in-flight request when additional typed characters stay in the same shard
+    if (inFlightShardRef.current?.key === key) return;
+
+    inFlightShardRef.current?.controller.abort();
+    const abortController = new AbortController();
+    inFlightShardRef.current = { key, controller: abortController };
 
     let settled = false;
     const startTimer = setTimeout(() => {
@@ -141,8 +155,6 @@ export default function LcaSearch({
       setLoadingShard(key);
       setCompanyError(null);
     }, 0);
-
-    const abortController = new AbortController();
 
     fetch(`/db/${key}.json?v=${LCA_DATA_VERSION}`, { signal: abortController.signal })
       .then((res) => {
@@ -164,12 +176,14 @@ export default function LcaSearch({
       .finally(() => {
         settled = true;
         clearTimeout(startTimer);
+        if (inFlightShardRef.current?.controller === abortController) {
+          inFlightShardRef.current = null;
+        }
         setLoadingShard((prev) => (prev === key ? null : prev));
       });
 
     return () => {
       clearTimeout(startTimer);
-      abortController.abort();
     };
   }, [debouncedCompanySearch, loadedShards]);
 
@@ -264,8 +278,10 @@ export default function LcaSearch({
   }, [selectedCompany, dataCache, allMatchingTitles, selectedYears]);
 
   const preparedTitles = useMemo(() => {
-    const upperQuery = titleSearch.trim().toUpperCase();
-    const filtered = allMatchingTitles.filter((item) => item.title.includes(upperQuery));
+    const foldedQuery = foldToAsciiUpper(titleSearch);
+    const filtered = foldedQuery
+      ? allMatchingTitles.filter((item) => foldToAsciiUpper(item.title).includes(foldedQuery))
+      : allMatchingTitles;
 
     return [...filtered].sort((a, b) => {
       if (sortMode === "alphabetical") return a.title.localeCompare(b.title);
@@ -348,35 +364,37 @@ export default function LcaSearch({
     } else if (event.key === "ArrowUp") {
       event.preventDefault();
       setActiveCompanyIndex((current) => (current <= 0 ? filteredCompanies.length - 1 : current - 1));
-    } else if (event.key === "Enter" && activeCompanyIndex >= 0) {
+    } else if (event.key === "Enter") {
       event.preventDefault();
-      openCompany(filteredCompanies[activeCompanyIndex].name);
+      const target =
+        activeCompanyIndex >= 0 ? filteredCompanies[activeCompanyIndex] : filteredCompanies[0];
+      if (target) openCompany(target.name);
     } else if (event.key === "Escape") {
       setIsCompanyInputFocused(false);
     }
   };
 
   const goToWageMap = (option: EmployerSocOption) => {
-    const soc = formatSocCode(option.s);
+    const resolved = resolveMapSocCode(option.s);
+    const soc = resolved.mapCode;
     trackEvent("employer_to_map_jump", {
       soc_code: soc,
       from_route: window.location.pathname,
     });
-    onSelectSoc?.(soc, option.t);
 
-    const params = new URLSearchParams(window.location.search);
-    params.set("soc", soc);
-    params.set("title", option.t);
-
-    if (window.location.pathname !== "/") {
-      router.push(`/?${params.toString()}#wage-map-section`);
+    if (onSelectSoc && window.location.pathname === "/") {
+      onSelectSoc(soc, option.t);
+      requestAnimationFrame(() => {
+        document.getElementById("wage-map-section")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
       return;
     }
 
-    router.push(`/?${params.toString()}`, { scroll: false });
-    requestAnimationFrame(() => {
-      document.getElementById("wage-map-section")?.scrollIntoView({ behavior: "smooth", block: "start" });
-    });
+    onSelectSoc?.(soc, option.t);
+    const params = new URLSearchParams(window.location.search);
+    params.set("soc", soc);
+    params.set("title", option.t);
+    router.push(`/?${params.toString()}#wage-map-section`);
   };
 
   const activeYearsLabel = [...selectedYears].sort((a, b) => b - a).join(", ");
@@ -526,7 +544,7 @@ export default function LcaSearch({
                 <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-0.5" aria-hidden="true" />
                 Change company
               </button>
-              <h3 className="truncate text-2xl font-bold tracking-tight text-[var(--foreground)]">{selectedCompany}</h3>
+              <h2 className="truncate text-2xl font-bold tracking-tight text-[var(--foreground)]">{selectedCompany}</h2>
               <p className="mt-1 text-xs font-medium text-[var(--foreground-muted)] sm:text-sm">
                 {companyStats?.totalFilings.toLocaleString()} certified filings &middot; {companyStats?.uniqueRoles.toLocaleString()} job titles &middot; FY {companyStats?.coverageYears}
               </p>
@@ -575,6 +593,7 @@ export default function LcaSearch({
                 onToggleDropdown={setIsTrendDropdownOpen}
                 dropdownRef={trendDropdownRef}
                 chartRef={trendChartRef}
+                isYearFiltered={selectedYears.length > 0}
               />
             )}
           </AnimatePresence>

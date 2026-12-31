@@ -4,6 +4,7 @@ import {
   buildCountyCompareCsv,
   compareWageLevels,
   findCountyWagesByFips,
+  foldToAsciiUpper,
   formatSocCode,
   formatThresholdIncreasePct,
   getBaseSocCode,
@@ -14,7 +15,10 @@ import {
   getWageLevel,
   hasValidWageThresholds,
   hydrateWageMap,
+  isValidSocFormat,
   parseSalaryParam,
+  repairCorruptedSocCode,
+  resolveMapSocCode,
   scopeEmployerSocOption,
   summarizeWageDistribution,
   summarizeWageImpact,
@@ -26,6 +30,46 @@ describe("SOC and wage helpers", () => {
     assert.equal(formatSocCode("15-1252.00"), "15-1252.00");
     assert.equal(formatSocCode(" 15-1299.08 "), "15-1299.08");
     assert.equal(formatSocCode(""), "");
+  });
+
+  it("repairs Excel date-corrupted SOC codes and resolves legacy 2010 / R&D codes", () => {
+    assert.equal(repairCorruptedSocCode("3021-11-01 00:00:00"), "11-3021");
+    assert.equal(repairCorruptedSocCode("2021-11-01 00:00:00"), "11-2021");
+    assert.equal(repairCorruptedSocCode("15-1252.00"), "15-1252.00");
+
+    assert.deepEqual(resolveMapSocCode("3021-11-01 00:00:00"), {
+      displayCode: "11-3021.00",
+      mapCode: "11-3021.00",
+      mappedFromLegacy: false,
+    });
+    assert.deepEqual(resolveMapSocCode("15-1132"), {
+      displayCode: "15-1132.00",
+      mapCode: "15-1252.00",
+      mappedFromLegacy: true,
+    });
+    assert.deepEqual(resolveMapSocCode("15-1199.08"), {
+      displayCode: "15-1199.08",
+      mapCode: "15-2051.01",
+      mappedFromLegacy: true,
+    });
+    assert.deepEqual(resolveMapSocCode("15-1295"), {
+      displayCode: "15-1295.00",
+      mapCode: "15-1252.00",
+      mappedFromLegacy: true,
+    });
+    assert.deepEqual(resolveMapSocCode("15-1252"), {
+      displayCode: "15-1252.00",
+      mapCode: "15-1252.00",
+      mappedFromLegacy: false,
+    });
+
+    assert.equal(isValidSocFormat("15-1252.00"), true);
+    assert.equal(isValidSocFormat("15-1252"), true);
+    assert.equal(isValidSocFormat("INVALID"), false);
+    assert.equal(isValidSocFormat("3021-11-01 00:00:00"), false);
+
+    assert.equal(foldToAsciiUpper("ABIOMED\u00a0INC"), "ABIOMED INC");
+    assert.equal(foldToAsciiUpper("  DATA\u00a0\u00a0SCIENTIST "), "DATA SCIENTIST");
   });
 
   it("extracts base SOC codes", () => {

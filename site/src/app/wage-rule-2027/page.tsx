@@ -62,6 +62,7 @@ export const metadata: Metadata = buildPageMetadata({
   description:
     "New 2027 H-1B wage levels raise cutoffs to 34th–88th percentiles on Feb 9, 2027. See Est. 2027 salary ranges, who is affected & March lottery impact.",
   path: "/wage-rule-2027",
+  type: "article",
 });
 
 interface TierIncreaseStats {

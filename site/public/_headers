@@ -33,9 +33,6 @@
 /counties.json
   Cache-Control: public, max-age=31536000, immutable
 
-/job-index.json
-  Cache-Control: public, max-age=31536000, immutable
-
 # Versioned county geometry
 /county-geometry-v2.geojson
   Cache-Control: public, max-age=31536000, immutable

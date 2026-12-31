@@ -78,20 +78,33 @@ export default function JobSearch({
     return () => window.clearTimeout(syncTimer);
   }, [initialValue]);
 
+  const normalizedQuery = query.trim().toLowerCase();
+  const normalizedDebounced = debouncedQuery.trim().toLowerCase();
+  const isDebouncing = normalizedQuery !== normalizedDebounced;
+
   const filtered = useMemo(() => {
-    if (debouncedQuery.length < 2 || debouncedQuery === initialValue) return [];
-    const lowerQuery = debouncedQuery.toLowerCase();
+    if (normalizedDebounced.length < 2 || debouncedQuery === initialValue) return [];
+    const wordBoundaryRegex = new RegExp(`\\b${normalizedDebounced.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`);
+    const rank = (j: SocSearchEntry): number => {
+      const title = (j.title || "").toLowerCase();
+      const code = (j.code || "").toLowerCase();
+      if (code === normalizedDebounced || title === normalizedDebounced) return 0;
+      if (title.startsWith(normalizedDebounced + " ") || title.startsWith(normalizedDebounced + "s")) return 1;
+      if (title.startsWith(normalizedDebounced)) return 2;
+      if (wordBoundaryRegex.test(title)) return 3;
+      if (code.includes(normalizedDebounced)) return 4;
+      return 5;
+    };
+
     return jobs
-      .filter((j) => (j.title && j.title.toLowerCase().includes(lowerQuery)) || (j.code && j.code.includes(lowerQuery)))
-      .sort((a, b) => {
-        const aStarts = a.title.toLowerCase().startsWith(lowerQuery);
-        const bStarts = b.title.toLowerCase().startsWith(lowerQuery);
-        if (aStarts && !bStarts) return -1;
-        if (!aStarts && bStarts) return 1;
-        return 0;
-      })
+      .filter(
+        (j) =>
+          (j.title && j.title.toLowerCase().includes(normalizedDebounced)) ||
+          (j.code && j.code.includes(normalizedDebounced))
+      )
+      .sort((a, b) => rank(a) - rank(b) || a.title.localeCompare(b.title))
       .slice(0, 15);
-  }, [debouncedQuery, jobs, initialValue]);
+  }, [debouncedQuery, jobs, initialValue, normalizedDebounced]);
 
   useEffect(() => {
     const syncTimer = window.setTimeout(() => {
@@ -220,7 +233,7 @@ export default function JobSearch({
             id={listboxId}
             role="listbox"
             ref={listRef}
-            className="absolute w-full mt-2 bg-white/95 backdrop-blur-xl border border-[var(--border-subtle)] rounded-2xl shadow-lg max-h-[min(320px,38dvh)] overflow-y-auto overscroll-contain z-[100] p-1.5 flex flex-col gap-0.5"
+            className="absolute w-full mt-2 bg-white border border-[var(--border-subtle)] rounded-2xl shadow-xl max-h-[min(320px,38dvh)] overflow-y-auto overscroll-contain z-[100] p-1.5 flex flex-col gap-0.5"
           >
             {loadError ? (
               <li className="px-4 py-5 text-center text-sm text-[var(--foreground-muted)] font-medium">
@@ -232,6 +245,11 @@ export default function JobSearch({
                 >
                   Try again
                 </button>
+              </li>
+            ) : isDebouncing && filtered.length === 0 ? (
+              <li className="flex items-center justify-center gap-2 px-4 py-5 text-sm text-[var(--foreground-muted)] font-medium" role="status">
+                <Loader2 className="h-4 w-4 animate-spin text-[var(--brand-primary)]" aria-hidden="true" />
+                Searching occupations...
               </li>
             ) : filtered.length > 0 ? (
               <>

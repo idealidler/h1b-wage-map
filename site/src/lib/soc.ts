@@ -74,16 +74,122 @@ export interface YearlyTrendPoint {
   filings: number;
 }
 
+/**
+ * Repairs Excel-corrupted SOC date strings (e.g. "3021-11-01 00:00:00" -> "11-3021")
+ * produced when spreadsheet readers auto-parse "11-3021" as a calendar date.
+ */
+export function repairCorruptedSocCode(code: string): string {
+  const trimmed = code.trim();
+  const dateMatch = /^(\d{4})-(\d{2})-01(?:\s+00:00:00(?:\.0+)?)?$/.exec(trimmed);
+  if (dateMatch) {
+    return `${dateMatch[2]}-${dateMatch[1]}`;
+  }
+  return trimmed;
+}
+
+/**
+ * Authoritative BLS 2010 -> 2018 SOC crosswalk (plus DOL R&D/Non-R&D pseudo-codes)
+ * for historical LCA filings that have no direct file in /jobs-2026-27/.
+ * Preserves the original filed code for display while routing map lookups to the valid 2018 code.
+ */
+const LEGACY_SOC_TO_2018: Record<string, string> = {
+  // 2010 O*NET detailed -> 2019/2018 O*NET detailed
+  "15-1199.01": "15-1253.00", // Software QA Engineers and Testers
+  "15-1199.02": "15-1299.08", // Computer Systems Engineers/Architects
+  "15-1199.03": "15-1299.01", // Web Administrators
+  "15-1199.04": "15-1299.02", // Geospatial Information Scientists -> GIS Technologists
+  "15-1199.06": "15-1243.00", // Database Architects
+  "15-1199.07": "15-1243.01", // Data Warehousing Specialists
+  "15-1199.08": "15-2051.01", // Business Intelligence Analysts
+  "15-1199.09": "15-1299.09", // IT Project Managers
+  "15-1199.10": "13-1161.01", // Search Marketing Strategists
+  "29-1069.03": "29-1229.02", // Hospitalists
+  "29-1069.04": "29-1217.00", // Neurologists
+
+  // 2010 6-digit SOC -> 2018 6-digit SOC
+  "15-1111": "15-1221.00", // Computer and Information Research Scientists
+  "15-1121": "15-1211.00", // Computer Systems Analysts
+  "15-1122": "15-1212.00", // Information Security Analysts
+  "15-1131": "15-1251.00", // Computer Programmers
+  "15-1132": "15-1252.00", // Software Developers, Applications
+  "15-1133": "15-1252.00", // Software Developers, Systems Software
+  "15-1134": "15-1254.00", // Web Developers
+  "15-1141": "15-1242.00", // Database Administrators
+  "15-1142": "15-1244.00", // Network and Computer Systems Administrators
+  "15-1143": "15-1241.00", // Computer Network Architects
+  "15-1151": "15-1232.00", // Computer User Support Specialists
+  "15-1152": "15-1231.00", // Computer Network Support Specialists
+  "15-1199": "15-1299.00", // Computer Occupations, All Other
+  "27-3022": "27-3023.00", // Reporters and Correspondents
+  "29-1061": "29-1211.00", // Anesthesiologists
+  "29-1062": "29-1215.00", // Family and General Practitioners
+  "29-1063": "29-1216.00", // Internists, General
+  "29-1065": "29-1221.00", // Pediatricians, General
+  "29-1066": "29-1223.00", // Psychiatrists
+  "29-1067": "29-1249.00", // Surgeons
+  "29-1069": "29-1229.00", // Physicians and Surgeons, All Other
+  "29-1199": "29-1299.00", // Health Diagnosing and Treating Practitioners, All Other
+  "29-9011": "19-5011.00", // Occupational Health and Safety Specialists
+
+  // DOL ACWIA / R&D vs Non-R&D pseudo-codes observed in certified LCA disclosures
+  "15-1034": "15-1252.00", // Software Developers, Applications, Non R&D
+  "15-1217": "15-1211.00", // Computer Systems Analysts, Non R&D
+  "15-1293": "15-1251.00", // Computer Programmers, Non R&D
+  "15-1295": "15-1252.00", // Software Developers, Non R&D
+  "15-1296": "15-1252.00", // Software Developers, R&D
+  "17-2053": "17-2051.00", // Civil Engineers, R&D
+  "17-2074": "17-2071.00", // Electrical Engineers, R&D
+  "17-2076": "17-2072.00", // Electronics Engineers, Except Computer, R&D
+  "17-2143": "17-2141.00", // Mechanical Engineers, Non R&D
+  "17-2144": "17-2141.00", // Mechanical Engineers, R&D
+};
+
+export interface ResolvedMapSoc {
+  displayCode: string;
+  mapCode: string;
+  mappedFromLegacy: boolean;
+}
+
+/**
+ * Repairs Excel-corrupted SOC strings and maps legacy 2010 / R&D pseudo-codes
+ * to their 2018 OEWS equivalent used by /jobs-2026-27/*.json.
+ */
+export function resolveMapSocCode(code: string): ResolvedMapSoc {
+  const repaired = repairCorruptedSocCode(code);
+  const formatted = formatSocCode(repaired);
+  if (!formatted) {
+    return { displayCode: "", mapCode: "", mappedFromLegacy: false };
+  }
+
+  const mappedDetailed = LEGACY_SOC_TO_2018[repaired] ?? LEGACY_SOC_TO_2018[formatted];
+  if (mappedDetailed) {
+    return { displayCode: formatted, mapCode: mappedDetailed, mappedFromLegacy: true };
+  }
+
+  const base = getBaseSocCode(repaired);
+  const mappedBase = LEGACY_SOC_TO_2018[base];
+  if (mappedBase) {
+    return { displayCode: formatted, mapCode: mappedBase, mappedFromLegacy: true };
+  }
+
+  return { displayCode: formatted, mapCode: formatted, mappedFromLegacy: false };
+}
+
+/** Returns true when `code` matches the `XX-XXXX` or `XX-XXXX.XX` SOC format. */
+export function isValidSocFormat(code: string): boolean {
+  return /^\d{2}-\d{4}(?:\.\d{2})?$/.test(code.trim());
+}
+
 /** Normalizes an O*NET / SOC code to include the `.00` suffix when omitted. */
 export function formatSocCode(code: string): string {
-  const trimmed = code.trim();
+  const trimmed = repairCorruptedSocCode(code);
   if (!trimmed) return "";
   return trimmed.includes(".") ? trimmed : `${trimmed}.00`;
 }
 
 /** Extracts the 6-digit base SOC code (e.g. `15-1252` from `15-1252.00`). */
 export function getBaseSocCode(code: string): string {
-  return code.trim().split(".")[0];
+  return repairCorruptedSocCode(code).split(".")[0];
 }
 
 /** Parses a salary URL parameter, rejecting negative or invalid numbers. */
@@ -95,7 +201,7 @@ export function parseSalaryParam(raw: string | null | undefined): number | null 
   return parsed;
 }
 
-/** Folds Unicode diacritics and common UTF-8/Latin-1 mojibake prefixes to ASCII letters. */
+/** Folds Unicode diacritics, non-breaking spaces, and common UTF-8/Latin-1 mojibake prefixes to ASCII uppercase. */
 export function foldToAsciiUpper(value: string): string {
   const repaired = value
     .replace(/Ã¤/gi, "a")
@@ -106,6 +212,8 @@ export function foldToAsciiUpper(value: string): string {
   return repaired
     .normalize("NFKD")
     .replace(/[\u0300-\u036f]/g, "")
+    .replace(/\s+/g, " ")
+    .trim()
     .toUpperCase();
 }
 

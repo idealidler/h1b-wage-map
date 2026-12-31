@@ -124,6 +124,9 @@ export default function Home() {
               </Link>
             </div>
           </div>
+          <p className="border-b border-[var(--border-subtle)] bg-white px-4 py-1.5 text-[10px] font-medium text-[var(--foreground-muted)] sm:hidden">
+            Swipe horizontally to view all percentiles &amp; lottery weights &rarr;
+          </p>
           <div className="overflow-x-auto">
             <table className="w-full min-w-[520px] border-collapse text-left text-xs">
               <thead>

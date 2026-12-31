@@ -220,6 +220,9 @@ export default function CountyCompareTray({
           </div>
 
           {/* Responsive Comparison Table */}
+          <p className="text-[10px] font-medium text-[var(--foreground-muted)] md:hidden">
+            Swipe horizontally to view all tiers and gaps &rarr;
+          </p>
           <div className="overflow-x-auto rounded-xl border border-[var(--border-subtle)]">
             <table className="w-full min-w-[700px] border-collapse text-left text-xs">
               <thead>
@@ -269,7 +272,7 @@ export default function CountyCompareTray({
                           )}
                         </div>
                       </td>
-                      <td className="px-3 py-2.5 text-right align-top font-mono text-[11px] text-[var(--foreground)]">
+                      <td className="px-3 py-2.5 text-right align-top font-mono text-[11px] text-[var(--foreground)] whitespace-nowrap">
                         {entry.hasCurrent ? (
                           <div className="space-y-0.5">
                             <p>L1 ${entry.current.l1.toLocaleString()} &middot; L2 ${entry.current.l2.toLocaleString()}</p>
@@ -279,7 +282,7 @@ export default function CountyCompareTray({
                           <span className="text-[var(--foreground-muted)]">—</span>
                         )}
                       </td>
-                      <td className="px-3 py-2.5 text-right align-top font-mono text-[11px] text-[var(--brand-primary)]">
+                      <td className="px-3 py-2.5 text-right align-top font-mono text-[11px] text-[var(--brand-primary)] whitespace-nowrap">
                         {entry.hasProjected && entry.projected ? (
                           <div className="space-y-0.5">
                             <p>L1 ${entry.projected.l1.toLocaleString()} &middot; L2 ${entry.projected.l2.toLocaleString()}</p>

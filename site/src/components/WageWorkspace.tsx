@@ -12,7 +12,9 @@ import {
   DEFAULT_SOC_CODE,
   formatSocCode,
   getBaseSocCode,
+  isValidSocFormat,
   parseSalaryParam,
+  resolveMapSocCode,
 } from "@/lib/soc";
 import { loadSocFullData, loadSocSearchIndex, type SocFullEntry } from "@/lib/socData";
 import type { MapViewMode } from "@/components/wage-map/types";
@@ -107,8 +109,17 @@ export default function WageWorkspace() {
 
   const urlHydrated = useRef(false);
   const lastWrittenQuery = useRef<string | null>(null);
+  const urlSyncTimerRef = useRef<number | null>(null);
   const [employerSpotlight, setEmployerSpotlight] = useState(false);
   const salaryInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    return () => {
+      if (urlSyncTimerRef.current !== null) {
+        window.clearTimeout(urlSyncTimerRef.current);
+      }
+    };
+  }, []);
 
   // Resolve authoritative SOC title when deep-linked via ?soc= without &title=
   useEffect(() => {
@@ -190,16 +201,23 @@ export default function WageWorkspace() {
     lastWrittenQuery.current = payload.queryString;
     if (isInitial && !payload.queryString) return;
 
-    const syncTimer = setTimeout(() => {
+    if (urlSyncTimerRef.current !== null) {
+      window.clearTimeout(urlSyncTimerRef.current);
+    }
+
+    urlSyncTimerRef.current = window.setTimeout(() => {
+      urlSyncTimerRef.current = null;
       if (payload.soc) {
-        const formatted = formatSocCode(payload.soc);
-        setSelectedSoc(formatted);
-        if (payload.title) {
-          setJobTitle(payload.title);
-          setNeedsTitleResolve(false);
-        } else {
-          setJobTitle(`SOC ${formatted}`);
-          setNeedsTitleResolve(true);
+        const resolved = resolveMapSocCode(payload.soc);
+        if (isValidSocFormat(resolved.mapCode)) {
+          setSelectedSoc(resolved.mapCode);
+          if (payload.title) {
+            setJobTitle(payload.title);
+            setNeedsTitleResolve(false);
+          } else {
+            setJobTitle(`SOC ${resolved.mapCode}`);
+            setNeedsTitleResolve(true);
+          }
         }
       } else if (payload.title) {
         setJobTitle(payload.title);
@@ -216,8 +234,6 @@ export default function WageWorkspace() {
       if (payload.mode !== null) setMapViewMode(parseModeParam(payload.mode));
       if (payload.compare !== null) setPinnedFips(parseCompareParam(payload.compare));
     }, 0);
-
-    return () => clearTimeout(syncTimer);
   }, []);
 
   // Push workspace state into URL query params once initial URL params have hydrated

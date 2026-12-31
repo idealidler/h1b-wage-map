@@ -56,7 +56,17 @@ TARGET_COLS = {
 def clean_text(text):
     if not isinstance(text, str):
         return ""
-    return text.upper().strip().replace(".", "").replace(",", "")
+    collapsed = re.sub(r"\s+", " ", text.replace("\u00a0", " "))
+    return collapsed.upper().strip().replace(".", "").replace(",", "")
+
+
+def clean_soc_code(value):
+    """Repairs Excel date-corrupted SOC codes like '3021-11-01 00:00:00' -> '11-3021'."""
+    raw = str(value).strip()
+    date_match = re.match(r"^(\d{4})-(\d{2})-01(?:\s+00:00:00(?:\.0+)?)?$", raw)
+    if date_match:
+        return f"{date_match.group(2)}-{date_match.group(1)}"
+    return raw.replace(".00", "")
 
 def extract_year_from_filename(filename):
     match = re.search(r"FY(\d{4})", filename, re.IGNORECASE)
@@ -152,7 +162,7 @@ def process_files():
             df = df.dropna(subset=['company', 'title', 'soc_code'])
             df['company'] = df['company'].apply(clean_text)
             df['title'] = df['title'].apply(clean_text)
-            df['soc_code'] = df['soc_code'].astype(str).str.replace(".00", "", regex=False)
+            df['soc_code'] = df['soc_code'].apply(clean_soc_code)
 
             grouped = df.groupby(['company', 'title', 'soc_code', 'soc_title']).size().reset_index(name='count')
             print(f"   📉 Found {len(grouped)} unique patterns.")

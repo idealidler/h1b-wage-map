@@ -25,6 +25,7 @@ interface EmployerTrendChartProps {
   onToggleDropdown: (open: boolean) => void;
   dropdownRef: React.RefObject<HTMLDivElement | null>;
   chartRef: React.RefObject<HTMLDivElement | null>;
+  isYearFiltered?: boolean;
 }
 
 export default function EmployerTrendChart({
@@ -42,9 +43,16 @@ export default function EmployerTrendChart({
   onToggleDropdown,
   dropdownRef,
   chartRef,
+  isYearFiltered = false,
 }: EmployerTrendChartProps) {
   const [trendTitleQuery, setTrendTitleQuery] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
+
+  // Plot chronologically left-to-right (oldest FY -> newest FY)
+  const orderedSeries = useMemo(
+    () => [...trendSeries].sort((a, b) => a.year - b.year),
+    [trendSeries]
+  );
 
   const filteredTrendTitleOptions = useMemo(() => {
     const query = trendTitleQuery.trim().toUpperCase();
@@ -55,13 +63,13 @@ export default function EmployerTrendChart({
   }, [trendTitleOptions, trendTitleQuery]);
 
   const trendTotal = useMemo(
-    () => trendSeries.reduce((sum, point) => sum + point.filings, 0),
-    [trendSeries]
+    () => orderedSeries.reduce((sum, point) => sum + point.filings, 0),
+    [orderedSeries]
   );
 
   const trendMax = useMemo(
-    () => Math.max(1, ...trendSeries.map((point) => point.filings)),
-    [trendSeries]
+    () => Math.max(1, ...orderedSeries.map((point) => point.filings)),
+    [orderedSeries]
   );
 
   const activeTrendYear = pinnedTrendYear ?? hoveredTrendYear;
@@ -69,8 +77,8 @@ export default function EmployerTrendChart({
   const topPadPct = 22;
   const bottomYPct = 88;
   const usablePct = bottomYPct - topPadPct;
-  const count = trendSeries.length;
-  const coords = trendSeries.map((point, idx) => {
+  const count = orderedSeries.length;
+  const coords = orderedSeries.map((point, idx) => {
     const xPct = ((idx + 0.5) / count) * 100;
     const yPct =
       trendMax > 0 ? bottomYPct - (point.filings / trendMax) * usablePct : bottomYPct;
@@ -114,6 +122,11 @@ export default function EmployerTrendChart({
               </span>{" "}
               total filing{trendTotal !== 1 ? "s" : ""}
             </h4>
+            {isYearFiltered && (
+              <p className="mt-0.5 text-[11px] font-medium text-[var(--foreground-muted)]">
+                Chart always displays all available years for comparison.
+              </p>
+            )}
           </div>
 
           <div className="relative w-full sm:w-80 shrink-0" ref={dropdownRef}>

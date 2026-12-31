@@ -25,8 +25,9 @@ export default function WageRuleTopBanner() {
             New
           </span>
           <p className="truncate text-xs font-bold sm:text-sm">
-            <span className="sm:hidden">All about New Wage Rule for 2027 March Lottery</span>
-            <span className="hidden sm:inline">
+            <span className="sm:hidden">New 2027 H-1B Wage Rule</span>
+            <span className="hidden sm:inline lg:hidden">2027 H-1B Wage Rule &mdash; Feb 9 Changes</span>
+            <span className="hidden lg:inline">
               All about New Wage Rule for 2027 March Lottery &mdash; Feb 9, 2027 DOL Prevailing Wage Changes
             </span>
           </p>
