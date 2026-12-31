@@ -75,6 +75,7 @@ export default function EmployerRoleRow({
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             transition={{ duration: 0.2, ease: [0.04, 0.62, 0.23, 0.98] }}
+            className="overflow-hidden"
           >
             <div className="divide-y divide-[var(--border-subtle)] border-t border-[var(--border-subtle)] bg-[var(--background-alt)] px-4">
               {item.options.map((option, optionIndex) => {

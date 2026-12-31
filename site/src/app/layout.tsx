@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Script from "next/script";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import WageRuleAnnouncementModal from "@/components/WageRuleAnnouncementModal";
+import MotionProvider from "@/components/MotionProvider";
 import { normalizeCfWebAnalyticsToken, normalizeGaMeasurementId } from "@/lib/analytics";
 import { DEFAULT_OG_IMAGE, SITE_NAME, SITE_URL } from "@/lib/seoMetadata";
 
@@ -98,8 +98,9 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
         
-        {children}
-        <WageRuleAnnouncementModal />
+        <MotionProvider>
+          {children}
+        </MotionProvider>
         {gaMeasurementId ? (
           <>
             <Script

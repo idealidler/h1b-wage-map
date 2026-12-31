@@ -13,7 +13,7 @@ export const FEDERAL_REGISTER_FAQ: FaqItem[] = [
   },
   {
     q: "When does this rule take effect?",
-    a: "The rule is effective February 27, 2026. It applies to the FY2027 cap season. USCIS will announce exact registration dates on its website at least 30 days before registration starts.",
+    a: "The DHS weighted selection rule took effect on February 27, 2026, starting with the FY 2027 cap season. USCIS announces exact annual registration dates on its website at least 30 days before registration opens.",
   },
   {
     q: "How long will the initial registration period be?",
@@ -74,5 +74,17 @@ export const FEDERAL_REGISTER_FAQ: FaqItem[] = [
   {
     q: "What is meant by a “bona fide job offer”?",
     a: "A bona fide job offer means a real, genuine employment offer for a specialty occupation. The final rule explicitly requires a valid registration to represent a bona fide offer.",
+  },
+  {
+    q: "How do I find my SOC code if my internal job title differs?",
+    a: "Match your actual day-to-day job duties—not your internal company title—against BLS/O*NET occupation descriptions. If you already have a certified Form ETA-9035 (LCA), Section B lists the exact SOC code filed. You can also search past certified filings by company name and title on our Employer SOC Lookup tool (/employers) to see which SOC codes your employer commonly uses.",
+  },
+  {
+    q: "What is the difference between historical LCA filings and active OFLC prevailing wage thresholds?",
+    a: "Active DOL OFLC prevailing wage tables (07/2026–06/2027 series) set the current Level I–IV minimum wage floors by SOC code and county. Historical certified LCA filings (FY 2022–2026 Q3) show what employers filed in prior years—useful for discovering SOC codes and typical filing volume, but not a substitute for active OFLC wage thresholds.",
+  },
+  {
+    q: "How are hourly pay rates converted to annual salary, and are bonuses or equity included?",
+    a: "For full-time prevailing wage comparisons, hourly rates are annualized using 2,080 hours per year (40 hours/week × 52 weeks). Generally, only guaranteed base pay (cash wages paid unconditionally) counts toward meeting the required wage level; discretionary bonuses, RSUs, stock options, and non-cash benefits are excluded.",
   },
 ];

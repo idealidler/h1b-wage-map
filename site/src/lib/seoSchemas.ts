@@ -94,6 +94,30 @@ export function buildTechArticleJsonLd({
   };
 }
 
+export function buildCollectionPageJsonLd({
+  name,
+  description,
+  path,
+}: {
+  name: string;
+  description: string;
+  path: string;
+}) {
+  const url = path === "/" ? SITE_URL : `${SITE_URL}${path}`;
+  return {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    name,
+    description,
+    url,
+    isPartOf: {
+      "@type": "WebSite",
+      name: SITE_NAME,
+      url: SITE_URL,
+    },
+  };
+}
+
 export function buildHomepageSoftwareAppJsonLd() {
   return {
     "@context": "https://schema.org",

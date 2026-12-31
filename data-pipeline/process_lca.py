@@ -161,6 +161,7 @@ def process_files():
 
             df = df.dropna(subset=['company', 'title', 'soc_code'])
             df['company'] = df['company'].apply(clean_text)
+            df = df[df['company'] != '']
             df['title'] = df['title'].apply(clean_text)
             df['soc_code'] = df['soc_code'].apply(clean_soc_code)
 

@@ -162,16 +162,16 @@ export const FEATURED_SOC_CODES = [
 
 /** Real content/data release ISO dates for sitemap.xml lastmod (never new Date()). */
 export const SITEMAP_LASTMOD = {
-  home: "2026-12-28",
-  employers: "2026-12-28",
-  faq: "2026-12-28",
-  wageRule2027: "2026-12-28",
-  wageLevelsExplained: "2026-12-28",
-  statesHub: "2026-12-28",
-  statesDetail: "2026-12-28",
-  socHub: "2026-12-28",
-  socDetail: "2026-12-28",
-  citiesDetail: "2026-12-28",
+  home: "2026-12-31",
+  employers: "2026-12-31",
+  faq: "2026-12-31",
+  wageRule2027: "2026-12-31",
+  wageLevelsExplained: "2026-12-31",
+  statesHub: "2026-12-31",
+  statesDetail: "2026-12-31",
+  socHub: "2026-12-31",
+  socDetail: "2026-12-31",
+  citiesDetail: "2026-12-31",
 } as const;
 
 /**

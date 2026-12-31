@@ -23,16 +23,21 @@ Applicants currently have to guess which job titles or locations align with high
 ## ✨ Key Features
 
 ### 1. 🗺️ Interactive Wage Map
-* **Real-time Wage Level Mapping:** Color-codes **3,145 U.S. county records** across **848 SOC codes** (Level IV through Level I) based on your occupation and target base salary.
-* **Smart Zoom & Threshold Popups:** Drill down from State to County and inspect exact Level I–IV dollar thresholds.
-* **Shareable Benchmarks:** Syncs selected occupation, title, and salary to URL query parameters for quick sharing.
+* **Real-time Wage Level Mapping:** Color-codes **3,145 U.S. county records** across **848 SOC codes** (Level IV through Level I) based on your occupation and target annual or hourly base salary.
+* **Current & Est. Feb 2027 Modes:** Toggle between active DOL OFLC thresholds (`07/2026–06/2027`) and a parallel modeled **Est. Feb 2027** view aligned with the finalized percentile rule (FR Doc. 2026-25225).
+* **County Comparison & National Distribution:** Inspect the national county tier distribution bar, pin up to **4 counties** side by side with an optional salary-range minimum to surface the limiting location, and export comparisons to CSV.
+* **Smart Zoom & Threshold Popups:** Drill down from State to County and inspect exact Level I–IV dollar thresholds and next-tier pay deltas.
+* **Shareable Benchmarks:** Syncs selected occupation, title, salary, state, county (`fips`), view mode, and pinned counties (`compare`) to URL query parameters.
 
 ### 2. 🏢 Employer Filing Database (LCA Search)
-* **Historical Filings:** Search past certified H-1B LCA filings (FY 2022–2026) by company name and filter by job title to see which SOC codes employers actually used, alongside filing counts and years.
+* **Historical Filings:** Search past certified H-1B LCA filings (FY 2022–2026 Q3) by company name and filter by job title to see which SOC codes employers actually used, alongside filing counts, years, and a yearly **Employer Trend Chart**.
 * **One-Click Map Jump:** Select any employer's historical SOC mapping to open its county wage map immediately.
 
-### 3. 📖 FY 2027 Weighted Selection FAQ (`/faq`)
-* **Policy Breakdown:** Clear answers on the DHS weighted selection rule, OEWS wage level selection, salary ranges, multi-location rules, and compliance requirements.
+### 3. 📖 Guides & Programmatic Directories
+* **`/wage-rule-2027`:** Breakdown of the finalized February 9, 2027 DOL wage percentile rule (FR Doc. 2026-25225).
+* **`/wage-levels-explained`:** Explainer on OEWS wage levels I–IV, percentiles, and how thresholds work.
+* **`/faq`:** Policy breakdown on the DHS weighted selection rule, OEWS wage level selection, salary ranges, multi-location rules, and compliance.
+* **`/states`, `/soc`, and `/cities`:** Static SEO landing pages covering all 50 states + DC, top 50 sponsored SOC codes, and major metro areas.
 
 ---
 
@@ -47,14 +52,14 @@ Instead of querying a slow SQL database, the LCA dataset is pre-processed into s
 
 ### 🗺️ Client-Side Geospatial Merging
 To render 3,100+ counties smoothly:
-* **Pre-Computation:** Wage data is pre-calculated per SOC code in `site/public/jobs-2026-27/` and validated by `data-pipeline/validate_data.py`.
-* **Runtime:** The app fetches a simplified GeoJSON (`county-geometry-v2.geojson`), attaches county wage thresholds once per occupation, and paints wage levels dynamically on the GPU using Mapbox GL expressions (`mapbox-gl`).
+* **Pre-Computation:** Wage data is pre-calculated per SOC code in `site/public/jobs-2026-27/` (with parallel projected estimates in `site/public/jobs-2027-est/`) and validated by `data-pipeline/validate_data.py`.
+* **Runtime:** The app lazily fetches compressed TopoJSON (`county-geometry-v3.topojson`, ~850 KB) via `IntersectionObserver` and decodes it with `topojson-client`, falling back locally to `county-geometry-v2.geojson` (~2.1 MB) if needed (and finally a remote backup). County wage thresholds attach once per occupation, and Mapbox GL expressions paint wage levels dynamically on the GPU.
 
 ### 🛠️ Tech Stack
 * **Frontend:** Next.js 16 (App Router, Server + Client Components), TypeScript, Tailwind CSS
-* **Maps:** Mapbox GL JS (`react-map-gl`), Turf.js (Geospatial analysis)
+* **Maps:** Mapbox GL JS (`react-map-gl`), `@turf/bbox`, `topojson-client`
 * **Data Pipeline:** Python (Pandas) for ETL, Static JSON Sharding
-* **Infrastructure:** Cloudflare Workers (Static Assets)
+* **Infrastructure:** Cloudflare Workers Static Assets (`site/wrangler.jsonc`, deployed from `site/out/` via `npm run build:export`)
 
 ---
 
@@ -98,13 +103,14 @@ To render 3,100+ counties smoothly:
     npm run dev
     ```
 
-6.  **Verify (Lint, Types, Tests, Build)**
+6.  **Verify (Lint, Types, Tests, Build, Static Export)**
     ```bash
     npm run lint
     npx tsc --noEmit
     npm test
     npm run validate:data
     npm run build
+    npm run build:export
     ```
 
 ## ⚖️ Data Sources & Disclaimer
@@ -112,8 +118,8 @@ To render 3,100+ counties smoothly:
 **This tool is for informational purposes only and does not constitute legal advice.**
 
 * **Wage Data:** Official U.S. Department of Labor OFLC ([FLAG Wage Search](https://flag.dol.gov/wage-data/wage-search)).
-    * *Reference Dataset:* **OFLC data series 07/2026 - 06/2027**.
-* **LCA Data:** OFLC Historical Disclosure Data (FY 2022 – 2026).
+    * *Reference Dataset:* **OFLC data series 07/2026 - 06/2027** (plus modeled Est. Feb 2027 projections based on FR Doc. 2026-25225).
+* **LCA Data:** OFLC Historical Disclosure Data (FY 2022 – 2026 Q3).
 * **Data Updates:**
     * Wage Levels: Updated Annually (July).
     * Company Filings: Updated Quarterly.

@@ -2,30 +2,41 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Map as MapIcon, Building2, CircleHelp, Megaphone, Menu, X, ChevronDown, MapPin, Briefcase } from "lucide-react";
+import {
+  Map as MapIcon,
+  Building2,
+  CircleHelp,
+  Scale,
+  Menu,
+  X,
+  ChevronDown,
+  MapPin,
+  Briefcase,
+  BookOpen,
+} from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useState, useEffect, useRef } from "react";
 import BrandMark from "@/components/BrandMark";
 import { WAGE_RULE_2027_PAGE_PATH } from "@/lib/wageRule2027";
 
-const navItems = [
-  { path: "/", label: "Wage Map", icon: null },
-  { path: "/employers", label: "Find SOC by Employer", icon: Building2 },
-  { path: "/faq", label: "FAQ", icon: CircleHelp },
-];
-
 const browseItems = [
   {
     path: "/states",
-    label: "Wages by State (50 + D.C.)",
-    description: "County thresholds & state medians",
+    label: "Wages by State",
+    description: "All 50 states + D.C. county medians",
     icon: MapPin,
   },
   {
     path: "/soc",
-    label: "Top 50 H-1B SOC Codes",
-    description: "National & state medians by LCA filings",
+    label: "Top 50 SOC Codes",
+    description: "Ranked by certified H-1B LCA filings",
     icon: Briefcase,
+  },
+  {
+    path: "/wage-levels-explained",
+    label: "Wage Levels Guide",
+    description: "How Levels I–IV & percentiles work",
+    icon: BookOpen,
   },
 ];
 
@@ -67,36 +78,47 @@ export default function Navbar() {
     };
   }, []);
 
-  const getIsActive = (itemPath: string) => pathname === itemPath;
-  const isBrowseActive = pathname.startsWith("/states") || pathname.startsWith("/soc");
+  const isHomeActive = pathname === "/";
+  const isEmployersActive = pathname === "/employers";
+  const isFaqActive = pathname === "/faq";
+  const isRuleActive = pathname === WAGE_RULE_2027_PAGE_PATH;
+  const isBrowseActive =
+    pathname.startsWith("/states") ||
+    pathname.startsWith("/soc") ||
+    pathname.startsWith("/cities") ||
+    pathname.startsWith("/wage-levels-explained");
 
   return (
     <nav
       ref={navRef}
       aria-label="Primary"
-      className="sticky top-0 z-[100] w-full border-b border-[var(--border-subtle)] bg-white/80 backdrop-blur-xl transition-all"
+      className="sticky top-0 z-[100] w-full border-b border-[var(--border-subtle)] bg-white/90 backdrop-blur-xl transition-colors"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-        
-        {/* Logo */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 h-15 flex items-center justify-between gap-4">
+        {/* Brand */}
         <Link
           href="/"
           prefetch={false}
+          onClick={() => {
+            setMobileMenuOpen(false);
+            setBrowseMenuOpen(false);
+          }}
           className="flex items-center gap-2.5 group rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)]"
-          title="Interactive Salary Explorer"
+          title="H1B WageMap Home"
         >
-          <BrandMark className="h-7 w-7 shrink-0 rounded-lg shadow-[0_2px_10px_rgba(15,23,42,0.2)] transition-transform duration-300 group-hover:scale-105" />
-          <span className="whitespace-nowrap text-lg font-bold text-[var(--foreground)] tracking-tight">
+          <BrandMark className="h-7 w-7 shrink-0 rounded-lg shadow-[0_2px_8px_rgba(15,29,48,0.18)] transition-transform duration-200 group-hover:scale-105" />
+          <span className="whitespace-nowrap text-[17px] font-bold text-[var(--foreground)] tracking-[-0.02em]">
             H1B Wage<span className="text-[var(--foreground-muted)] font-medium">Map</span>
           </span>
         </Link>
 
         {/* Desktop Navigation */}
         <div className="hidden md:flex items-center gap-1">
-          {navItems.slice(0, 2).map((item) => {
-            const isActive = getIsActive(item.path);
+          {[
+            { path: "/", label: "Wage Map", active: isHomeActive, icon: null },
+            { path: "/employers", label: "Employer SOC", active: isEmployersActive, icon: Building2 },
+          ].map((item) => {
             const Icon = item.icon;
-
             return (
               <Link
                 key={item.path}
@@ -104,32 +126,34 @@ export default function Navbar() {
                 prefetch={false}
                 onMouseEnter={() => setHoveredPath(item.path)}
                 onMouseLeave={() => setHoveredPath(null)}
-                className={`relative px-3.5 py-2 rounded-full text-sm font-medium transition-colors z-10 flex items-center gap-1.5 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)] ${
-                  isActive ? "text-[var(--foreground)]" : "text-[var(--foreground-muted)] hover:text-[var(--foreground)]"
+                aria-current={item.active ? "page" : undefined}
+                className={`relative px-3.5 py-2 rounded-lg text-sm font-medium transition-colors z-10 flex items-center gap-1.5 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)] ${
+                  item.active
+                    ? "text-[var(--foreground)] font-semibold"
+                    : "text-[var(--foreground-muted)] hover:text-[var(--foreground)]"
                 }`}
               >
-                {isActive && (
+                {item.active && (
                   <motion.div
                     layoutId="navbar-active"
-                    className="absolute inset-0 bg-[var(--surface-muted)] rounded-full -z-10 border border-[var(--border-subtle)] shadow-sm"
-                    transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                    className="absolute inset-0 bg-[var(--surface-muted)] rounded-lg -z-10"
+                    transition={{ type: "spring", stiffness: 420, damping: 32 }}
                   />
                 )}
-                {hoveredPath === item.path && !isActive && (
+                {hoveredPath === item.path && !item.active && (
                   <motion.div
                     layoutId="navbar-hover"
-                    className="absolute inset-0 bg-[var(--background-alt)] rounded-full -z-10"
-                    transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                    className="absolute inset-0 bg-[var(--background-alt)] rounded-lg -z-10"
+                    transition={{ type: "spring", stiffness: 420, damping: 32 }}
                   />
                 )}
-                
-                {Icon && <Icon className="w-4 h-4" aria-hidden="true" />}
+                {Icon && <Icon className="w-4 h-4 opacity-80" aria-hidden="true" />}
                 {item.label}
               </Link>
             );
           })}
 
-          {/* Browse Dropdown (States + Top 50 SOCs) */}
+          {/* Directories Dropdown */}
           <div ref={browseRef} className="relative">
             <button
               type="button"
@@ -138,29 +162,29 @@ export default function Navbar() {
               onClick={() => setBrowseMenuOpen((prev) => !prev)}
               onMouseEnter={() => setHoveredPath("browse")}
               onMouseLeave={() => setHoveredPath(null)}
-              className={`relative px-3.5 py-2 rounded-full text-sm font-medium transition-colors z-10 flex items-center gap-1 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)] ${
+              className={`relative px-3.5 py-2 rounded-lg text-sm font-medium transition-colors z-10 flex items-center gap-1 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)] ${
                 isBrowseActive || browseMenuOpen
-                  ? "text-[var(--foreground)]"
+                  ? "text-[var(--foreground)] font-semibold"
                   : "text-[var(--foreground-muted)] hover:text-[var(--foreground)]"
               }`}
             >
               {isBrowseActive && (
                 <motion.div
                   layoutId="navbar-active"
-                  className="absolute inset-0 bg-[var(--surface-muted)] rounded-full -z-10 border border-[var(--border-subtle)] shadow-sm"
-                  transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                  className="absolute inset-0 bg-[var(--surface-muted)] rounded-lg -z-10"
+                  transition={{ type: "spring", stiffness: 420, damping: 32 }}
                 />
               )}
               {hoveredPath === "browse" && !isBrowseActive && (
                 <motion.div
                   layoutId="navbar-hover"
-                  className="absolute inset-0 bg-[var(--background-alt)] rounded-full -z-10"
-                  transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                  className="absolute inset-0 bg-[var(--background-alt)] rounded-lg -z-10"
+                  transition={{ type: "spring", stiffness: 420, damping: 32 }}
                 />
               )}
-              <span>Browse</span>
+              <span>Directories</span>
               <ChevronDown
-                className={`h-3.5 w-3.5 transition-transform duration-150 ${browseMenuOpen ? "rotate-180" : ""}`}
+                className={`h-3.5 w-3.5 opacity-75 transition-transform duration-150 ${browseMenuOpen ? "rotate-180" : ""}`}
                 aria-hidden="true"
               />
             </button>
@@ -169,15 +193,12 @@ export default function Navbar() {
               {browseMenuOpen && (
                 <motion.div
                   id="desktop-browse-menu"
-                  initial={{ opacity: 0, y: -6, scale: 0.98 }}
+                  initial={{ opacity: 0, y: -4, scale: 0.98 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: -4, scale: 0.98, transition: { duration: 0.12 } }}
-                  transition={{ type: "spring", stiffness: 420, damping: 30 }}
-                  className="absolute right-0 top-full mt-2 w-72 rounded-2xl border border-[var(--border-subtle)] bg-white p-1.5 shadow-[var(--shadow-floating)] z-[110]"
+                  transition={{ duration: 0.15, ease: "easeOut" }}
+                  className="absolute right-0 top-full mt-2 w-72 rounded-xl border border-[var(--border-subtle)] bg-white p-1.5 shadow-[var(--shadow-floating)] z-[110]"
                 >
-                  <p className="px-3 pt-2 pb-1 text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--foreground-muted)]">
-                    Wage Directories
-                  </p>
                   {browseItems.map((item) => {
                     const Icon = item.icon;
                     const active = pathname === item.path || pathname.startsWith(`${item.path}/`);
@@ -186,8 +207,9 @@ export default function Navbar() {
                         key={item.path}
                         href={item.path}
                         prefetch={false}
+                        aria-current={active ? "page" : undefined}
                         onClick={() => setBrowseMenuOpen(false)}
-                        className={`flex items-start gap-3 rounded-xl px-3 py-2.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)] ${
+                        className={`flex items-start gap-3 rounded-lg px-3 py-2.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)] ${
                           active
                             ? "bg-[var(--brand-primary-muted)] text-[var(--brand-primary)]"
                             : "hover:bg-[var(--background-alt)] text-[var(--foreground)]"
@@ -196,15 +218,15 @@ export default function Navbar() {
                         <div
                           className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border ${
                             active
-                              ? "border-blue-200 bg-white text-[var(--brand-primary)]"
-                              : "border-[var(--border-subtle)] bg-[var(--surface-muted)] text-[var(--foreground-muted)]"
+                              ? "border-[var(--brand-primary)]/20 bg-white text-[var(--brand-primary)]"
+                              : "border-[var(--border-subtle)] bg-[var(--background-alt)] text-[var(--foreground-muted)]"
                           }`}
                         >
                           <Icon className="h-4 w-4" aria-hidden="true" />
                         </div>
                         <div className="min-w-0">
-                          <p className="text-sm font-bold leading-snug">{item.label}</p>
-                          <p className="text-xs font-medium text-[var(--foreground-muted)] leading-snug">
+                          <p className="text-sm font-semibold leading-snug">{item.label}</p>
+                          <p className="text-xs font-normal text-[var(--foreground-muted)] leading-snug">
                             {item.description}
                           </p>
                         </div>
@@ -216,64 +238,61 @@ export default function Navbar() {
             </AnimatePresence>
           </div>
 
-          {navItems.slice(2).map((item) => {
-            const isActive = getIsActive(item.path);
-            const Icon = item.icon;
+          <Link
+            href="/faq"
+            prefetch={false}
+            onMouseEnter={() => setHoveredPath("/faq")}
+            onMouseLeave={() => setHoveredPath(null)}
+            aria-current={isFaqActive ? "page" : undefined}
+            className={`relative px-3.5 py-2 rounded-lg text-sm font-medium transition-colors z-10 flex items-center gap-1.5 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)] ${
+              isFaqActive
+                ? "text-[var(--foreground)] font-semibold"
+                : "text-[var(--foreground-muted)] hover:text-[var(--foreground)]"
+            }`}
+          >
+            {isFaqActive && (
+              <motion.div
+                layoutId="navbar-active"
+                className="absolute inset-0 bg-[var(--surface-muted)] rounded-lg -z-10"
+                transition={{ type: "spring", stiffness: 420, damping: 32 }}
+              />
+            )}
+            {hoveredPath === "/faq" && !isFaqActive && (
+              <motion.div
+                layoutId="navbar-hover"
+                className="absolute inset-0 bg-[var(--background-alt)] rounded-lg -z-10"
+                transition={{ type: "spring", stiffness: 420, damping: 32 }}
+              />
+            )}
+            <CircleHelp className="w-4 h-4 opacity-80" aria-hidden="true" />
+            FAQ
+          </Link>
 
-            return (
-              <Link
-                key={item.path}
-                href={item.path}
-                prefetch={false}
-                onMouseEnter={() => setHoveredPath(item.path)}
-                onMouseLeave={() => setHoveredPath(null)}
-                className={`relative px-3.5 py-2 rounded-full text-sm font-medium transition-colors z-10 flex items-center gap-1.5 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)] ${
-                  isActive ? "text-[var(--foreground)]" : "text-[var(--foreground-muted)] hover:text-[var(--foreground)]"
-                }`}
-              >
-                {isActive && (
-                  <motion.div
-                    layoutId="navbar-active"
-                    className="absolute inset-0 bg-[var(--surface-muted)] rounded-full -z-10 border border-[var(--border-subtle)] shadow-sm"
-                    transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                  />
-                )}
-                {hoveredPath === item.path && !isActive && (
-                  <motion.div
-                    layoutId="navbar-hover"
-                    className="absolute inset-0 bg-[var(--background-alt)] rounded-full -z-10"
-                    transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                  />
-                )}
-                
-                {Icon && <Icon className="w-4 h-4" aria-hidden="true" />}
-                {item.label}
-              </Link>
-            );
-          })}
+          <div className="mx-1.5 h-5 w-px bg-[var(--border-subtle)]" aria-hidden="true" />
 
           <Link
             href={WAGE_RULE_2027_PAGE_PATH}
             prefetch={false}
-            className={`ml-1.5 inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ${
-              pathname === WAGE_RULE_2027_PAGE_PATH
-                ? "border-amber-400 bg-amber-100 text-amber-950 shadow-sm"
-                : "border-amber-300/80 bg-amber-50/90 text-amber-950 hover:border-amber-400 hover:bg-amber-100"
+            aria-current={isRuleActive ? "page" : undefined}
+            className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)] ${
+              isRuleActive
+                ? "border-[var(--brand-primary)] bg-[var(--brand-primary-muted)] text-[var(--brand-primary)]"
+                : "border-[var(--border-subtle)] bg-white text-[var(--foreground)] hover:border-[var(--brand-primary)] hover:text-[var(--brand-primary)]"
             }`}
           >
-            <span className="h-1.5 w-1.5 rounded-full bg-amber-500" aria-hidden="true" />
-            <span>2027 Wage Rule</span>
+            <Scale className="h-3.5 w-3.5 opacity-80" aria-hidden="true" />
+            <span>2027 Rule</span>
           </Link>
         </div>
 
         {/* Mobile Actions */}
-        <div className="flex items-center gap-2 sm:gap-3 md:hidden shrink-0">
-          {pathname === "/" ? (
+        <div className="flex items-center gap-2 md:hidden shrink-0">
+          {isHomeActive ? (
             <Link
               href="/employers"
               prefetch={false}
               onClick={() => setMobileMenuOpen(false)}
-              className="whitespace-nowrap flex min-h-[44px] items-center gap-1.5 text-xs font-semibold text-white bg-[var(--foreground)] px-3.5 py-2 rounded-full shadow-md hover:bg-slate-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--foreground)]"
+              className="whitespace-nowrap inline-flex min-h-[40px] items-center gap-1.5 text-xs font-semibold text-white bg-[var(--foreground)] px-3.5 py-2 rounded-lg hover:bg-slate-800 transition-colors"
             >
               <Building2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               Employer SOC
@@ -283,7 +302,7 @@ export default function Navbar() {
               href="/"
               prefetch={false}
               onClick={() => setMobileMenuOpen(false)}
-              className="whitespace-nowrap flex min-h-[44px] items-center gap-1.5 text-xs font-semibold text-white bg-[var(--foreground)] px-3.5 py-2 rounded-full shadow-md hover:bg-slate-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--foreground)]"
+              className="whitespace-nowrap inline-flex min-h-[40px] items-center gap-1.5 text-xs font-semibold text-white bg-[var(--foreground)] px-3.5 py-2 rounded-lg hover:bg-slate-800 transition-colors"
             >
               <MapIcon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               Wage Map
@@ -295,7 +314,7 @@ export default function Navbar() {
             aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
             aria-expanded={mobileMenuOpen}
             aria-controls="mobile-nav-menu"
-            className="flex min-h-[44px] min-w-[44px] items-center justify-center text-[var(--foreground-muted)] hover:bg-[var(--surface-muted)] hover:text-[var(--foreground)] rounded-full transition-colors border border-transparent"
+            className="flex min-h-[44px] min-w-[44px] items-center justify-center text-[var(--foreground)] hover:bg-[var(--surface-muted)] rounded-lg transition-colors"
           >
             {mobileMenuOpen ? <X className="w-5 h-5" aria-hidden="true" /> : <Menu className="w-5 h-5" aria-hidden="true" />}
           </button>
@@ -307,26 +326,29 @@ export default function Navbar() {
         {mobileMenuOpen && (
           <motion.div
             id="mobile-nav-menu"
-            initial={{ opacity: 0, y: -8 }}
+            initial={{ opacity: 0, y: -6 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.18 }}
-            className="md:hidden border-t border-[var(--border-subtle)] bg-white/95 backdrop-blur-xl px-4 py-3 shadow-lg"
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.16 }}
+            className="md:hidden border-t border-[var(--border-subtle)] bg-white px-4 py-3 shadow-[var(--shadow-floating)]"
           >
             <div className="flex flex-col gap-1">
-              {navItems.map((item) => {
-                const isActive = getIsActive(item.path);
-                const Icon = item.icon ?? MapIcon;
-
+              {[
+                { path: "/", label: "Wage Map", active: isHomeActive, icon: MapIcon },
+                { path: "/employers", label: "Employer SOC Lookup", active: isEmployersActive, icon: Building2 },
+                { path: "/faq", label: "FY 2027 & FY 2028 FAQ", active: isFaqActive, icon: CircleHelp },
+              ].map((item) => {
+                const Icon = item.icon;
                 return (
                   <Link
                     key={item.path}
                     href={item.path}
                     prefetch={false}
+                    aria-current={item.active ? "page" : undefined}
                     onClick={() => setMobileMenuOpen(false)}
-                    className={`flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-colors ${
-                      isActive
-                        ? "bg-[var(--surface-muted)] text-[var(--foreground)] border border-[var(--border-subtle)]"
+                    className={`flex min-h-[44px] items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-semibold transition-colors ${
+                      item.active
+                        ? "bg-[var(--surface-muted)] text-[var(--foreground)]"
                         : "text-[var(--foreground-muted)] hover:bg-[var(--background-alt)] hover:text-[var(--foreground)]"
                     }`}
                   >
@@ -336,9 +358,9 @@ export default function Navbar() {
                 );
               })}
 
-              <div className="mt-1.5 border-t border-[var(--border-subtle)] pt-2">
-                <p className="px-3.5 pb-1 text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--foreground-muted)]">
-                  Browse Directories
+              <div className="mt-2 border-t border-[var(--border-subtle)] pt-2">
+                <p className="px-3.5 pb-1 text-xs font-semibold text-[var(--foreground-muted)]">
+                  Directories &amp; Guides
                 </p>
                 {browseItems.map((item) => {
                   const Icon = item.icon;
@@ -348,10 +370,11 @@ export default function Navbar() {
                       key={item.path}
                       href={item.path}
                       prefetch={false}
+                      aria-current={active ? "page" : undefined}
                       onClick={() => setMobileMenuOpen(false)}
-                      className={`flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-colors ${
+                      className={`flex min-h-[44px] items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-medium transition-colors ${
                         active
-                          ? "bg-[var(--brand-primary-muted)] text-[var(--brand-primary)]"
+                          ? "bg-[var(--brand-primary-muted)] text-[var(--brand-primary)] font-semibold"
                           : "text-[var(--foreground-muted)] hover:bg-[var(--background-alt)] hover:text-[var(--foreground)]"
                       }`}
                     >
@@ -365,19 +388,20 @@ export default function Navbar() {
               <Link
                 href={WAGE_RULE_2027_PAGE_PATH}
                 prefetch={false}
+                aria-current={isRuleActive ? "page" : undefined}
                 onClick={() => setMobileMenuOpen(false)}
-                className={`mt-1 flex min-h-[44px] items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 text-left text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ${
-                  pathname === WAGE_RULE_2027_PAGE_PATH
-                    ? "border-amber-400 bg-amber-100 text-amber-950"
-                    : "border-amber-200/80 bg-amber-50/80 text-amber-950 hover:bg-amber-100"
+                className={`mt-2 flex min-h-[46px] items-center justify-between gap-3 rounded-lg border px-3.5 py-2.5 text-left text-sm font-semibold transition-colors ${
+                  isRuleActive
+                    ? "border-[var(--brand-primary)] bg-[var(--brand-primary-muted)] text-[var(--brand-primary)]"
+                    : "border-[var(--border-subtle)] bg-[var(--background-alt)] text-[var(--foreground)] hover:border-[var(--brand-primary)]"
                 }`}
               >
                 <span className="flex items-center gap-3">
-                  <Megaphone className="h-4 w-4 shrink-0 text-amber-700" aria-hidden="true" />
-                  <span>All about 2027 Wage Rule</span>
+                  <Scale className="h-4 w-4 shrink-0 text-[var(--brand-primary)]" aria-hidden="true" />
+                  <span>2027 Wage Rule Guide</span>
                 </span>
-                <span className="rounded-md bg-white/80 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-900">
-                  March Lottery
+                <span className="rounded bg-white px-2 py-0.5 text-[11px] font-semibold text-[var(--brand-primary)] border border-[var(--border-subtle)]">
+                  Feb 9
                 </span>
               </Link>
             </div>

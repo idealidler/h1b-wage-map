@@ -6,6 +6,7 @@ import dynamic from "next/dynamic";
 import { BookOpen, ChevronDown, Loader2, RotateCcw } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import JobSearch from "@/components/JobSearch";
+import InfoTooltip from "@/components/InfoTooltip";
 import {
   DEFAULT_JOB_TITLE,
   DEFAULT_SALARY,
@@ -25,18 +26,33 @@ const WageMap = dynamic(() => import("@/components/WageMap"), {
   ssr: false,
   loading: () => (
     <div
-      className="h-[500px] w-full animate-pulse rounded-2xl bg-slate-100 md:h-[650px]"
+      className="h-[520px] w-full rounded-[var(--radius-surface)] border border-[var(--border-subtle)] bg-white p-4 flex flex-col gap-3"
       aria-label="Loading wage map"
-    />
+    >
+      <div className="h-10 w-full animate-pulse rounded-lg bg-[var(--surface-muted)]" />
+      <div className="flex-1 w-full animate-pulse rounded-xl bg-[var(--background-alt)]" />
+    </div>
   ),
 });
 
 const LcaSearch = dynamic(() => import("@/components/LcaSearch"), {
   ssr: false,
   loading: () => (
-    <div className="h-48 w-full animate-pulse rounded-xl bg-slate-100" aria-label="Loading employer search" />
+    <div className="h-40 w-full animate-pulse rounded-xl bg-[var(--surface-muted)]" aria-label="Loading employer search" />
   ),
 });
+
+const VALID_STATE_CODES = new Set([
+  "AL","AK","AZ","AR","CA","CO","CT","DE","DC","FL","GA","HI","ID","IL","IN","IA","KS","KY","LA",
+  "ME","MD","MA","MI","MN","MS","MO","MT","NE","NV","NH","NJ","NM","NY","NC","ND","OH","OK","OR",
+  "PA","RI","SC","SD","TN","TX","UT","VT","VA","WA","WV","WI","WY","PR","VI","GU","MP","AS",
+]);
+
+function parseStateParam(raw: string | null): string {
+  if (!raw) return "";
+  const upper = raw.trim().toUpperCase();
+  return VALID_STATE_CODES.has(upper) ? upper : "";
+}
 
 function parseModeParam(raw: string | null): MapViewMode {
   return raw === "projected2027" ? "projected2027" : "current";
@@ -44,12 +60,12 @@ function parseModeParam(raw: string | null): MapViewMode {
 
 function parseCompareParam(raw: string | null): string[] {
   if (!raw) return [];
-  return raw
+  const normalized = raw
     .split(",")
     .map((part) => part.trim())
     .filter((part) => /^\d{4,5}$/.test(part))
-    .map((part) => part.padStart(5, "0"))
-    .slice(0, 4);
+    .map((part) => part.padStart(5, "0"));
+  return Array.from(new Set(normalized)).slice(0, 4);
 }
 
 interface UrlParamsPayload {
@@ -61,6 +77,7 @@ interface UrlParamsPayload {
   fips: string | null;
   mode: string | null;
   compare: string | null;
+  rangeMin: number | null;
 }
 
 /**
@@ -81,6 +98,7 @@ function UrlParamsSync({ onSync }: { onSync: (payload: UrlParamsPayload) => void
       fips: searchParams.get("fips"),
       mode: searchParams.get("mode"),
       compare: searchParams.get("compare"),
+      rangeMin: parseSalaryParam(searchParams.get("rangeMin")),
     });
   }, [onSync, queryString, searchParams]);
 
@@ -101,6 +119,8 @@ export default function WageWorkspace() {
   const [selectedCountyFips, setSelectedCountyFips] = useState<string>("");
   const [mapViewMode, setMapViewMode] = useState<MapViewMode>("current");
   const [pinnedFips, setPinnedFips] = useState<string[]>([]);
+  const [rangeMinRaw, setRangeMinRaw] = useState<string>("");
+  const [isSocInputCleared, setIsSocInputCleared] = useState<boolean>(false);
 
   const [aboutSocOpen, setAboutSocOpen] = useState(false);
   const [aboutSocData, setAboutSocData] = useState<SocFullEntry | null>(null);
@@ -108,6 +128,7 @@ export default function WageWorkspace() {
   const [aboutSocError, setAboutSocError] = useState(false);
 
   const urlHydrated = useRef(false);
+  const [hasAppliedInitialParams, setHasAppliedInitialParams] = useState(false);
   const lastWrittenQuery = useRef<string | null>(null);
   const urlSyncTimerRef = useRef<number | null>(null);
   const [employerSpotlight, setEmployerSpotlight] = useState(false);
@@ -196,10 +217,7 @@ export default function WageWorkspace() {
   // Hydrate & sync external URL navigation (initial deep links, back/forward)
   const handleUrlSync = useCallback((payload: UrlParamsPayload) => {
     const isInitial = !urlHydrated.current;
-    urlHydrated.current = true;
     if (!isInitial && payload.queryString === lastWrittenQuery.current) return;
-    lastWrittenQuery.current = payload.queryString;
-    if (isInitial && !payload.queryString) return;
 
     if (urlSyncTimerRef.current !== null) {
       window.clearTimeout(urlSyncTimerRef.current);
@@ -207,38 +225,89 @@ export default function WageWorkspace() {
 
     urlSyncTimerRef.current = window.setTimeout(() => {
       urlSyncTimerRef.current = null;
-      if (payload.soc) {
-        const resolved = resolveMapSocCode(payload.soc);
-        if (isValidSocFormat(resolved.mapCode)) {
-          setSelectedSoc(resolved.mapCode);
-          if (payload.title) {
-            setJobTitle(payload.title);
+      urlHydrated.current = true;
+      lastWrittenQuery.current = payload.queryString;
+
+      if (!(isInitial && !payload.queryString)) {
+        if (payload.soc) {
+          const resolved = resolveMapSocCode(payload.soc);
+          if (isValidSocFormat(resolved.mapCode)) {
+            setSelectedSoc(resolved.mapCode);
+            setIsSocInputCleared(false);
+            if (payload.title) {
+              setJobTitle(payload.title);
+              setNeedsTitleResolve(false);
+            } else {
+              setJobTitle(`SOC ${resolved.mapCode}`);
+              setNeedsTitleResolve(true);
+            }
+          } else if (!isInitial) {
+            setSelectedSoc(DEFAULT_SOC_CODE);
+            setJobTitle(payload.title ?? DEFAULT_JOB_TITLE);
             setNeedsTitleResolve(false);
-          } else {
-            setJobTitle(`SOC ${resolved.mapCode}`);
-            setNeedsTitleResolve(true);
+            setIsSocInputCleared(false);
           }
+        } else if (payload.title) {
+          if (!isInitial) {
+            setSelectedSoc(DEFAULT_SOC_CODE);
+            setNeedsTitleResolve(false);
+            setIsSocInputCleared(false);
+          }
+          setJobTitle(payload.title);
+        } else if (!isInitial) {
+          setSelectedSoc(DEFAULT_SOC_CODE);
+          setJobTitle(DEFAULT_JOB_TITLE);
+          setNeedsTitleResolve(false);
+          setIsSocInputCleared(false);
         }
-      } else if (payload.title) {
-        setJobTitle(payload.title);
+
+        if (payload.salary !== null) {
+          setSalary(payload.salary);
+          setHourlyDraft((payload.salary / HOURS_PER_YEAR).toFixed(2));
+        } else if (!isInitial) {
+          setSalary(DEFAULT_SALARY);
+          setHourlyDraft((DEFAULT_SALARY / HOURS_PER_YEAR).toFixed(2));
+        }
+
+        if (payload.state !== null) setSelectedState(parseStateParam(payload.state));
+        else if (!isInitial) setSelectedState("");
+
+        if (payload.fips !== null) {
+          setSelectedCountyFips(/^\d{4,5}$/.test(payload.fips.trim()) ? payload.fips.trim().padStart(5, "0") : "");
+        } else if (!isInitial) {
+          setSelectedCountyFips("");
+        }
+
+        if (payload.mode !== null) setMapViewMode(parseModeParam(payload.mode));
+        else if (!isInitial) setMapViewMode("current");
+
+        if (payload.compare !== null) {
+          const nextCompare = parseCompareParam(payload.compare);
+          setPinnedFips(nextCompare);
+          if (nextCompare.length === 0) setRangeMinRaw("");
+        } else if (!isInitial) {
+          setPinnedFips([]);
+          setRangeMinRaw("");
+        }
+
+        if (payload.rangeMin !== null && payload.rangeMin > 0) {
+          const hasPins =
+            payload.compare !== null ? parseCompareParam(payload.compare).length > 0 : false;
+          setRangeMinRaw(hasPins ? payload.rangeMin.toLocaleString() : "");
+        } else if (!isInitial) {
+          setRangeMinRaw("");
+        }
       }
 
-      if (payload.salary !== null) {
-        setSalary(payload.salary);
-        setHourlyDraft((payload.salary / HOURS_PER_YEAR).toFixed(2));
+      if (isInitial) {
+        setHasAppliedInitialParams(true);
       }
-      if (payload.state !== null) setSelectedState(payload.state.toUpperCase());
-      if (payload.fips !== null) {
-        setSelectedCountyFips(/^\d{4,5}$/.test(payload.fips.trim()) ? payload.fips.trim().padStart(5, "0") : "");
-      }
-      if (payload.mode !== null) setMapViewMode(parseModeParam(payload.mode));
-      if (payload.compare !== null) setPinnedFips(parseCompareParam(payload.compare));
     }, 0);
   }, []);
 
   // Push workspace state into URL query params once initial URL params have hydrated
   useEffect(() => {
-    if (!urlHydrated.current) return;
+    if (!hasAppliedInitialParams) return;
 
     const currentSearch = window.location.search.replace(/^\?/, "");
     const params = new URLSearchParams(currentSearch);
@@ -263,6 +332,10 @@ export default function WageWorkspace() {
     if (pinnedFips.length > 0) params.set("compare", pinnedFips.join(","));
     else params.delete("compare");
 
+    const rangeMinDigits = rangeMinRaw.replace(/[^0-9]/g, "");
+    if (rangeMinDigits && pinnedFips.length > 0) params.set("rangeMin", rangeMinDigits);
+    else params.delete("rangeMin");
+
     const nextQuery = params.toString();
     if (nextQuery !== currentSearch) {
       lastWrittenQuery.current = nextQuery;
@@ -270,7 +343,7 @@ export default function WageWorkspace() {
       const nextUrl = nextQuery ? `/?${nextQuery}${hash}` : `/${hash}`;
       window.history.replaceState(window.history.state, "", nextUrl);
     }
-  }, [jobTitle, mapViewMode, needsTitleResolve, pinnedFips, salary, selectedCountyFips, selectedSoc, selectedState]);
+  }, [hasAppliedInitialParams, jobTitle, mapViewMode, needsTitleResolve, pinnedFips, rangeMinRaw, salary, selectedCountyFips, selectedSoc, selectedState]);
 
   const handleSalaryChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (payPeriod === "hourly") {
@@ -311,6 +384,8 @@ export default function WageWorkspace() {
     setSelectedCountyFips("");
     setMapViewMode("current");
     setPinnedFips([]);
+    setRangeMinRaw("");
+    setIsSocInputCleared(false);
   };
 
   const handleCountyChange = useCallback((fips: string, stateCode?: string) => {
@@ -366,54 +441,43 @@ export default function WageWorkspace() {
       <Suspense fallback={null}>
         <UrlParamsSync onSync={handleUrlSync} />
       </Suspense>
-      {/* Core Controls */}
+
+      {/* Primary Benchmark Input Bar — Streamlined so Map appears above the fold */}
       <section
         id="wage-map-workspace"
-        className="scroll-mt-20 rounded-[var(--radius-surface)] border border-[var(--border-subtle)] bg-[var(--surface-raised)] p-4 shadow-[var(--shadow-surface)] sm:p-6"
+        aria-label="Occupation and salary benchmark"
+        className="scroll-mt-20 card-container p-4 sm:p-5"
       >
-        <div className="mb-3.5 sm:mb-5 border-b border-[var(--border-subtle)] pb-3 sm:pb-4">
-          <div className="flex items-center justify-between gap-2">
-            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--brand-primary)]">
-              01 / Define your benchmark
-            </p>
-            <button
-              type="button"
-              onClick={resetBenchmark}
-              className="inline-flex min-h-[44px] sm:min-h-0 shrink-0 items-center gap-1.5 px-2 -mr-2 sm:mr-0 sm:px-0 text-xs font-bold text-[var(--foreground-muted)] transition-colors hover:text-[var(--foreground)]"
-            >
-              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-              Reset benchmark
-            </button>
-          </div>
-          <h2 className="mt-0.5 sm:mt-1 text-base sm:text-xl font-bold tracking-tight text-[var(--foreground)]">
-            Set the role and compensation
-          </h2>
-          <p className="mt-0.5 sm:mt-1 text-xs sm:text-sm font-medium text-[var(--foreground-muted)]">
-            Choose an official occupation and enter base pay to compare county wage levels.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
-          <div className="space-y-2.5">
-            <div className="flex items-center justify-between gap-2 ml-1">
-              <label htmlFor="soc-search-input" className="text-[13px] font-bold text-[var(--foreground)]">
-                Job Title or SOC Code
-              </label>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+          {/* Occupation Combobox */}
+          <div className="lg:col-span-7 space-y-1.5">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-1">
+                <label htmlFor="soc-search-input" className="text-[13px] font-semibold text-[var(--foreground)]">
+                  Occupation or SOC code
+                </label>
+                <InfoTooltip
+                  label="What is an SOC code?"
+                  align="left"
+                  content="The Standard Occupational Classification (SOC) code is the 6-digit federal job category used on H-1B LCAs to determine your prevailing wage table. Match day-to-day duties, not just your internal title."
+                />
+              </div>
               <button
                 type="button"
                 aria-expanded={aboutSocOpen}
                 aria-controls="about-soc-drawer"
                 onClick={() => setAboutSocOpen((prev) => !prev)}
-                className="inline-flex items-center gap-1 text-[11px] font-bold text-[var(--brand-primary)] hover:underline"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--brand-primary)] hover:underline whitespace-nowrap"
               >
-                <BookOpen className="h-3 w-3" aria-hidden="true" />
-                About this SOC
+                <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+                About this role
                 <ChevronDown
-                  className={`h-3 w-3 transition-transform ${aboutSocOpen ? "rotate-180" : ""}`}
+                  className={`h-3.5 w-3.5 transition-transform ${aboutSocOpen ? "rotate-180" : ""}`}
                   aria-hidden="true"
                 />
               </button>
             </div>
+
             <JobSearch
               inputId="soc-search-input"
               ariaDescribedBy="soc-search-help"
@@ -423,62 +487,93 @@ export default function WageWorkspace() {
                   setSelectedSoc(soc);
                   setJobTitle(title);
                   setNeedsTitleResolve(false);
+                  setIsSocInputCleared(false);
                   setTimeout(() => salaryInputRef.current?.focus(), 100);
+                } else {
+                  setIsSocInputCleared(true);
                 }
               }}
             />
-            <p id="soc-search-help" className="text-xs text-[var(--foreground-muted)] font-medium ml-1">
-              Don&apos;t know your SOC?{" "}
+
+            {isSocInputCleared && (
+              <p className="text-xs font-medium text-[var(--brand-accent)]" role="status">
+                Map still shows {selectedSoc} ({jobTitle}). Type a job title or SOC code above to switch.
+              </p>
+            )}
+
+            <p id="soc-search-help" className="text-xs text-[var(--foreground-muted)]">
+              Not sure of your SOC?{" "}
               <button
                 type="button"
                 onClick={triggerEmployerFocus}
-                className="text-[var(--brand-primary)] font-bold hover:underline transition-colors outline-none py-1 sm:py-0"
+                className="text-[var(--brand-primary)] font-semibold hover:underline outline-none"
               >
-                Use Employer Data
+                Look up past filings by employer
               </button>
-              .
             </p>
           </div>
 
-          <div className="space-y-2.5">
-            <div className="flex items-center justify-between gap-2 ml-1">
-              <label htmlFor="target-salary" className="text-[13px] font-bold text-[var(--foreground)]">
-                Target Base {payPeriod === "hourly" ? "Hourly Rate" : "Salary"}
-              </label>
-              <div
-                role="group"
-                aria-label="Pay period input mode"
-                className="inline-flex rounded-lg border border-[var(--border-subtle)] bg-[var(--background-alt)] p-0.5 text-[11px] font-bold"
-              >
+          {/* Salary Input */}
+          <div className="lg:col-span-5 space-y-1.5">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-1">
+                <label htmlFor="target-salary" className="text-[13px] font-semibold text-[var(--foreground)]">
+                  Base {payPeriod === "hourly" ? "hourly rate" : "annual salary"}
+                </label>
+                <InfoTooltip
+                  label="What compensation counts?"
+                  align="right"
+                  content="Enter guaranteed base salary only (or hourly rate × 2,080 hrs/yr). Discretionary bonuses, stock/RSUs, and signing bonuses cannot be used to satisfy the H-1B prevailing wage."
+                />
+              </div>
+
+              <div className="flex items-center gap-2">
+                <div
+                  role="group"
+                  aria-label="Pay period input mode"
+                  className="inline-flex rounded-lg border border-[var(--border-subtle)] bg-[var(--background-alt)] p-0.5 text-[11px] font-semibold"
+                >
+                  <button
+                    type="button"
+                    aria-pressed={payPeriod === "annual"}
+                    onClick={() => handleTogglePayPeriod("annual")}
+                    className={`rounded-md px-2 py-0.5 transition-colors ${
+                      payPeriod === "annual"
+                        ? "bg-white text-[var(--foreground)] shadow-xs"
+                        : "text-[var(--foreground-muted)] hover:text-[var(--foreground)]"
+                    }`}
+                  >
+                    Annual
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={payPeriod === "hourly"}
+                    onClick={() => handleTogglePayPeriod("hourly")}
+                    className={`rounded-md px-2 py-0.5 transition-colors ${
+                      payPeriod === "hourly"
+                        ? "bg-white text-[var(--foreground)] shadow-xs"
+                        : "text-[var(--foreground-muted)] hover:text-[var(--foreground)]"
+                    }`}
+                  >
+                    Hourly
+                  </button>
+                </div>
+
                 <button
                   type="button"
-                  aria-pressed={payPeriod === "annual"}
-                  onClick={() => handleTogglePayPeriod("annual")}
-                  className={`rounded-md px-2 py-0.5 transition-colors ${
-                    payPeriod === "annual"
-                      ? "bg-white text-[var(--foreground)] shadow-sm"
-                      : "text-[var(--foreground-muted)] hover:text-[var(--foreground)]"
-                  }`}
+                  onClick={resetBenchmark}
+                  title="Reset to default Software Developer benchmark"
+                  aria-label="Reset benchmark"
+                  className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-transparent text-[var(--foreground-muted)] transition-colors hover:border-[var(--border-subtle)] hover:bg-[var(--background-alt)] hover:text-[var(--foreground)]"
                 >
-                  Annual
-                </button>
-                <button
-                  type="button"
-                  aria-pressed={payPeriod === "hourly"}
-                  onClick={() => handleTogglePayPeriod("hourly")}
-                  className={`rounded-md px-2 py-0.5 transition-colors ${
-                    payPeriod === "hourly"
-                      ? "bg-white text-[var(--foreground)] shadow-sm"
-                      : "text-[var(--foreground-muted)] hover:text-[var(--foreground)]"
-                  }`}
-                >
-                  Hourly
+                  <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>
               </div>
             </div>
+
             <div className="relative group">
-              <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                <span className="text-[var(--foreground-muted)] font-bold text-lg group-focus-within:text-[var(--brand-primary)] transition-colors">
+              <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
+                <span className="text-[var(--foreground-muted)] font-semibold text-base group-focus-within:text-[var(--brand-primary)] transition-colors">
                   $
                 </span>
               </div>
@@ -498,34 +593,32 @@ export default function WageWorkspace() {
                 }
                 onChange={handleSalaryChange}
                 onKeyDown={(e) => {
-                  if (e.key === "Enter") {
-                    e.currentTarget.blur();
-                  }
+                  if (e.key === "Enter") e.currentTarget.blur();
                 }}
-                className="w-full pl-9 pr-16 py-3.5 min-h-[52px] bg-white border border-[var(--border-subtle)] focus:ring-4 focus:ring-[var(--ring-subtle)] focus:border-[var(--brand-primary)] rounded-2xl outline-none text-[var(--foreground)] font-bold text-[17px] transition-all duration-300 shadow-[0_2px_8px_rgba(15,23,42,0.04)] placeholder:text-slate-400 placeholder:font-medium"
+                className="w-full pl-8 pr-12 py-2.5 min-h-[46px] bg-white border border-[var(--border-subtle)] hover:border-[var(--border-strong)] focus:ring-4 focus:ring-[var(--ring-subtle)] focus:border-[var(--brand-primary)] rounded-[var(--radius-control)] outline-none font-mono text-[var(--foreground)] font-semibold text-[15px] sm:text-base tabular-nums transition-all shadow-[var(--shadow-xs)] placeholder:text-slate-400 placeholder:font-normal"
                 placeholder={payPeriod === "hourly" ? "57.69" : "120,000"}
               />
-              <span className="pointer-events-none absolute inset-y-0 right-4 flex items-center text-xs font-bold text-[var(--foreground-muted)]">
+              <span className="pointer-events-none absolute inset-y-0 right-3.5 flex items-center text-xs font-medium text-[var(--foreground-muted)]">
                 {payPeriod === "hourly" ? "/hr" : "/yr"}
               </span>
             </div>
-            <p id="salary-help" className="text-xs text-[var(--foreground-muted)] font-medium ml-1">
+
+            <p id="salary-help" className="text-xs text-[var(--foreground-muted)] tabular-nums">
               {payPeriod === "hourly" ? (
                 <>
-                  Converted at <span className="font-mono font-semibold text-[var(--foreground)]">2,080 hrs/yr</span>{" "}
-                  =&nbsp;
-                  <span className="font-mono font-bold text-[var(--foreground)]">
+                  Equals{" "}
+                  <span className="font-mono font-semibold text-[var(--foreground)]">
                     ${effectiveAnnual.toLocaleString()}/yr
-                  </span>
-                  . Excludes bonuses and equity.
+                  </span>{" "}
+                  at 2,080 hrs/yr. Base pay only.
                 </>
               ) : (
                 <>
-                  Annual base pay only (≈{" "}
+                  Approx.{" "}
                   <span className="font-mono font-semibold text-[var(--foreground)]">
                     ${(effectiveAnnual / HOURS_PER_YEAR).toFixed(2)}/hr
                   </span>{" "}
-                  at 2,080 hrs/yr). Exclude bonuses and equity.
+                  at 2,080 hrs/yr. Excludes bonus &amp; equity.
                 </>
               )}
             </p>
@@ -556,20 +649,20 @@ export default function WageWorkspace() {
                 ) : aboutSocData ? (
                   <>
                     <div>
-                      <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--brand-primary)]">
+                      <p className="text-xs font-semibold text-[var(--brand-primary)]">
                         O*NET Occupation Profile &middot; {formatSocCode(aboutSocData.code)}
                       </p>
-                      <h3 className="mt-0.5 text-sm font-bold text-[var(--foreground)]">{aboutSocData.title}</h3>
+                      <h3 className="mt-0.5 text-sm font-semibold text-[var(--foreground)]">{aboutSocData.title}</h3>
                     </div>
                     {aboutSocData.description && (
-                      <p className="text-xs font-medium leading-relaxed text-[var(--foreground-muted)]">
+                      <p className="text-xs leading-relaxed text-[var(--foreground-muted)] max-w-4xl">
                         {aboutSocData.description}
                       </p>
                     )}
                     {aboutSocData.tech_examples && aboutSocData.tech_examples.length > 0 && (
                       <div className="flex flex-wrap items-center gap-1.5 pt-1">
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--foreground-muted)] mr-1">
-                          Sample tools:
+                        <span className="text-[11px] font-semibold text-[var(--foreground-muted)] mr-1">
+                          Common tools:
                         </span>
                         {aboutSocData.tech_examples.slice(0, 12).map((tech) => (
                           <span
@@ -593,12 +686,8 @@ export default function WageWorkspace() {
         </AnimatePresence>
       </section>
 
-      {/* The Map Component */}
-      <section
-        id="wage-map-section"
-        className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-muted)] p-1.5 shadow-[0_4px_20px_rgba(15,23,42,0.04)]"
-        aria-label="County wage level map"
-      >
+      {/* The Interactive Map + Result Section */}
+      <section id="wage-map-section" className="scroll-mt-20" aria-label="County wage level map and calculator">
         <WageMap
           socCode={selectedSoc}
           jobTitle={jobTitle}
@@ -607,33 +696,35 @@ export default function WageWorkspace() {
           selectedCountyFips={selectedCountyFips}
           mapViewMode={mapViewMode}
           pinnedFips={pinnedFips}
+          rangeMinRaw={rangeMinRaw}
           onStateChange={setSelectedState}
           onCountyChange={handleCountyChange}
           onModeChange={setMapViewMode}
-          onPinnedFipsChange={setPinnedFips}
+          onPinnedFipsChange={(next) => {
+            setPinnedFips(next);
+            if (next.length === 0) setRangeMinRaw("");
+          }}
+          onRangeMinChange={setRangeMinRaw}
         />
       </section>
 
       {/* Employer Search Section */}
       <motion.section
         id="find-soc-employer"
-        animate={employerSpotlight ? { scale: 1.02, y: -5 } : { scale: 1, y: 0 }}
-        transition={{ type: "spring", stiffness: 300, damping: 20 }}
-        className={`scroll-mt-32 mt-6 rounded-[var(--radius-surface)] border bg-[var(--surface-raised)] p-5 sm:p-7 transition-colors duration-700 ${
+        animate={employerSpotlight ? { scale: 1.01, y: -3 } : { scale: 1, y: 0 }}
+        transition={{ type: "spring", stiffness: 320, damping: 24 }}
+        className={`scroll-mt-24 mt-3 card-container p-5 sm:p-6 transition-colors duration-500 ${
           employerSpotlight
-            ? "border-[var(--brand-primary)] ring-4 ring-[var(--ring-subtle)] shadow-[0_16px_40px_rgba(37,99,235,0.12)] relative z-20"
-            : "border-[var(--border-subtle)] shadow-[0_2px_12px_rgba(15,23,42,0.03)] relative z-0"
+            ? "border-[var(--brand-primary)] ring-4 ring-[var(--ring-subtle)] shadow-[var(--shadow-floating)] relative z-20"
+            : "relative z-0"
         }`}
       >
-        <div className="mb-6 max-w-3xl">
-          <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--brand-primary)]">
-            03 / Find SOC by employer
-          </p>
-          <h2 className="mt-1 text-2xl font-bold tracking-tight text-[var(--foreground)] sm:text-3xl">
+        <div className="mb-5 max-w-3xl">
+          <h2 className="text-xl font-bold tracking-[-0.02em] text-[var(--foreground)] sm:text-2xl">
             Find the SOC code your employer used
           </h2>
-          <p className="mt-2 text-sm font-medium leading-6 text-[var(--foreground-muted)] sm:text-[15px]">
-            Search your company name and job title to view historical certified LCA filings and jump directly to the wage map.
+          <p className="mt-1.5 text-sm leading-relaxed text-[var(--foreground-muted)]">
+            Search certified H-1B LCA disclosures (FY 2022–2026 Q3) by company and job title, then open the matched SOC directly on the wage map.
           </p>
         </div>
         <LcaSearch
@@ -643,6 +734,7 @@ export default function WageWorkspace() {
             setSelectedSoc(soc);
             setJobTitle(title);
             setNeedsTitleResolve(false);
+            setIsSocInputCleared(false);
           }}
         />
       </motion.section>

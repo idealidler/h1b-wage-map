@@ -1,6 +1,7 @@
 "use client";
 
-import { ExternalLink, Info, Loader2 } from "lucide-react";
+import { ExternalLink, Loader2 } from "lucide-react";
+import InfoTooltip from "@/components/InfoTooltip";
 import { COLORS, FR_RULE_URL, MAP_COLOR_KEY, type MapViewMode } from "./types";
 
 interface MapModeToolbarProps {
@@ -20,104 +21,106 @@ export function MapModeToolbar({
     <div
       role="region"
       aria-label="Map view mode and color key"
-      className="order-3 sm:order-2 flex flex-col gap-2 rounded-xl border border-[var(--border-subtle)] bg-white px-3 py-2.5 shadow-[var(--shadow-surface)]"
+      className="relative z-10 flex flex-col gap-2.5 border-b border-[var(--border-subtle)] bg-[var(--background-alt)]/75 px-4 py-2.5 sm:px-5 lg:flex-row lg:items-center lg:justify-between"
     >
-      <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between">
-        <div className="flex flex-wrap items-center gap-2">
-          <div
-            role="tablist"
-            aria-label="Map dataset view"
-            className="grid w-full grid-cols-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--background-alt)] p-0.5 sm:inline-flex sm:w-auto"
-          >
-            {(
-              [
-                { id: "current", label: "Current (2026–27)", mobileLabel: "Current" },
-                { id: "projected2027", label: "Est. Feb 2027", mobileLabel: "Est. 2027" },
-              ] as const
-            ).map((tab) => {
-              const isActive = activeMapMode === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={isActive}
-                  onClick={() => onChangeMode(tab.id)}
-                  className={`inline-flex min-h-[34px] sm:min-h-[30px] items-center justify-center gap-1.5 rounded-md px-3 py-1 text-[11px] font-bold transition-all whitespace-nowrap ${
-                    isActive
-                      ? tab.id === "current"
-                        ? "bg-white text-[var(--foreground)] shadow-sm"
-                        : "bg-[var(--brand-primary)] text-white shadow-sm"
-                      : "text-[var(--foreground-muted)] hover:text-[var(--foreground)]"
-                  }`}
-                >
-                  {tab.id === "projected2027" && isProjectedLoading && (
-                    <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
-                  )}
-                  <span className="sm:hidden">{tab.mobileLabel}</span>
-                  <span className="hidden sm:inline">{tab.label}</span>
-                </button>
-              );
-            })}
-          </div>
-
-          {isEstimatedOnlyMode && (
-            <span className="inline-flex items-center gap-1 rounded-md border border-amber-300/90 bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-950">
-              Projected estimate
-            </span>
-          )}
+      <div className="flex flex-wrap items-center gap-2">
+        <div
+          role="tablist"
+          aria-label="Map dataset view"
+          className="inline-flex rounded-lg border border-[var(--border-subtle)] bg-white p-0.5 shadow-[var(--shadow-xs)]"
+        >
+          {(
+            [
+              { id: "current", label: "Active 2026–27", mobileLabel: "Active 26–27" },
+              { id: "projected2027", label: "Est. Feb 2027", mobileLabel: "Est. Feb 2027" },
+            ] as const
+          ).map((tab) => {
+            const isActive = activeMapMode === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                onClick={() => onChangeMode(tab.id)}
+                className={`inline-flex min-h-[32px] items-center justify-center gap-1.5 rounded-md px-3 py-1 text-xs font-semibold transition-colors whitespace-nowrap ${
+                  isActive
+                    ? tab.id === "current"
+                      ? "bg-[var(--foreground)] text-white"
+                      : "bg-[var(--brand-primary)] text-white"
+                    : "text-[var(--foreground-muted)] hover:text-[var(--foreground)]"
+                }`}
+              >
+                {tab.id === "projected2027" && isProjectedLoading && (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                )}
+                <span className="sm:hidden">{tab.mobileLabel}</span>
+                <span className="hidden sm:inline">{tab.label}</span>
+              </button>
+            );
+          })}
         </div>
 
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[11px] font-semibold text-[var(--foreground)]">
-          {MAP_COLOR_KEY.map((item) => (
-            <span key={item.short} className="inline-flex items-center gap-1.5 whitespace-nowrap">
-              <span
-                className="h-2.5 w-2.5 shrink-0 rounded-sm"
-                style={{ backgroundColor: item.color }}
-                aria-hidden="true"
-              />
-              <span>
-                {item.label} <span className="text-[var(--foreground-muted)]">({item.entries})</span>
-              </span>
-            </span>
-          ))}
-          <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-[var(--foreground-muted)]">
-            <span
-              className="h-2.5 w-2.5 shrink-0 rounded-sm border border-slate-400/60"
-              style={{ backgroundColor: COLORS.BELOW_L1 }}
-              aria-hidden="true"
+        {isEstimatedOnlyMode ? (
+          <span className="inline-flex items-center gap-1 rounded-md border border-[#d18417]/35 bg-[var(--brand-accent-bg)] px-2 py-0.5 text-[11px] font-semibold text-[var(--brand-accent)]">
+            Modeled estimate
+            <InfoTooltip
+              label="About Est. Feb 2027 mode"
+              align="left"
+              placement="bottom"
+              content="Gray counties indicate your base salary falls below the modeled Feb 2027 Level I floor (not missing data). Projected values use a truncated log-normal inversion of DOL's 2026–27 OEWS dataset per FR Doc. 2026-25225."
             />
-            <span>Below L1</span>
           </span>
-          <span
-            className="inline-flex items-center gap-1.5 whitespace-nowrap text-[var(--foreground-muted)]"
-            title="Blank areas (including Puerto Rico, FIPS 72xxx) have no published OEWS data in this county file."
-          >
-            <span
-              className="h-2.5 w-2.5 shrink-0 rounded-sm border border-slate-300"
-              style={{ backgroundColor: COLORS.NONE }}
-              aria-hidden="true"
+        ) : (
+          <span className="hidden sm:inline-flex items-center gap-1 text-[11px] font-medium text-[var(--foreground-muted)]">
+            Click any county to compare
+            <InfoTooltip
+              label="About map data"
+              align="left"
+              placement="bottom"
+              content="Counties are colored by the highest official OEWS wage tier your base salary meets. Blank areas (such as Puerto Rico, FIPS 72xxx) have no published OEWS data in this file."
             />
-            <span>No data*</span>
           </span>
-        </div>
+        )}
       </div>
 
-      {isEstimatedOnlyMode ? (
-        <div className="flex items-start gap-2 rounded-lg border border-blue-200/80 bg-[var(--brand-primary-muted)]/35 px-2.5 py-1.5 text-[11px] font-medium leading-snug text-[var(--foreground)]">
-          <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--brand-primary)]" aria-hidden="true" />
-          <p>
-            <strong className="font-bold">Reading this map:</strong>{" "}
-            <span className="font-semibold text-slate-700">Gray counties</span> mean your salary falls below the{" "}
-            <strong className="font-semibold">estimated Level I</strong> floor (not missing data)—click any county to see exact estimated cutoffs.{" "}
-            <span className="text-[var(--foreground-muted)]">*Blank areas (including Puerto Rico, 72xxx) have no published OEWS data in this county file.</span>
-          </p>
-        </div>
-      ) : (
-        <p className="text-[10px] font-medium text-[var(--foreground-muted)]">
-          *Blank/off-white areas (including Puerto Rico municipios, FIPS 72xxx) have no published OEWS data in this county file.
-        </p>
-      )}
+      {/* Unified Compact Color Key */}
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[11px] font-semibold text-[var(--foreground)]">
+        {MAP_COLOR_KEY.map((item) => (
+          <span key={item.short} className="inline-flex items-center gap-1.5 whitespace-nowrap">
+            <span
+              className="h-2.5 w-2.5 shrink-0 rounded-sm"
+              style={{ backgroundColor: item.color }}
+              aria-hidden="true"
+            />
+            <span>
+              {item.short}{" "}
+              <span className="font-normal text-[var(--foreground-muted)]">
+                ({item.entries} · {item.odds})
+              </span>
+            </span>
+          </span>
+        ))}
+        <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-[var(--foreground-muted)]">
+          <span
+            className="h-2.5 w-2.5 shrink-0 rounded-sm border border-slate-400/50"
+            style={{ backgroundColor: COLORS.BELOW_L1 }}
+            aria-hidden="true"
+          />
+          <span>&lt;L1</span>
+        </span>
+        <span
+          className="inline-flex items-center gap-1.5 whitespace-nowrap text-[var(--foreground-muted)]"
+          title="Blank areas (including Puerto Rico, FIPS 72xxx) have no published OEWS data in this county file."
+        >
+          <span
+            className="h-2.5 w-2.5 shrink-0 rounded-sm border border-slate-300"
+            style={{ backgroundColor: COLORS.NONE }}
+            aria-hidden="true"
+          />
+          <span>No data</span>
+        </span>
+      </div>
     </div>
   );
 }
@@ -127,49 +130,42 @@ export function DesktopFloatingLegend({ isEstimatedOnlyMode }: { isEstimatedOnly
     <div
       role="group"
       aria-label="Estimated registration odds legend"
-      className="absolute bottom-6 left-4 right-auto z-10 hidden w-64 max-w-64 rounded-[var(--radius-surface)] border border-[var(--border-subtle)] bg-[var(--surface-floating)] p-4 shadow-[var(--shadow-floating)] backdrop-blur-xl lg:block"
+      className="absolute bottom-10 left-4 z-10 hidden w-56 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-floating)] p-3.5 shadow-[var(--shadow-floating)] backdrop-blur-md lg:block"
     >
-      <h4 className="mb-1 text-xs font-bold text-[var(--foreground)] sm:text-[13px]">
-        {isEstimatedOnlyMode ? "Est. Feb 2027 Lottery Odds" : "Estimated Registration Odds"}
-      </h4>
-      <p className="mb-2 text-[10px] leading-relaxed text-[var(--foreground-muted)] sm:mb-3 sm:text-[11px]">
-        {isEstimatedOnlyMode
-          ? "Uses DHS baseline odds per entry tier (1x–4x) with projected Feb 2027 wage floors."
-          : "Estimates based on the H-1B registration rule's weighted entries, not a guarantee of selection."}
-      </p>
-      <div className="grid grid-cols-2 gap-2 sm:block sm:space-y-2.5">
+      <div className="flex items-center justify-between gap-2 mb-2">
+        <h4 className="text-xs font-semibold text-[var(--foreground)]">
+          {isEstimatedOnlyMode ? "Est. 2027 odds" : "Est. lottery odds"}
+        </h4>
+        <a
+          href={FR_RULE_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-[var(--brand-primary)] hover:underline"
+        >
+          Rule <ExternalLink className="h-3 w-3" aria-hidden="true" />
+        </a>
+      </div>
+      <div className="space-y-1.5">
         {MAP_COLOR_KEY.map((item) => (
-          <div
-            key={item.short}
-            className="group flex items-center justify-between gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--background-alt)] p-2 sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0"
-          >
-            <div className="flex items-center gap-2.5">
+          <div key={item.short} className="flex items-center justify-between text-xs">
+            <span className="inline-flex items-center gap-2 font-medium text-[var(--foreground)]">
               <span
-                className="h-3 w-3 shrink-0 rounded-md shadow-sm"
+                className="h-2.5 w-2.5 rounded-sm shrink-0"
                 style={{ backgroundColor: item.color }}
                 aria-hidden="true"
               />
-              <span className="text-xs font-bold text-[var(--foreground)] sm:text-[13px]">
-                {item.short}{" "}
-                <span className="ml-1 text-[10px] font-medium text-[var(--foreground-muted)] sm:text-xs">
-                  {item.entries}
-                </span>
-              </span>
-            </div>
-            <span className="text-[12px] font-bold" style={{ color: item.textColor }}>
+              {item.label}
+              <span className="text-[11px] text-[var(--foreground-muted)]">{item.entries}</span>
+            </span>
+            <span className="font-mono font-semibold tabular-nums" style={{ color: item.textColor }}>
               {item.odds}
             </span>
           </div>
         ))}
       </div>
-      <a
-        href={FR_RULE_URL}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="mt-2 inline-flex items-center gap-1 text-[10px] font-bold text-[var(--brand-primary)] hover:underline sm:mt-3 sm:text-[11px]"
-      >
-        Read the registration rule <ExternalLink className="h-3 w-3" aria-hidden="true" />
-      </a>
+      <p className="mt-2.5 border-t border-[var(--border-subtle)] pt-2 text-[11px] leading-snug text-[var(--foreground-muted)]">
+        Weighted-entry estimates only; not a guarantee of selection.
+      </p>
     </div>
   );
 }
@@ -179,42 +175,33 @@ export function MobileLegend({ isEstimatedOnlyMode }: { isEstimatedOnlyMode: boo
     <section
       role="group"
       aria-label="Estimated registration odds legend"
-      className="order-5 rounded-[var(--radius-surface)] border border-[var(--border-subtle)] bg-[var(--surface-floating)] p-3 shadow-[var(--shadow-surface)] lg:hidden"
+      className="card-container p-3.5 lg:hidden"
     >
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <h4 className="text-xs font-bold text-[var(--foreground)]">
-            {isEstimatedOnlyMode ? "Est. Feb 2027 lottery odds" : "Estimated registration odds"}
-          </h4>
-          <p className="mt-1 text-[10px] leading-relaxed text-[var(--foreground-muted)]">
-            {isEstimatedOnlyMode
-              ? "Baseline DHS odds per tier with estimated Feb 2027 wage floors."
-              : "Weighted-entry estimates, not a guarantee of selection."}
-          </p>
-        </div>
+      <div className="flex items-center justify-between gap-2">
+        <h4 className="text-xs font-semibold text-[var(--foreground)]">
+          {isEstimatedOnlyMode ? "Est. Feb 2027 lottery odds" : "Estimated lottery odds (1x–4x)"}
+        </h4>
         <a
           href={FR_RULE_URL}
           target="_blank"
           rel="noopener noreferrer"
-          className="shrink-0 text-[10px] font-bold text-[var(--brand-primary)] underline underline-offset-2"
+          className="inline-flex items-center gap-1 shrink-0 text-[11px] font-semibold text-[var(--brand-primary)] hover:underline"
         >
-          Rule source
+          Rule source <ExternalLink className="h-3 w-3" aria-hidden="true" />
         </a>
       </div>
-      <div className="mt-3 grid grid-cols-4 gap-1.5">
+      <div className="mt-2.5 grid grid-cols-4 gap-1.5">
         {MAP_COLOR_KEY.map((item) => (
           <div
             key={item.short}
             className="rounded-lg border border-[var(--border-subtle)] bg-[var(--background-alt)] px-1.5 py-2 text-center"
           >
-            <span className="inline-flex items-center justify-center gap-1 text-[11px] font-bold text-[var(--foreground)]">
+            <span className="inline-flex items-center justify-center gap-1 text-[11px] font-semibold text-[var(--foreground)]">
               <span className="h-2 w-2 rounded-sm" style={{ backgroundColor: item.color }} aria-hidden="true" />
               {item.short}
             </span>
-            <span className="mt-0.5 block text-[10px] font-medium text-[var(--foreground-muted)]">
-              {item.entries}
-            </span>
-            <span className="mt-1 block font-mono text-[11px] font-bold" style={{ color: item.textColor }}>
+            <span className="block text-[11px] text-[var(--foreground-muted)]">{item.entries}</span>
+            <span className="block font-mono text-xs font-bold tabular-nums" style={{ color: item.textColor }}>
               {item.odds}
             </span>
           </div>

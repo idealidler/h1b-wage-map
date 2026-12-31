@@ -96,18 +96,29 @@ export interface StateCountyWageRow {
   l2: number;
   l3: number;
   l4: number;
+  projL2: number;
 }
 
 export function getStateBenchmarkRows(stateCode: string, baseSoc = "15-1252"): StateCountyWageRow[] {
   const counties = readCountiesMetadata();
   const wages = readWageDataset(baseSoc, "current");
+  const projected = readWageDataset(baseSoc, "projected");
   const rows: StateCountyWageRow[] = [];
 
   for (const [fips, [county, st]] of Object.entries(counties)) {
     if (st !== stateCode) continue;
     const tuple = wages[fips];
     if (!tuple || tuple[0] <= 0) continue;
-    rows.push({ fips, county, l1: tuple[0], l2: tuple[1], l3: tuple[2], l4: tuple[3] });
+    const projTuple = projected[fips];
+    rows.push({
+      fips,
+      county,
+      l1: tuple[0],
+      l2: tuple[1],
+      l3: tuple[2],
+      l4: tuple[3],
+      projL2: projTuple && projTuple[1] > 0 ? projTuple[1] : 0,
+    });
   }
 
   return rows.sort((a, b) => b.l2 - a.l2 || a.county.localeCompare(b.county));
@@ -171,6 +182,7 @@ export interface SocStateSummaryRow {
   medianL2: number;
   medianL3: number;
   medianL4: number;
+  projectedMedianL2: number;
   highestL2County: string;
   highestL2Fips: string;
   highestL2Value: number;
@@ -204,7 +216,10 @@ export function getSocPageData(baseSoc: string): SocPageData | null {
   const current = readWageDataset(baseSoc, "current");
   const projected = readWageDataset(baseSoc, "projected");
 
-  const byState: Record<string, { fips: string; county: string; tuple: [number, number, number, number] }[]> = {};
+  const byState: Record<
+    string,
+    { fips: string; county: string; tuple: [number, number, number, number]; projL2: number }[]
+  > = {};
   const allCurrent: [number, number, number, number][] = [];
   const allProjected: [number, number, number, number][] = [];
   const allCountyRows: {
@@ -225,9 +240,10 @@ export function getSocPageData(baseSoc: string): SocPageData | null {
     allCurrent.push(tuple);
     const projTuple = projected[fips];
     if (projTuple && projTuple[0] > 0) allProjected.push(projTuple);
+    const projL2 = projTuple && projTuple[1] > 0 ? projTuple[1] : 0;
 
     if (!byState[st]) byState[st] = [];
-    byState[st].push({ fips, county, tuple });
+    byState[st].push({ fips, county, tuple, projL2 });
     allCountyRows.push({
       fips,
       county,
@@ -236,7 +252,7 @@ export function getSocPageData(baseSoc: string): SocPageData | null {
       l2: tuple[1],
       l3: tuple[2],
       l4: tuple[3],
-      projL2: projTuple?.[1] ?? 0,
+      projL2,
     });
   }
 
@@ -251,6 +267,7 @@ export function getSocPageData(baseSoc: string): SocPageData | null {
         medianL2: medianNumber(list.map((i) => i.tuple[1])),
         medianL3: medianNumber(list.map((i) => i.tuple[2])),
         medianL4: medianNumber(list.map((i) => i.tuple[3])),
+        projectedMedianL2: medianNumber(list.map((i) => i.projL2)),
         highestL2County: highest.county,
         highestL2Fips: highest.fips,
         highestL2Value: highest.tuple[1],

@@ -1,13 +1,5 @@
 import type { FaqItem } from "./federalRegisterFaq.ts";
 
-export const WAGE_RULE_2027_STORAGE_KEY = "wage-rule-2027-announcement-dismissed";
-export const WAGE_RULE_2027_OPEN_EVENT = "h1b-wage-rule-2027:open";
-
-export function openWageRuleAnnouncement(): void {
-  if (typeof window === "undefined") return;
-  window.dispatchEvent(new CustomEvent(WAGE_RULE_2027_OPEN_EVENT));
-}
-
 export const WAGE_RULE_2027_PAGE_PATH = "/wage-rule-2027";
 export const WAGE_RULE_2027_FEDERAL_REGISTER_URL =
   "https://www.federalregister.gov/documents/2026/12/11/2026-25225/improving-wage-protections-for-the-temporary-and-permanent-employment-of-certain-foreign-nationals";
@@ -65,15 +57,6 @@ export const WAGE_RULE_2027_PERCENTILES: WagePercentileShift[] = [
     pointJump: 21,
   },
 ];
-
-export const WAGE_RULE_2027_DESCRIPTION =
-  "DOL is raising Level I–IV prevailing wage percentiles starting February 9, 2027, affecting future H-1B filings and March 2027 lottery weighting.";
-
-export const WAGE_RULE_2027_MODAL_TAKEAWAY =
-  "Higher wage cutoffs mean the same offered salary could map to a lower wage tier (fewer weighted lottery entries) once DOL publishes revised 2027 wage figures.";
-
-export const WAGE_RULE_2027_MODAL_DATA_NOTE =
-  "Map shows active DOL OFLC wages (07/2026–06/2027) alongside an optional Est. Feb 2027 modeled toggle until DOL publishes official 2027 figures.";
 
 export const WAGE_RULE_2027_TLDR = [
   {

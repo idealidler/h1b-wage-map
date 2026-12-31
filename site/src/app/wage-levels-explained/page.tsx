@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, CheckCircle2, Info, Scale } from "lucide-react";
+import { ArrowRight, ArrowUpRight, BookOpen, CheckCircle2, Info, Scale } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import SiteFooter from "@/components/SiteFooter";
+import Breadcrumbs from "@/components/Breadcrumbs";
 import { readWageDataset } from "@/lib/seoData";
 import { buildPageMetadata } from "@/lib/seoMetadata";
 import { SITEMAP_LASTMOD } from "@/lib/seoContent";
@@ -82,19 +83,12 @@ export default function WageLevelsExplainedPage() {
 
       <div className="max-w-5xl mx-auto w-full px-4 sm:px-6 py-8 sm:py-10 flex-grow flex flex-col gap-8">
         <header className="border-b border-[var(--border-subtle)] pb-6 space-y-4">
-          <Link
-            href="/"
-            prefetch={false}
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--brand-primary)] hover:underline"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-            Back to Wage Map
-          </Link>
-          <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--brand-primary)]">
+          <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Wage Levels 1–4 Guide" }]} />
+          <div className="flex items-center gap-2 text-xs font-semibold text-[var(--brand-primary)]">
             <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
-            Evergreen Guide &middot; OFLC 2026–27 &amp; Feb 9, 2027 Rule
+            Evergreen guide · OFLC 2026–27 &amp; Feb 9, 2027 rule
           </div>
-          <h1 className="text-3xl font-bold tracking-[-0.02em] text-[var(--foreground)] sm:text-4xl">
+          <h1 className="text-3xl font-bold tracking-[-0.025em] text-[var(--foreground)] sm:text-4xl">
             H-1B Wage Levels 1–4 Salary Ranges &amp; How They Work
           </h1>
           <p className="max-w-3xl text-sm sm:text-[15px] font-medium leading-7 text-[var(--foreground-muted)]">
@@ -120,16 +114,19 @@ export default function WageLevelsExplainedPage() {
               Level I–IV Percentile Shift &amp; Weighted Lottery Entries
             </h2>
           </div>
+          <p className="text-[11px] font-medium text-[var(--foreground-muted)] sm:hidden">
+            Scroll sideways to compare percentiles, lottery weights, and duties
+          </p>
           <div className="card-container overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full min-w-[640px] border-collapse text-left text-xs">
                 <thead>
-                  <tr className="border-b border-[var(--border-subtle)] bg-[var(--background-alt)] text-[10px] font-bold uppercase tracking-wider text-[var(--foreground-muted)]">
-                    <th className="px-4 py-3">Wage Level</th>
+                  <tr className="table-header-row">
+                    <th className="px-4 py-3">Wage level</th>
                     <th className="px-3 py-3">Active 2026–27</th>
-                    <th className="px-3 py-3 text-[var(--brand-primary)]">Feb 9, 2027 Rule</th>
-                    <th className="px-3 py-3 text-center">Lottery Weight</th>
-                    <th className="px-4 py-3">Typical Experience / Duties</th>
+                    <th className="px-3 py-3 text-[var(--brand-primary)]">Feb 9, 2027 rule</th>
+                    <th className="px-3 py-3 text-center">Lottery weight</th>
+                    <th className="px-4 py-3">Typical experience / duties</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[var(--border-subtle)] bg-white">
@@ -246,6 +243,51 @@ export default function WageLevelsExplainedPage() {
           <p className="text-xs sm:text-sm font-medium leading-relaxed text-[var(--foreground-muted)]">
             <strong>No.</strong> The $60,000 figure is a statutory <em>exemption threshold</em> for H-1B-dependent employers (allowing exemption from certain recruitment/displacement attestations when a worker earns at least $60,000/yr or holds a U.S. master&apos;s degree in a related field). For every H-1B petition, the employer must pay the <strong>higher of</strong> the company&apos;s <em>actual wage</em> for similarly employed workers or the <em>OFLC prevailing wage</em> for that SOC code, wage level, and worksite county.
           </p>
+        </section>
+
+        {/* Plain-English Glossary for First-Time Visitors */}
+        <section aria-labelledby="glossary-heading" className="card-container p-5 sm:p-7 space-y-4">
+          <div>
+            <h2 id="glossary-heading" className="text-xl font-bold tracking-tight text-[var(--foreground)]">
+              Key H-1B wage terms in plain English
+            </h2>
+            <p className="mt-1 text-xs sm:text-sm text-[var(--foreground-muted)]">
+              Quick definitions for the acronyms and legal terms used across DOL wage tables and this site.
+            </p>
+          </div>
+          <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2 text-xs sm:text-[13px]">
+            {[
+              {
+                term: "SOC code (Standard Occupational Classification)",
+                def: "A 6-digit federal job category (such as 15-1252 for Software Developers) used to pick the right wage table based on actual job duties rather than an internal company title.",
+              },
+              {
+                term: "OFLC & FLAG",
+                def: "The Office of Foreign Labor Certification (part of the U.S. Department of Labor) publishes official prevailing wage tables each July inside its FLAG Wage Search portal.",
+              },
+              {
+                term: "OEWS survey",
+                def: "The Occupational Employment and Wage Statistics dataset collected by the Bureau of Labor Statistics (BLS) that measures local pay distributions by occupation and county.",
+              },
+              {
+                term: "LCA (Form ETA-9035)",
+                def: "The Labor Condition Application your employer submits to DOL promising to pay at least the higher of the prevailing wage or its own actual wage for similar workers.",
+              },
+              {
+                term: "Prevailing wage vs. actual wage",
+                def: "Prevailing wage is the government minimum for your SOC code, wage level, and county. Actual wage is what your employer pays comparable coworkers. You must be paid whichever is higher.",
+              },
+              {
+                term: "Job Zone & ACWIA tables",
+                def: "Job Zone measures typical education/training for a role on O*NET. Universities and qualifying nonprofit/government research institutions use separate ACWIA wage tables rather than All Industries.",
+              },
+            ].map((item) => (
+              <div key={item.term} className="rounded-xl border border-[var(--border-subtle)] bg-[var(--background-alt)]/70 p-3.5">
+                <dt className="font-semibold text-[var(--foreground)]">{item.term}</dt>
+                <dd className="mt-1 leading-relaxed text-[var(--foreground-muted)]">{item.def}</dd>
+              </div>
+            ))}
+          </dl>
         </section>
 
         {/* Next Steps CTA */}

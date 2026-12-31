@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft, Building2 } from "lucide-react";
+import { Building2 } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import SiteFooter from "@/components/SiteFooter";
+import Breadcrumbs from "@/components/Breadcrumbs";
 import LcaSearch from "@/components/LcaSearch";
+import ShareLinkButton from "@/components/ShareLinkButton";
 import { buildPageMetadata } from "@/lib/seoMetadata";
 import { JOB_TITLE_SOC_TABLE } from "@/lib/seoContent";
 import { buildBreadcrumbJsonLd, buildDatasetJsonLd } from "@/lib/seoSchemas";
@@ -21,25 +23,23 @@ export default function EmployersPage() {
       <Navbar />
 
       <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-10 flex-grow flex flex-col gap-6 w-full">
-        <header className="border-b border-[var(--border-subtle)] pb-6">
-          <Link
-            href="/"
-            prefetch={false}
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--brand-primary)] hover:underline mb-3"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-            Back to Wage Map
-          </Link>
-          <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--foreground-muted)] mb-2">
-            <Building2 className="h-3.5 w-3.5 text-[var(--brand-primary)]" aria-hidden="true" />
-            Historical DOL LCA Filings (FY 2022–2026)
+        <header className="border-b border-[var(--border-subtle)] pb-6 space-y-3">
+          <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Employer SOC Lookup" }]} />
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <div className="flex items-center gap-2 text-xs font-semibold text-[var(--brand-primary)] mb-1.5">
+                <Building2 className="h-3.5 w-3.5" aria-hidden="true" />
+                Historical DOL LCA filings (FY 2022–2026 Q3)
+              </div>
+              <h1 className="text-3xl font-bold tracking-[-0.025em] text-[var(--foreground)] sm:text-4xl">
+                Find Your SOC Code by Employer
+              </h1>
+              <p className="mt-2 max-w-2xl text-[15px] font-medium leading-7 text-[var(--foreground-muted)]">
+                Search your company name and job title to see which official SOC code your employer used in past certified H-1B filings.
+              </p>
+            </div>
+            <ShareLinkButton />
           </div>
-          <h1 className="text-3xl font-bold tracking-[-0.02em] text-[var(--foreground)] sm:text-4xl">
-            Find Your SOC Code by Employer
-          </h1>
-          <p className="mt-2 max-w-2xl text-[15px] font-medium leading-7 text-[var(--foreground-muted)]">
-            Search your company name and job title to see which official SOC code your employer used in past certified H-1B filings.
-          </p>
         </header>
 
         <section
@@ -56,7 +56,7 @@ export default function EmployersPage() {
               How to Find Your H-1B SOC Code (4 Steps)
             </h2>
             <p className="mt-1.5 text-xs sm:text-sm font-medium leading-relaxed text-[var(--foreground-muted)]">
-              Note: This search shows <strong>historical certified LCA filings (FY 2022–2026)</strong> to reveal which SOC codes employers used. Always verify active dollar thresholds against official DOL OFLC 2026–27 wage tables on the{" "}
+              Note: This search shows <strong>historical certified LCA filings (FY 2022–2026 Q3)</strong> to reveal which SOC codes employers used. Filing counts reflect certified LCA applications (one LCA may cover multiple positions). Always verify active dollar thresholds against official DOL OFLC 2026–27 wage tables on the{" "}
               <Link href="/" prefetch={false} className="font-bold text-[var(--brand-primary)] hover:underline">
                 H-1B Wage Map
               </Link>
@@ -80,13 +80,16 @@ export default function EmployersPage() {
 
           <div className="space-y-2.5 pt-2">
             <h3 className="text-sm font-bold text-[var(--foreground)]">Common Job Titles &rarr; Typical H-1B SOC Codes</h3>
+            <p className="text-[11px] font-medium text-[var(--foreground-muted)] sm:hidden">
+              Scroll sideways to view SOC codes, BLS names, and notes
+            </p>
             <div className="overflow-x-auto rounded-xl border border-[var(--border-subtle)]">
               <table className="w-full min-w-[540px] border-collapse text-left text-xs">
                 <thead>
-                  <tr className="border-b border-[var(--border-subtle)] bg-[var(--background-alt)] text-[10px] font-bold uppercase tracking-wider text-[var(--foreground-muted)]">
-                    <th className="px-4 py-2.5">Common Job Title</th>
+                  <tr className="table-header-row">
+                    <th className="px-4 py-2.5">Common job title</th>
                     <th className="px-3 py-2.5">Typical SOC</th>
-                    <th className="px-3 py-2.5">BLS Occupation Name</th>
+                    <th className="px-3 py-2.5">BLS occupation name</th>
                     <th className="px-4 py-2.5">Notes</th>
                   </tr>
                 </thead>

@@ -89,6 +89,10 @@ describe("SOC and wage helpers", () => {
     assert.equal(getEmployerShardKey("BÃ¼ro"), "BU"); // repaired mojibake Ã¼ -> ü -> U
     assert.equal(getEmployerShardKey("Wärtsilä"), "WA");
     assert.equal(getEmployerShardKey("Hästens"), "HA");
+    assert.equal(getEmployerShardKey("O’REILLY AUTO ENTERPRISES LLC"), "OR");
+    assert.equal(getEmployerShardKey("D’ADDARIO & COMPANY INC"), "DA");
+    assert.equal(getEmployerShardKey("¿PGIM INC"), "PG");
+    assert.equal(getEmployerShardKey("¿Z WANG & ASSOCIATES PC"), "Z_");
   });
 
   it("parses and clamps salary URL parameters safely", () => {

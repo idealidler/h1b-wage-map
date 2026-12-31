@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, X } from "lucide-react";
 import { getWageLevelOdds, type WageLevelComparison } from "@/lib/soc";
 import { getTierBadgeStyle, type WageData, type WageFeatureProperties } from "./types";
 
@@ -30,35 +30,35 @@ export function LevelRow({
     : activeLevel < level && activeLevel !== 0;
 
   const activeClasses = {
-    success: "border-[var(--brand-success)] bg-emerald-50/50",
-    primary: "border-[var(--brand-primary)] bg-[var(--brand-primary-muted)]",
-    accent: "border-[var(--brand-accent)] bg-amber-50/50",
-    warning: "border-[var(--brand-warning)] bg-red-50/50",
+    success: "border-[#0f9171]/45 bg-[var(--brand-success-bg)]",
+    primary: "border-[#2357b5]/40 bg-[var(--brand-primary-muted)]",
+    accent: "border-[#d18417]/45 bg-[var(--brand-accent-bg)]",
+    warning: "border-[#c94646]/45 bg-[var(--brand-warning-bg)]",
   };
 
   const badgeClasses = {
-    success: "bg-[var(--brand-success)] text-white shadow-sm",
-    primary: "bg-[var(--brand-primary)] text-white shadow-sm",
-    accent: "bg-[var(--brand-accent)] text-white shadow-sm",
-    warning: "bg-[var(--brand-warning)] text-white shadow-sm",
+    success: "bg-[#0f9171] text-white",
+    primary: "bg-[#2357b5] text-white",
+    accent: "bg-[#d18417] text-white",
+    warning: "bg-[#c94646] text-white",
   };
 
   const highlightTone = estimatedOnly ? isProjectedActive : isActive;
 
   return (
     <div
-      className={`rounded-lg border px-2 py-1.5 transition-all duration-200 ${
+      className={`rounded-lg border px-2.5 py-1.5 transition-colors ${
         highlightTone
-          ? `${activeClasses[tone]} ring-1 ring-[var(--border-subtle)] shadow-sm`
+          ? activeClasses[tone]
           : isProjectedActive
-            ? "border-[var(--brand-primary)]/40 bg-[var(--brand-primary-muted)]/30"
+            ? "border-[var(--brand-primary)]/30 bg-[var(--brand-primary-muted)]/35"
             : "border-transparent bg-[var(--background-alt)]"
       } ${isLower && !isProjectedActive ? "opacity-65" : ""}`}
     >
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-1.5">
           <span
-            className={`inline-flex items-center justify-center min-w-7 h-5 px-1.5 rounded text-[10px] font-bold ${
+            className={`inline-flex items-center justify-center min-w-7 h-5 px-1.5 rounded text-[11px] font-bold ${
               highlightTone
                 ? badgeClasses[tone]
                 : "bg-white text-[var(--foreground-muted)] border border-[var(--border-subtle)]"
@@ -67,19 +67,17 @@ export function LevelRow({
             L{level}
           </span>
           {!estimatedOnly && isActive && (
-            <span className="text-[9px] font-bold uppercase tracking-wide text-[var(--foreground)]">Now</span>
+            <span className="text-[10px] font-semibold text-[var(--foreground)]">Active</span>
           )}
           {isProjectedActive && (
-            <span className="text-[9px] font-bold uppercase tracking-wide text-[var(--brand-primary)]">
-              New Est.
-            </span>
+            <span className="text-[10px] font-semibold text-[var(--brand-primary)]">Est.</span>
           )}
         </div>
-        <div className="flex items-center gap-3 font-mono text-[11px]">
+        <div className="flex items-center gap-3 font-mono text-xs tabular-nums">
           {!estimatedOnly && (
             <span
-              className={`w-[62px] text-right font-bold ${
-                isActive ? "text-[var(--foreground)]" : "text-[var(--foreground-muted)]"
+              className={`w-[68px] text-right font-semibold ${
+                isActive ? "text-[var(--foreground)] font-bold" : "text-[var(--foreground-muted)]"
               }`}
             >
               ${amount.toLocaleString()}
@@ -87,11 +85,11 @@ export function LevelRow({
           )}
           {typeof projectedAmount === "number" && projectedAmount > 0 && (
             <span
-              className={`w-[68px] text-right font-bold ${
+              className={`w-[72px] text-right font-semibold ${
                 isProjectedActive
                   ? estimatedOnly
-                    ? "text-[var(--foreground)]"
-                    : "text-[var(--brand-primary)]"
+                    ? "text-[var(--foreground)] font-bold"
+                    : "text-[var(--brand-primary)] font-bold"
                   : "text-[var(--foreground-muted)]"
               }`}
             >
@@ -114,6 +112,7 @@ interface CountyPopupContentProps {
   projectedLevel: 0 | 1 | 2 | 3 | 4;
   comparison: WageLevelComparison | null;
   isEstimatedOnlyMode: boolean;
+  onClose?: () => void;
 }
 
 export default function CountyPopupContent({
@@ -126,32 +125,41 @@ export default function CountyPopupContent({
   projectedLevel,
   comparison,
   isEstimatedOnlyMode,
+  onClose,
 }: CountyPopupContentProps) {
   return (
-    <div className={`p-2.5 font-sans bg-white ${isEstimatedOnlyMode ? "min-w-[245px]" : "min-w-[325px]"}`}>
+    <div className={`p-3.5 font-sans bg-white ${isEstimatedOnlyMode ? "min-w-[255px]" : "min-w-[330px]"}`}>
       <div className="mb-3 border-b border-[var(--border-subtle)] pb-2.5">
-        <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--brand-primary)]">
-          {isEstimatedOnlyMode ? "Estimated Feb 2027" : "Selected geography"}
-        </p>
         <div className="flex items-start justify-between gap-2">
           <div>
-            <h3 className="font-bold text-[var(--foreground)] text-[16px] leading-tight">{props.c}</h3>
-            <span className="text-[12px] font-medium text-[var(--foreground-muted)]">{props.s}</span>
+            <h3 className="font-bold text-[var(--foreground)] text-[15px] leading-tight">{props.c}</h3>
+            <span className="text-xs font-medium text-[var(--foreground-muted)]">{props.s}</span>
           </div>
-          <span className="text-[11px] bg-[var(--surface-muted)] px-2 py-0.5 rounded-md text-[var(--foreground)] font-mono font-bold border border-[var(--border-subtle)] shrink-0">
-            ${effectiveSalary.toLocaleString()}
-          </span>
+          <div className="flex items-center gap-1.5 shrink-0">
+            <span className="text-xs bg-[var(--background-alt)] px-2 py-0.5 rounded-md text-[var(--foreground)] font-mono font-semibold border border-[var(--border-subtle)] tabular-nums">
+              ${effectiveSalary.toLocaleString()}
+            </span>
+            {onClose && (
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="Close county details"
+                title="Close county details"
+                className="flex h-6 w-6 items-center justify-center rounded-md text-[var(--foreground-muted)] transition-colors hover:bg-[var(--surface-muted)] hover:text-[var(--foreground)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)]"
+              >
+                <X className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+            )}
+          </div>
         </div>
 
         {isEstimatedOnlyMode ? (
           hasValidProjected &&
           effectiveSalary > 0 && (
-            <div className="mt-2.5 flex items-center justify-between gap-2 rounded-lg border border-blue-200/80 bg-[var(--brand-primary-muted)]/35 px-2.5 py-1.5 text-[11px] font-bold">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--brand-primary)]">
-                New Est. Tier
-              </span>
+            <div className="mt-2 flex items-center justify-between gap-2 rounded-lg border border-[var(--brand-primary)]/25 bg-[var(--brand-primary-muted)]/40 px-2.5 py-1.5 text-xs font-semibold">
+              <span className="text-[var(--brand-primary)]">Est. Feb 2027</span>
               <span
-                className={`inline-flex items-center gap-1 rounded px-1.5 py-0.5 border ${getTierBadgeStyle(projectedLevel)}`}
+                className={`inline-flex items-center rounded px-1.5 py-0.5 border text-[11px] ${getTierBadgeStyle(projectedLevel)}`}
               >
                 {getWageLevelOdds(projectedLevel)
                   ? `L${projectedLevel} (${getWageLevelOdds(projectedLevel)!.estOdds})`
@@ -164,19 +172,19 @@ export default function CountyPopupContent({
           hasValidProjected &&
           comparison &&
           effectiveSalary > 0 && (
-            <div className="mt-2.5 flex items-center justify-between gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--background-alt)] px-2 py-1.5 text-[11px] font-bold">
+            <div className="mt-2 flex items-center justify-between gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--background-alt)] px-2 py-1.5 text-[11px] font-semibold">
               <span
-                className={`inline-flex items-center gap-1 rounded px-1.5 py-0.5 border whitespace-nowrap ${getTierBadgeStyle(level)}`}
+                className={`inline-flex items-center rounded px-1.5 py-0.5 border whitespace-nowrap ${getTierBadgeStyle(level)}`}
               >
                 {getWageLevelOdds(level) ? `Now: L${level} (${getWageLevelOdds(level)!.estOdds})` : "Now: <L1"}
               </span>
               <ArrowRight className="h-3 w-3 shrink-0 text-[var(--foreground-muted)]" aria-hidden="true" />
               <span
-                className={`inline-flex items-center gap-1 rounded px-1.5 py-0.5 border whitespace-nowrap ${getTierBadgeStyle(projectedLevel)}`}
+                className={`inline-flex items-center rounded px-1.5 py-0.5 border whitespace-nowrap ${getTierBadgeStyle(projectedLevel)}`}
               >
                 {getWageLevelOdds(projectedLevel)
-                  ? `New Est.: L${projectedLevel} (${getWageLevelOdds(projectedLevel)!.estOdds})`
-                  : "New Est.: <L1"}
+                  ? `Est.: L${projectedLevel} (${getWageLevelOdds(projectedLevel)!.estOdds})`
+                  : "Est.: <L1"}
               </span>
             </div>
           )
@@ -185,12 +193,12 @@ export default function CountyPopupContent({
 
       {(isEstimatedOnlyMode ? hasValidProjected : hasValidWages) ? (
         <div className="space-y-1">
-          <div className="flex items-center justify-between px-2 pb-0.5 text-[9px] font-bold uppercase tracking-wider text-[var(--foreground-muted)]">
+          <div className="flex items-center justify-between px-2.5 pb-0.5 text-[11px] font-semibold text-[var(--foreground-muted)]">
             <span>Tier</span>
             <div className="flex items-center gap-3">
-              {!isEstimatedOnlyMode && <span className="w-[62px] text-right">Current</span>}
+              {!isEstimatedOnlyMode && <span className="w-[68px] text-right">Active</span>}
               {hasValidProjected && (
-                <span className="w-[68px] text-right text-[var(--brand-primary)]">New Est.</span>
+                <span className="w-[72px] text-right text-[var(--brand-primary)]">Est. 2027</span>
               )}
             </div>
           </div>
@@ -232,7 +240,7 @@ export default function CountyPopupContent({
           />
         </div>
       ) : (
-        <p className="rounded-xl bg-[var(--background-alt)] px-3 py-2 text-xs font-medium text-[var(--foreground-muted)]">
+        <p className="rounded-lg bg-[var(--background-alt)] px-3 py-2 text-xs font-medium text-[var(--foreground-muted)]">
           {isEstimatedOnlyMode
             ? "Estimated Feb 2027 wage data is unavailable for this occupation in this county."
             : "OEWS wage data is not published for this occupation in this county."}

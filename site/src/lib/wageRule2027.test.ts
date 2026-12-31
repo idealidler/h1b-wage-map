@@ -3,12 +3,9 @@ import assert from "node:assert/strict";
 import {
   WAGE_RULE_2027_AFFECTED,
   WAGE_RULE_2027_DATA_NOTICE,
-  WAGE_RULE_2027_DESCRIPTION,
   WAGE_RULE_2027_DISCLAIMER,
   WAGE_RULE_2027_FAQ,
   WAGE_RULE_2027_FEDERAL_REGISTER_URL,
-  WAGE_RULE_2027_MODAL_DATA_NOTE,
-  WAGE_RULE_2027_MODAL_TAKEAWAY,
   WAGE_RULE_2027_NOT_AFFECTED,
   WAGE_RULE_2027_PAGE_PATH,
   WAGE_RULE_2027_PERCENTILES,
@@ -38,9 +35,6 @@ describe("H-1B Wage Rule 2027 content", () => {
 
   it("stays strictly H-1B focused with zero PERM or green card mentions in visible copy", () => {
     const allCopy = [
-      WAGE_RULE_2027_DESCRIPTION,
-      WAGE_RULE_2027_MODAL_TAKEAWAY,
-      WAGE_RULE_2027_MODAL_DATA_NOTE,
       WAGE_RULE_2027_DISCLAIMER,
       ...WAGE_RULE_2027_TLDR.map((i) => `${i.label} ${i.text}`),
       ...WAGE_RULE_2027_TIMELINE.map((i) => `${i.date} ${i.title} ${i.detail}`),

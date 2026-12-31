@@ -7,7 +7,7 @@ import "mapbox-gl/dist/mapbox-gl.css";
 import bbox from "@turf/bbox";
 import { feature as topojsonFeature } from "topojson-client";
 import type { Topology, GeometryCollection } from "topojson-specification";
-import { AlertCircle, ArrowRight, Loader2, X } from "lucide-react";
+import { AlertCircle, Loader2, X } from "lucide-react";
 import { useDebounce } from "@/lib/hooks/useDebounce";
 import { trackEvent } from "@/lib/analytics";
 import {
@@ -16,13 +16,11 @@ import {
   getBaseSocCode,
   getNextWageTierDelta,
   getWageLevel,
-  getWageLevelOdds,
   hasValidWageThresholds,
   hydrateWageMap,
 } from "@/lib/soc";
 import {
   COLORS,
-  MAP_COLOR_KEY,
   getSolidTierColor,
   padFips,
   type ActivePopupData,
@@ -218,10 +216,12 @@ interface WageMapProps {
   selectedCountyFips?: string;
   mapViewMode?: MapViewMode;
   pinnedFips?: string[];
+  rangeMinRaw?: string;
   onStateChange?: (stateCode: string) => void;
   onCountyChange?: (fips: string, stateCode?: string) => void;
   onModeChange?: (mode: MapViewMode) => void;
   onPinnedFipsChange?: (fipsList: string[]) => void;
+  onRangeMinChange?: (value: string) => void;
 }
 
 export default function WageMap({
@@ -232,10 +232,12 @@ export default function WageMap({
   selectedCountyFips: controlledFips,
   mapViewMode: controlledMode,
   pinnedFips: controlledPinned,
+  rangeMinRaw,
   onStateChange,
   onCountyChange,
   onModeChange,
   onPinnedFipsChange,
+  onRangeMinChange,
 }: WageMapProps) {
   const mapRef = useRef<MapRef>(null);
   const mapContainerRef = useRef<HTMLDivElement>(null);
@@ -357,7 +359,15 @@ export default function WageMap({
     const touchQuery = window.matchMedia("(max-width: 639px), (pointer: coarse)");
     const compactQuery = window.matchMedia("(max-width: 639px)");
     const syncViewportFlags = () => {
-      setMapGestureMode(touchQuery.matches ? "touch" : "desktop");
+      const nextGesture = touchQuery.matches ? "touch" : "desktop";
+      setMapGestureMode((prev) => {
+        if (prev !== null && prev !== nextGesture) {
+          setIsMapLoaded(false);
+          lastZoomedStateRef.current = "";
+          lastZoomedFipsRef.current = "";
+        }
+        return nextGesture;
+      });
       setIsCompactMobile(compactQuery.matches);
     };
     const timer = window.setTimeout(syncViewportFlags, 0);
@@ -382,6 +392,7 @@ export default function WageMap({
       if (!isMounted || settled) return;
       setLoadError(null);
       setMapError(null);
+      setIsProjectedLoading(false);
       setStatus(cachedWageData ? "ready" : "loading");
       if (cachedProj) {
         setProjectedMapData(cachedProj);
@@ -400,6 +411,7 @@ export default function WageMap({
           clearTimeout(statusTimer);
           setLoadError(null);
           setMapError(null);
+          setIsProjectedLoading(false);
           setWageMapData(wageData);
           if (cachedProj) {
             setProjectedMapData(cachedProj);
@@ -414,6 +426,7 @@ export default function WageMap({
         if (isMounted) {
           settled = true;
           clearTimeout(statusTimer);
+          setIsProjectedLoading(false);
           setLoadError("wage");
           setStatus("error");
           trackEvent("map_load_error", { error_type: "wage", soc_code: baseSocCode });
@@ -617,7 +630,7 @@ export default function WageMap({
 
       const [minLng, minLat, maxLng, maxLat] = bbox(feature);
       const isMobile = window.matchMedia("(max-width: 639px)").matches;
-      if (mapRef.current && !mapError) {
+      if (mapRef.current && isMapLoaded && !mapError) {
         mapRef.current.fitBounds(
           [
             [minLng, minLat],
@@ -631,6 +644,7 @@ export default function WageMap({
             duration: 1500,
           }
         );
+        lastZoomedFipsRef.current = padFips(fips);
       }
       setSelectedInfo({
         longitude: (minLng + maxLng) / 2,
@@ -638,7 +652,6 @@ export default function WageMap({
         properties: feature.properties as WageFeatureProperties,
       });
       setHoverInfo(null);
-      lastZoomedFipsRef.current = padFips(fips);
 
       if (shouldScrollMobile && isMobile) {
         requestAnimationFrame(() => {
@@ -646,7 +659,7 @@ export default function WageMap({
         });
       }
     },
-    [geoData, mapError]
+    [geoData, isMapLoaded, mapError]
   );
 
   // Sync URL-provided initial/updated county & state selections onto the map once ready
@@ -818,51 +831,57 @@ export default function WageMap({
           : "Select an occupation to load wage data.";
 
   return (
-    <div className="flex flex-col gap-2 h-full">
-      <CountyCombobox
-        locationList={locationList}
-        selectedState={selectedState}
-        selectedCountyFips={selectedCountyFips}
-        disabled={status !== "ready"}
-        onSelectState={(nextState) => {
-          setSelectedState(nextState);
-          setSelectedInfo(null);
-          lastZoomedFipsRef.current = "";
-          setSelectedCountyFips("", nextState);
-          if (nextState) handleJumpToState(nextState);
-        }}
-        onSelectCounty={(nextFips) => {
-          ensureProjectedLoaded(baseSocCode);
-          setSelectedCountyFips(nextFips, selectedState);
-          handleJumpToCounty(nextFips, true);
-        }}
-        onClearCounty={handleClearCounty}
-      />
+    <div className="flex flex-col gap-4 h-full">
+      {/* Unified Map Workspace Frame: Location Bar + Mode Toolbar + Map Canvas */}
+      <div className="card-container">
+        <CountyCombobox
+          locationList={locationList}
+          selectedState={selectedState}
+          selectedCountyFips={selectedCountyFips}
+          disabled={status !== "ready"}
+          onSelectState={(nextState) => {
+            setSelectedState(nextState);
+            setSelectedInfo(null);
+            lastZoomedFipsRef.current = "";
+            setSelectedCountyFips("", nextState);
+            if (nextState) handleJumpToState(nextState);
+          }}
+          onSelectCounty={(nextFips, _name, stateCode) => {
+            ensureProjectedLoaded(baseSocCode);
+            const targetState = stateCode ?? selectedState;
+            setSelectedCountyFips(nextFips, targetState);
+            handleJumpToCounty(nextFips, true);
+          }}
+          onClearCounty={handleClearCounty}
+        />
 
-      <MapModeToolbar
-        activeMapMode={activeMapMode}
-        isProjectedLoading={isProjectedLoading}
-        onChangeMode={(mode) => {
-          if (mode === "projected2027") ensureProjectedLoaded(baseSocCode);
-          setMapViewMode(mode);
-        }}
-      />
+        <MapModeToolbar
+          activeMapMode={activeMapMode}
+          isProjectedLoading={isProjectedLoading}
+          onChangeMode={(mode) => {
+            if (mode === "projected2027") ensureProjectedLoaded(baseSocCode);
+            setMapViewMode(mode);
+          }}
+        />
 
-      {/* Map Container */}
-      <div
-        ref={mapContainerRef}
-        aria-busy={status === "loading"}
-        aria-label="Interactive county wage map"
-        role="region"
-        className="order-4 sm:order-3 h-[420px] sm:h-[500px] md:h-[650px] w-full rounded-[var(--radius-surface)] overflow-hidden relative bg-[var(--background-alt)] border border-[var(--border-subtle)] shadow-[var(--shadow-surface)]"
-      >
+        {/* Map Container */}
+        <div
+          ref={mapContainerRef}
+          aria-busy={status === "loading"}
+          aria-label="Interactive county wage map"
+          role="region"
+          className="h-[380px] sm:h-[480px] md:h-[580px] w-full overflow-hidden rounded-b-[var(--radius-surface)] relative z-0 bg-[var(--background-alt)]"
+        >
         <p className="sr-only" aria-live="polite">
           {mapStatusMessage}
         </p>
         {!TOKEN && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center bg-white/90 backdrop-blur-sm z-50">
-            <AlertCircle className="w-10 h-10 text-[var(--brand-warning)] mb-3" />
-            <p className="text-[var(--foreground)] font-bold text-lg">Missing Mapbox Token</p>
+          <div className="absolute inset-0 flex flex-col items-center justify-center bg-white/90 px-4 text-center backdrop-blur-sm z-50">
+            <AlertCircle className="w-10 h-10 text-[var(--brand-warning)] mb-3" aria-hidden="true" />
+            <p className="text-[var(--foreground)] font-bold text-lg">Interactive map unavailable</p>
+            <p className="mt-1.5 max-w-sm text-sm text-[var(--foreground-muted)]">
+              Missing Mapbox token configuration. Use the state and county selectors above or browse county wages by state and SOC directory.
+            </p>
           </div>
         )}
         {status === "loading" && (
@@ -902,49 +921,65 @@ export default function WageMap({
             <AlertCircle className="w-10 h-10 text-[var(--brand-accent)] mb-3" aria-hidden="true" />
             <p className="text-[var(--foreground)] font-bold text-lg">Interactive map unavailable</p>
             <p className="text-sm text-[var(--foreground-muted)] mt-1.5 max-w-md">{mapError}</p>
+            <button
+              type="button"
+              onClick={() => {
+                setMapError(null);
+                setIsMapLoaded(false);
+              }}
+              className="btn-secondary mt-3 !min-h-9 !px-4 !py-1.5 text-xs"
+            >
+              Retry map
+            </button>
             {activePopup && activePopupProps && (
               <div className="mt-4 w-full max-w-sm rounded-2xl border border-[var(--border-subtle)] bg-white p-4 text-left shadow-sm">
                 <p className="font-bold text-[var(--foreground)]">
                   {activePopupProps.c}, {activePopupProps.s}
                 </p>
-                <div className="mt-2 space-y-1.5">
-                  <LevelRow
-                    level={4}
-                    amount={activePopupProps.l4}
-                    projectedAmount={activePopupProjected?.l4}
-                    activeLevel={activePopupLevel}
-                    projectedActiveLevel={activePopupProjectedLevel}
-                    tone="success"
-                    estimatedOnly={isEstimatedOnlyMode}
-                  />
-                  <LevelRow
-                    level={3}
-                    amount={activePopupProps.l3}
-                    projectedAmount={activePopupProjected?.l3}
-                    activeLevel={activePopupLevel}
-                    projectedActiveLevel={activePopupProjectedLevel}
-                    tone="primary"
-                    estimatedOnly={isEstimatedOnlyMode}
-                  />
-                  <LevelRow
-                    level={2}
-                    amount={activePopupProps.l2}
-                    projectedAmount={activePopupProjected?.l2}
-                    activeLevel={activePopupLevel}
-                    projectedActiveLevel={activePopupProjectedLevel}
-                    tone="accent"
-                    estimatedOnly={isEstimatedOnlyMode}
-                  />
-                  <LevelRow
-                    level={1}
-                    amount={activePopupProps.l1}
-                    projectedAmount={activePopupProjected?.l1}
-                    activeLevel={activePopupLevel}
-                    projectedActiveLevel={activePopupProjectedLevel}
-                    tone="warning"
-                    estimatedOnly={isEstimatedOnlyMode}
-                  />
-                </div>
+                {(isEstimatedOnlyMode ? activePopupHasValidProjected : activePopupHasValidWages) ? (
+                  <div className="mt-2 space-y-1.5">
+                    <LevelRow
+                      level={4}
+                      amount={activePopupProps.l4}
+                      projectedAmount={activePopupHasValidProjected ? activePopupProjected?.l4 : undefined}
+                      activeLevel={activePopupLevel}
+                      projectedActiveLevel={activePopupProjectedLevel}
+                      tone="success"
+                      estimatedOnly={isEstimatedOnlyMode}
+                    />
+                    <LevelRow
+                      level={3}
+                      amount={activePopupProps.l3}
+                      projectedAmount={activePopupHasValidProjected ? activePopupProjected?.l3 : undefined}
+                      activeLevel={activePopupLevel}
+                      projectedActiveLevel={activePopupProjectedLevel}
+                      tone="primary"
+                      estimatedOnly={isEstimatedOnlyMode}
+                    />
+                    <LevelRow
+                      level={2}
+                      amount={activePopupProps.l2}
+                      projectedAmount={activePopupHasValidProjected ? activePopupProjected?.l2 : undefined}
+                      activeLevel={activePopupLevel}
+                      projectedActiveLevel={activePopupProjectedLevel}
+                      tone="accent"
+                      estimatedOnly={isEstimatedOnlyMode}
+                    />
+                    <LevelRow
+                      level={1}
+                      amount={activePopupProps.l1}
+                      projectedAmount={activePopupHasValidProjected ? activePopupProjected?.l1 : undefined}
+                      activeLevel={activePopupLevel}
+                      projectedActiveLevel={activePopupProjectedLevel}
+                      tone="warning"
+                      estimatedOnly={isEstimatedOnlyMode}
+                    />
+                  </div>
+                ) : (
+                  <p className="mt-2 text-xs font-medium text-[var(--foreground-muted)]">
+                    OEWS wage thresholds are unavailable for this occupation in this county.
+                  </p>
+                )}
               </div>
             )}
           </div>
@@ -952,7 +987,7 @@ export default function WageMap({
 
         {status === "ready" && <DesktopFloatingLegend isEstimatedOnlyMode={isEstimatedOnlyMode} />}
 
-        {mapGestureMode !== null && (
+        {Boolean(TOKEN) && mapGestureMode !== null && !mapError && (
           <Map
             key={mapGestureMode}
             ref={mapRef}
@@ -1068,159 +1103,55 @@ export default function WageMap({
                   projectedLevel={activePopupProjectedLevel}
                   comparison={activePopupComparison}
                   isEstimatedOnlyMode={isEstimatedOnlyMode}
+                  onClose={selectedInfo ? handleClearCounty : undefined}
                 />
               </Popup>
             )}
           </Map>
         )}
 
-        {/* Mobile Floating Selected County Result Dock */}
+        {/* Compact Mobile Active County Pill (avoids obscuring the map; full breakdown sits right below) */}
         {status === "ready" && selectedCountyProps && !mapError && (
           <div
-            role="region"
-            aria-label="Selected county quick result"
-            className="sm:hidden absolute inset-x-2.5 bottom-8 z-20 rounded-2xl border border-[var(--border-strong)] bg-white/95 p-3 shadow-[var(--shadow-floating)] backdrop-blur-md"
+            role="status"
+            aria-label="Selected county quick summary"
+            className="sm:hidden absolute left-3 right-14 top-3 z-20 flex items-center justify-between gap-2 rounded-xl border border-[var(--border-strong)] bg-white/95 px-3 py-2 shadow-[var(--shadow-floating)] backdrop-blur-md"
           >
-            <div className="flex items-start justify-between gap-2">
-              <div className="min-w-0">
-                <p className="truncate text-sm font-bold text-[var(--foreground)]">
-                  {selectedCountyProps.c}, {selectedCountyProps.s}
-                </p>
-                <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[10px] font-bold">
-                  {isEstimatedOnlyMode ? (
-                    !selectedHasValidProjected ? (
-                      <span className="inline-flex items-center rounded-md border border-slate-300 bg-slate-100 px-1.5 py-0.5 text-slate-700">
-                        No estimated data
-                      </span>
-                    ) : (
-                      <span
-                        className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-white"
-                        style={{ backgroundColor: getSolidTierColor(selectedCountyProjectedLevel) }}
-                      >
-                        {getWageLevelOdds(selectedCountyProjectedLevel)
-                          ? `New Est.: L${selectedCountyProjectedLevel} (${getWageLevelOdds(selectedCountyProjectedLevel)!.estOdds})`
-                          : "New Est.: <L1"}
-                      </span>
-                    )
-                  ) : !selectedHasValidWages ? (
-                    <span className="inline-flex items-center rounded-md border border-slate-300 bg-slate-100 px-1.5 py-0.5 text-slate-700">
-                      No OEWS data
-                    </span>
-                  ) : (
-                    <>
-                      <span
-                        className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-white"
-                        style={{ backgroundColor: getSolidTierColor(selectedCountyLevel) }}
-                      >
-                        {getWageLevelOdds(selectedCountyLevel)
-                          ? `Now: L${selectedCountyLevel} (${getWageLevelOdds(selectedCountyLevel)!.estOdds})`
-                          : "Now: <L1"}
-                      </span>
-                      {selectedHasValidProjected && effectiveSalary > 0 && (
-                        <>
-                          <ArrowRight className="h-3 w-3 shrink-0 text-[var(--foreground-muted)]" aria-hidden="true" />
-                          <span
-                            className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-white"
-                            style={{ backgroundColor: getSolidTierColor(selectedCountyProjectedLevel) }}
-                          >
-                            {getWageLevelOdds(selectedCountyProjectedLevel)
-                              ? `New Est.: L${selectedCountyProjectedLevel} (${getWageLevelOdds(selectedCountyProjectedLevel)!.estOdds})`
-                              : "New Est.: <L1"}
-                          </span>
-                        </>
-                      )}
-                    </>
-                  )}
-                </div>
-              </div>
-              <button
-                type="button"
-                aria-label="Clear selected county overlay"
-                onClick={handleClearCounty}
-                className="-mr-1 -mt-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[var(--foreground-muted)] hover:bg-[var(--surface-muted)] hover:text-[var(--foreground)]"
-              >
-                <X className="h-4 w-4" aria-hidden="true" />
-              </button>
+            <div className="min-w-0 flex items-center gap-2">
+              <span
+                className="h-2.5 w-2.5 shrink-0 rounded-sm"
+                style={{
+                  backgroundColor: getSolidTierColor(
+                    isEstimatedOnlyMode ? selectedCountyProjectedLevel : selectedCountyLevel
+                  ),
+                }}
+                aria-hidden="true"
+              />
+              <span className="truncate text-xs font-bold text-[var(--foreground)]">
+                {selectedCountyProps.c}, {selectedCountyProps.s}
+              </span>
+              <span className="shrink-0 rounded bg-[var(--background-alt)] px-1.5 py-0.5 font-mono text-[11px] font-bold text-[var(--foreground)]">
+                {isEstimatedOnlyMode
+                  ? selectedCountyProjectedLevel > 0
+                    ? `Est. L${selectedCountyProjectedLevel}`
+                    : "<L1"
+                  : selectedCountyLevel > 0
+                    ? `L${selectedCountyLevel}`
+                    : "<L1"}
+              </span>
             </div>
-
-            <div className="mt-2 grid grid-cols-4 gap-1.5">
-              {[...MAP_COLOR_KEY].reverse().map((item) => {
-                const amount =
-                  item.level === 1
-                    ? selectedCountyProps.l1
-                    : item.level === 2
-                      ? selectedCountyProps.l2
-                      : item.level === 3
-                        ? selectedCountyProps.l3
-                        : selectedCountyProps.l4;
-                const projAmount = selectedCountyProjected
-                  ? item.level === 1
-                    ? selectedCountyProjected.l1
-                    : item.level === 2
-                      ? selectedCountyProjected.l2
-                      : item.level === 3
-                        ? selectedCountyProjected.l3
-                        : selectedCountyProjected.l4
-                  : 0;
-                const isQualified = isEstimatedOnlyMode
-                  ? selectedCountyProjectedLevel === item.level
-                  : selectedCountyLevel === item.level;
-                const isProjQualified = selectedCountyProjectedLevel === item.level;
-                return (
-                  <div
-                    key={item.short}
-                    className={`rounded-lg border px-1.5 py-1.5 text-center ${
-                      isQualified
-                        ? item.cardTone
-                        : !isEstimatedOnlyMode && isProjQualified
-                          ? "border-[var(--brand-primary)]/50 bg-[var(--brand-primary-muted)]/35 text-[var(--foreground)]"
-                          : "border-[var(--border-subtle)] bg-[var(--background-alt)] text-[var(--foreground)]"
-                    }`}
-                  >
-                    <div className="flex items-center justify-center gap-1">
-                      <span
-                        className="h-1.5 w-1.5 shrink-0 rounded-full"
-                        style={{ backgroundColor: item.color }}
-                        aria-hidden="true"
-                      />
-                      <span className="text-[10px] font-bold">{item.short}</span>
-                    </div>
-                    {isEstimatedOnlyMode ? (
-                      <p className="mt-0.5 font-mono text-[10px] font-bold tracking-tight text-[var(--brand-primary)]">
-                        {selectedHasValidProjected && projAmount > 0
-                          ? `$${Math.round(projAmount / 1000)}k`
-                          : "—"}
-                      </p>
-                    ) : (
-                      <>
-                        <p className="mt-0.5 font-mono text-[10px] font-bold tracking-tight">
-                          {selectedHasValidWages && amount > 0
-                            ? `$${Math.round(amount / 1000)}k`
-                            : "—"}
-                        </p>
-                        {selectedHasValidProjected && projAmount > 0 && (
-                          <p className="font-mono text-[9px] font-semibold text-[var(--brand-primary)]">
-                            Est. ${Math.round(projAmount / 1000)}k
-                          </p>
-                        )}
-                      </>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
+            <button
+              type="button"
+              aria-label="Clear selected county"
+              onClick={handleClearCounty}
+              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-[var(--foreground-muted)] hover:bg-[var(--surface-muted)]"
+            >
+              <X className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
           </div>
         )}
       </div>
-
-      {status === "ready" && (
-        <DistributionBar
-          wageMapData={wageMapData}
-          projectedMapData={hasProjectedDataset ? projectedMapData : {}}
-          effectiveSalary={effectiveSalary}
-          activeMapMode={activeMapMode}
-        />
-      )}
+      </div>
 
       {status === "ready" && (
         <CountyResultCard
@@ -1242,7 +1173,21 @@ export default function WageMap({
           pinnedFips={pinnedFips}
           maxPinnedCounties={MAX_PINNED_COUNTIES}
           onTogglePinCounty={handleTogglePinCounty}
+          onSelectQuickCounty={(stateCode, fips) => {
+            ensureProjectedLoaded(baseSocCode);
+            setSelectedCountyFips(fips, stateCode);
+            handleJumpToCounty(fips, true);
+          }}
           onClearCounty={handleClearCounty}
+        />
+      )}
+
+      {status === "ready" && (
+        <DistributionBar
+          wageMapData={wageMapData}
+          projectedMapData={hasProjectedDataset ? projectedMapData : {}}
+          effectiveSalary={effectiveSalary}
+          activeMapMode={activeMapMode}
         />
       )}
 
@@ -1254,6 +1199,9 @@ export default function WageMap({
           pinnedFips={pinnedFips}
           wageMapData={wageMapData}
           projectedMapData={hasProjectedDataset ? projectedMapData : {}}
+          isProjectedLoading={isProjectedLoading}
+          rangeMinRaw={rangeMinRaw}
+          onRangeMinChange={onRangeMinChange}
           onRemoveFips={(fips) => setPinnedFips(pinnedFips.filter((item) => item !== padFips(fips)))}
           onClearAll={() => setPinnedFips([])}
           onSelectCountyFromTray={(stateCode, fips) => {

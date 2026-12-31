@@ -3,7 +3,7 @@
 import { useMemo, useRef, useState } from "react";
 import { ChevronDown, Search } from "lucide-react";
 import { motion } from "framer-motion";
-import type { YearlyTrendPoint } from "@/lib/soc";
+import { foldToAsciiUpper, type YearlyTrendPoint } from "@/lib/soc";
 
 interface TrendTitleOption {
   title: string;
@@ -54,13 +54,18 @@ export default function EmployerTrendChart({
     [trendSeries]
   );
 
-  const filteredTrendTitleOptions = useMemo(() => {
-    const query = trendTitleQuery.trim().toUpperCase();
-    const matches = query
-      ? trendTitleOptions.filter((item) => item.title.includes(query))
+  const matchedTrendTitleOptions = useMemo(() => {
+    const query = foldToAsciiUpper(trendTitleQuery);
+    return query
+      ? trendTitleOptions.filter((item) => foldToAsciiUpper(item.title).includes(query))
       : trendTitleOptions;
-    return matches.slice(0, 40);
   }, [trendTitleOptions, trendTitleQuery]);
+
+  const filteredTrendTitleOptions = useMemo(
+    () => matchedTrendTitleOptions.slice(0, 40),
+    [matchedTrendTitleOptions]
+  );
+  const hiddenTrendTitleCount = Math.max(0, matchedTrendTitleOptions.length - filteredTrendTitleOptions.length);
 
   const trendTotal = useMemo(
     () => orderedSeries.reduce((sum, point) => sum + point.filings, 0),
@@ -186,9 +191,11 @@ export default function EmployerTrendChart({
                   aria-label="Job titles"
                   className="max-h-[min(240px,35dvh)] overflow-y-auto overscroll-contain divide-y divide-[var(--border-subtle)]"
                 >
-                  <li role="option" aria-selected={trendJobTitle === "all"}>
+                  <li role="none">
                     <button
                       type="button"
+                      role="option"
+                      aria-selected={trendJobTitle === "all"}
                       onClick={() => selectTitle("all")}
                       className={`flex w-full items-center justify-between gap-2 px-2.5 py-2 text-left text-xs transition-colors ${
                         trendJobTitle === "all"
@@ -203,9 +210,11 @@ export default function EmployerTrendChart({
                     </button>
                   </li>
                   {filteredTrendTitleOptions.map((item) => (
-                    <li key={item.title} role="option" aria-selected={trendJobTitle === item.title}>
+                    <li key={item.title} role="none">
                       <button
                         type="button"
+                        role="option"
+                        aria-selected={trendJobTitle === item.title}
                         onClick={() => selectTitle(item.title)}
                         className={`flex w-full items-center justify-between gap-2 px-2.5 py-2 text-left text-xs transition-colors ${
                           trendJobTitle === item.title
@@ -220,8 +229,13 @@ export default function EmployerTrendChart({
                       </button>
                     </li>
                   ))}
+                  {hiddenTrendTitleCount > 0 && (
+                    <li role="presentation" className="px-2.5 py-2 text-center text-[11px] font-medium text-[var(--foreground-muted)]">
+                      Showing top 40 of {matchedTrendTitleOptions.length.toLocaleString()} titles. Refine search to see more.
+                    </li>
+                  )}
                   {filteredTrendTitleOptions.length === 0 && (
-                    <li className="px-2.5 py-4 text-center text-xs text-[var(--foreground-muted)]">
+                    <li role="presentation" className="px-2.5 py-4 text-center text-xs text-[var(--foreground-muted)]">
                       No matching job titles
                     </li>
                   )}

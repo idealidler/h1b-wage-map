@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowUpRight, Info, MapPin } from "lucide-react";
+import { ArrowUpRight, Info, MapPin } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import SiteFooter from "@/components/SiteFooter";
+import Breadcrumbs from "@/components/Breadcrumbs";
 import {
   TOP_SOCS,
   getStateTopSocSummaries,
@@ -77,26 +78,19 @@ export default async function CityWagePage({
 
       <div className="max-w-5xl mx-auto w-full px-4 sm:px-6 py-8 sm:py-10 flex-grow flex flex-col gap-7">
         <header className="border-b border-[var(--border-subtle)] pb-6 space-y-4">
-          <div className="flex flex-wrap items-center gap-3 text-xs font-bold">
-            <Link
-              href={`/states/${city.state.toLowerCase()}`}
-              prefetch={false}
-              className="inline-flex items-center gap-1.5 text-[var(--brand-primary)] hover:underline"
-            >
-              <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-              All {city.stateName} Counties
-            </Link>
-            <span className="text-slate-300" aria-hidden="true">&middot;</span>
-            <Link href="/states" prefetch={false} className="text-[var(--foreground-muted)] hover:text-[var(--foreground)] hover:underline">
-              All States
-            </Link>
-          </div>
+          <Breadcrumbs
+            items={[
+              { label: "Home", href: "/" },
+              { label: city.stateName, href: `/states/${city.state.toLowerCase()}` },
+              { label: city.city },
+            ]}
+          />
 
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <p className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--brand-primary)]">
+              <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--brand-primary)]">
                 <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
-                {city.county}, {city.state} (FIPS {city.fips}) &middot; OFLC 2026–27
+                {city.county}, {city.state} (FIPS {city.fips}) · OFLC 2026–27
               </p>
               <h1 className="mt-1 text-3xl font-bold tracking-[-0.02em] text-[var(--foreground)] sm:text-4xl">
                 {city.city} H-1B Prevailing Wages
@@ -166,18 +160,21 @@ export default async function CityWagePage({
               Active 2026–27 Level I–IV thresholds alongside modeled Est. Feb 2027 Level II and difference vs. {city.stateName} median.
             </p>
           </div>
+          <p className="text-[11px] font-medium text-[var(--foreground-muted)] sm:hidden">
+            Scroll sideways to see all wage levels, state median comparison, and map links
+          </p>
           <div className="card-container overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full min-w-[740px] border-collapse text-left text-xs">
                 <thead>
-                  <tr className="border-b border-[var(--border-subtle)] bg-[var(--background-alt)] text-[10px] font-bold uppercase tracking-wider text-[var(--foreground-muted)]">
+                  <tr className="table-header-row">
                     <th className="px-4 py-2.5">SOC &amp; Occupation</th>
                     <th className="px-3 py-2.5 text-right">L1</th>
                     <th className="px-3 py-2.5 text-right">L2 (26–27)</th>
                     <th className="px-3 py-2.5 text-right text-[var(--brand-primary)]">Est. 27 L2</th>
                     <th className="px-3 py-2.5 text-right">L3</th>
                     <th className="px-3 py-2.5 text-right">L4</th>
-                    <th className="px-3 py-2.5 text-right">vs. {city.state}</th>
+                    <th className="px-3 py-2.5 text-right">vs. {city.state} median</th>
                     <th className="px-4 py-2.5 text-right">Map</th>
                   </tr>
                 </thead>
@@ -241,6 +238,20 @@ export default async function CityWagePage({
               className="rounded-lg border border-blue-200 bg-[var(--brand-primary-muted)] px-3 py-1.5 text-xs font-bold text-[var(--brand-primary)] hover:bg-blue-100"
             >
               Level 1–4 Guide
+            </Link>
+            <Link
+              href="/employers"
+              prefetch={false}
+              className="rounded-lg border border-[var(--border-subtle)] bg-white px-3 py-1.5 text-xs font-semibold text-[var(--foreground)] hover:border-[var(--brand-primary)] hover:text-[var(--brand-primary)]"
+            >
+              Find SOC by Employer
+            </Link>
+            <Link
+              href="/wage-rule-2027"
+              prefetch={false}
+              className="rounded-lg border border-[var(--border-subtle)] bg-white px-3 py-1.5 text-xs font-semibold text-[var(--foreground)] hover:border-[var(--brand-primary)] hover:text-[var(--brand-primary)]"
+            >
+              Feb 9, 2027 Wage Rule
             </Link>
           </div>
         </section>

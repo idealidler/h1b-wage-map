@@ -55,6 +55,11 @@ const nextConfig: NextConfig = {
                   key: "Content-Security-Policy",
                   value: "frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'",
                 },
+                {
+                  key: "Content-Security-Policy-Report-Only",
+                  value:
+                    "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.tiles.mapbox.com https://api.mapbox.com https://www.google-analytics.com https://www.googletagmanager.com; font-src 'self' data:; connect-src 'self' https://api.mapbox.com https://events.mapbox.com https://*.tiles.mapbox.com https://raw.githubusercontent.com https://www.google-analytics.com https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com https://cloudflareinsights.com; worker-src 'self' blob:; child-src blob:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'",
+                },
               ],
             },
             {

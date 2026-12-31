@@ -31,12 +31,12 @@ export default function FaqAccordion({ items }: FaqAccordionProps) {
               aria-expanded={isOpen}
               aria-controls={panelId}
               onClick={() => toggleFaq(idx)}
-              className={`w-full text-left px-6 py-5 flex items-start justify-between gap-4 transition-colors ${
-                isOpen ? "bg-[var(--brand-primary-muted)]/30" : "hover:bg-[var(--surface-muted)]"
+              className={`w-full text-left px-5 sm:px-6 py-4 flex items-start justify-between gap-4 transition-colors ${
+                isOpen ? "bg-[var(--brand-primary-muted)]/35" : "hover:bg-[var(--background-alt)]"
               }`}
             >
               <span
-                className={`font-bold text-[16px] sm:text-[17px] pr-4 transition-colors ${
+                className={`font-semibold text-[15px] sm:text-base pr-4 transition-colors leading-snug ${
                   isOpen
                     ? "text-[var(--brand-primary)]"
                     : "text-[var(--foreground)] group-hover:text-[var(--brand-primary)]"
@@ -68,9 +68,12 @@ export default function FaqAccordion({ items }: FaqAccordionProps) {
                   animate={{ height: "auto", opacity: 1 }}
                   exit={{ height: 0, opacity: 0 }}
                   transition={{ duration: 0.3, ease: [0.04, 0.62, 0.23, 0.98] }}
+                  className="overflow-hidden"
                 >
-                  <div className="px-6 pb-6 pt-2 text-[15px] text-[var(--foreground-muted)] font-medium leading-relaxed bg-[var(--brand-primary-muted)]/30">
-                    {item.a}
+                  <div className="px-5 sm:px-6 pb-5 pt-1 bg-[var(--brand-primary-muted)]/35">
+                    <p className="text-sm sm:text-[15px] text-[var(--foreground-secondary)] leading-relaxed max-w-[74ch]">
+                      {item.a}
+                    </p>
                   </div>
                 </motion.div>
               )}

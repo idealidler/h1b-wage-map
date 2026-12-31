@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import {
   ArrowLeft,
   Building2,
@@ -13,7 +13,7 @@ import {
   TrendingUp,
   X,
 } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { useDebounce } from "@/lib/hooks/useDebounce";
 import { trackEvent } from "@/lib/analytics";
@@ -30,6 +30,51 @@ import EmployerTrendChart from "@/components/lca/EmployerTrendChart";
 import EmployerRoleRow, { type TitleInsight } from "@/components/lca/EmployerRoleRow";
 
 const LCA_DATA_VERSION = "2026-q3";
+const EMPLOYER_URL_KEYS = ["company", "q", "years", "sort", "trend", "trendTitle"] as const;
+
+interface EmployerUrlPayload {
+  queryString: string;
+  company: string | null;
+  q: string | null;
+  years: number[] | null;
+  sort: SortMode | null;
+  trend: boolean | null;
+  trendTitle: string | null;
+}
+
+function parseYearsParam(raw: string | null): number[] | null {
+  if (raw === null) return null;
+  const parsed = raw
+    .split(",")
+    .map((part) => Number.parseInt(part.trim(), 10))
+    .filter((year) => Number.isFinite(year) && year >= 2000 && year <= 2100);
+  return Array.from(new Set(parsed)).sort((a, b) => b - a);
+}
+
+/**
+ * Isolated leaf client component reading useSearchParams() inside <Suspense fallback={null}>
+ * so /employers statically pre-renders cleanly under output: "export".
+ */
+function EmployersUrlSync({ onSync }: { onSync: (payload: EmployerUrlPayload) => void }) {
+  const searchParams = useSearchParams();
+  const queryString = searchParams.toString();
+
+  useEffect(() => {
+    const rawSort = searchParams.get("sort");
+    const rawTrend = searchParams.get("trend");
+    onSync({
+      queryString,
+      company: searchParams.get("company"),
+      q: searchParams.get("q"),
+      years: parseYearsParam(searchParams.get("years")),
+      sort: rawSort === "alphabetical" ? "alphabetical" : rawSort === "filings" ? "filings" : null,
+      trend: rawTrend === "1" ? true : rawTrend === "0" ? false : null,
+      trendTitle: searchParams.get("trendTitle"),
+    });
+  }, [onSync, queryString, searchParams]);
+
+  return null;
+}
 
 interface CompanyMap {
   [company: string]: {
@@ -51,6 +96,8 @@ export default function LcaSearch({
   onSelectSoc,
 }: LcaSearchProps) {
   const router = useRouter();
+  const pathname = usePathname();
+  const isEmployersPage = pathname === "/employers";
   const instanceId = useId();
   const companyListboxId = `${instanceId}-company-results`;
 
@@ -62,8 +109,13 @@ export default function LcaSearch({
   const [activeCompanyIndex, setActiveCompanyIndex] = useState(-1);
   const [loadingShard, setLoadingShard] = useState<string | null>(null);
   const [companyError, setCompanyError] = useState<string | null>(null);
+  const [deepLinkNotice, setDeepLinkNotice] = useState<{
+    company: string;
+    reason: "not_found" | "error";
+  } | null>(null);
 
   const [selectedCompany, setSelectedCompany] = useState("");
+  const [pendingCompany, setPendingCompany] = useState<string | null>(null);
   const [titleSearch, setTitleSearch] = useState("");
   const [expandedJob, setExpandedJob] = useState<string | null>(null);
 
@@ -81,13 +133,29 @@ export default function LcaSearch({
   const trendChartRef = useRef<HTMLDivElement>(null);
   const companyInputRef = useRef<HTMLInputElement>(null);
   const inFlightShardRef = useRef<{ key: string; controller: AbortController } | null>(null);
+  const urlHydratedRef = useRef(false);
+  const lastWrittenQueryRef = useRef<string | null>(null);
+  const urlSyncTimerRef = useRef<number | null>(null);
+  const dataCacheRef = useRef<CompanyMap>({});
+  const loadedShardsRef = useRef<Set<string>>(new Set());
+
+  useEffect(() => {
+    dataCacheRef.current = dataCache;
+  }, [dataCache]);
+
+  useEffect(() => {
+    loadedShardsRef.current = loadedShards;
+  }, [loadedShards]);
 
   const debouncedCompanySearch = useDebounce(companySearch, 200);
   const normalizedCompanySearch = companySearch.trim();
 
   const currentShard =
     normalizedCompanySearch.length >= 2 ? getEmployerShardKey(normalizedCompanySearch) : null;
-  const isSearchingCompanies = loadingShard !== null && loadingShard === currentShard;
+  const isSearchingCompanies =
+    currentShard !== null &&
+    ((loadingShard !== null && loadingShard === currentShard) ||
+      (!loadedShards.has(currentShard) && !companyError));
   const isDropdownOpen = isCompanyInputFocused && normalizedCompanySearch.length >= 2;
 
   useEffect(() => {
@@ -125,23 +193,16 @@ export default function LcaSearch({
 
   useEffect(() => {
     return () => {
+      if (urlSyncTimerRef.current !== null) {
+        window.clearTimeout(urlSyncTimerRef.current);
+      }
       inFlightShardRef.current?.controller.abort();
       inFlightShardRef.current = null;
     };
   }, []);
 
-  useEffect(() => {
-    const query = debouncedCompanySearch.trim();
-    if (query.length < 2) {
-      const clearTimer = setTimeout(() => {
-        setCompanyError(null);
-        setLoadingShard(null);
-      }, 0);
-      return () => clearTimeout(clearTimer);
-    }
-
-    const key = getEmployerShardKey(query);
-    if (loadedShards.has(key)) return;
+  const fetchShard = useCallback((key: string) => {
+    if (loadedShardsRef.current.has(key)) return;
     // Keep the existing in-flight request when additional typed characters stay in the same shard
     if (inFlightShardRef.current?.key === key) return;
 
@@ -181,11 +242,184 @@ export default function LcaSearch({
         }
         setLoadingShard((prev) => (prev === key ? null : prev));
       });
+  }, []);
 
-    return () => {
-      clearTimeout(startTimer);
-    };
-  }, [debouncedCompanySearch, loadedShards]);
+  useEffect(() => {
+    const query = debouncedCompanySearch.trim();
+    if (query.length < 2) {
+      inFlightShardRef.current?.controller.abort();
+      inFlightShardRef.current = null;
+      const clearTimer = setTimeout(() => {
+        setCompanyError(null);
+        setLoadingShard(null);
+      }, 0);
+      return () => clearTimeout(clearTimer);
+    }
+
+    fetchShard(getEmployerShardKey(query));
+  }, [debouncedCompanySearch, fetchShard]);
+
+  // Hydrate /employers URL state on initial load and browser back/forward
+  const handleUrlSync = useCallback(
+    (payload: EmployerUrlPayload) => {
+      if (!isEmployersPage) return;
+      const isInitial = !urlHydratedRef.current;
+      urlHydratedRef.current = true;
+      if (!isInitial && payload.queryString === lastWrittenQueryRef.current) return;
+      lastWrittenQueryRef.current = payload.queryString;
+      if (isInitial && !payload.queryString) return;
+
+      if (urlSyncTimerRef.current !== null) {
+        window.clearTimeout(urlSyncTimerRef.current);
+      }
+
+      urlSyncTimerRef.current = window.setTimeout(() => {
+        urlSyncTimerRef.current = null;
+        if (payload.q !== null) setTitleSearch(payload.q);
+        else if (!isInitial) setTitleSearch("");
+
+        if (payload.years !== null) setSelectedYears(payload.years);
+        else if (!isInitial) setSelectedYears([]);
+
+        if (payload.sort !== null) setSortMode(payload.sort);
+        else if (!isInitial) setSortMode("filings");
+
+        if (payload.trend !== null) setShowTrend(payload.trend);
+        else if (!isInitial) setShowTrend(false);
+
+        if (payload.trendTitle !== null) setTrendJobTitle(payload.trendTitle);
+        else if (!isInitial) setTrendJobTitle("all");
+
+        const rawCompany = payload.company?.trim() ?? "";
+        if (!isInitial) {
+          setExpandedJob(null);
+          setHoveredTrendYear(null);
+          setPinnedTrendYear(null);
+          setIsTrendDropdownOpen(false);
+        }
+        if (!rawCompany) {
+          setPendingCompany(null);
+          setDeepLinkNotice(null);
+          if (!isInitial) setSelectedCompany("");
+          return;
+        }
+
+        if (rawCompany.length < 2) {
+          setPendingCompany(null);
+          setCompanySearch(rawCompany);
+          setDeepLinkNotice({ company: rawCompany, reason: "not_found" });
+          return;
+        }
+
+        const shardKey = getEmployerShardKey(rawCompany);
+        const cache = dataCacheRef.current;
+        if (cache[rawCompany]) {
+          setSelectedCompany(rawCompany);
+          setPendingCompany(null);
+          setDeepLinkNotice(null);
+          return;
+        }
+
+        const folded = foldToAsciiUpper(rawCompany);
+        const matched = Object.keys(cache).find((name) => foldToAsciiUpper(name) === folded);
+        if (matched) {
+          setSelectedCompany(matched);
+          setPendingCompany(null);
+          setDeepLinkNotice(null);
+          return;
+        }
+
+        if (loadedShardsRef.current.has(shardKey)) {
+          setPendingCompany(null);
+          setCompanySearch(rawCompany);
+          setDeepLinkNotice({ company: rawCompany, reason: "not_found" });
+          setIsCompanyInputFocused(true);
+          return;
+        }
+
+        setDeepLinkNotice(null);
+        setPendingCompany(rawCompany);
+        fetchShard(shardKey);
+      }, 0);
+    },
+    [fetchShard, isEmployersPage]
+  );
+
+  // Resolve a deep-linked company once its shard loads (or fails)
+  useEffect(() => {
+    if (!pendingCompany) return;
+    const shardKey = getEmployerShardKey(pendingCompany);
+    const cache = dataCache[pendingCompany];
+    if (cache) {
+      const timer = setTimeout(() => {
+        setSelectedCompany(pendingCompany);
+        setPendingCompany(null);
+        setDeepLinkNotice(null);
+      }, 0);
+      return () => clearTimeout(timer);
+    }
+
+    const folded = foldToAsciiUpper(pendingCompany);
+    const matched = Object.keys(dataCache).find((name) => foldToAsciiUpper(name) === folded);
+    if (matched) {
+      const timer = setTimeout(() => {
+        setSelectedCompany(matched);
+        setPendingCompany(null);
+        setDeepLinkNotice(null);
+      }, 0);
+      return () => clearTimeout(timer);
+    }
+
+    if (loadedShards.has(shardKey) || companyError) {
+      const reason = companyError ? "error" : "not_found";
+      const timer = setTimeout(() => {
+        setCompanySearch(pendingCompany);
+        setDeepLinkNotice({ company: pendingCompany, reason });
+        if (pendingCompany.length >= 2) {
+          setIsCompanyInputFocused(true);
+        }
+        setPendingCompany(null);
+      }, 0);
+      return () => clearTimeout(timer);
+    }
+  }, [companyError, dataCache, loadedShards, pendingCompany]);
+
+  // Write /employers state back to URL query parameters without polluting /
+  useEffect(() => {
+    if (!isEmployersPage || !urlHydratedRef.current) return;
+    if (pendingCompany) return;
+
+    const currentSearch = window.location.search.replace(/^\?/, "");
+    const params = new URLSearchParams(currentSearch);
+
+    if (selectedCompany) {
+      params.set("company", selectedCompany);
+      if (titleSearch.trim()) params.set("q", titleSearch.trim());
+      else params.delete("q");
+      if (selectedYears.length > 0) params.set("years", [...selectedYears].sort((a, b) => b - a).join(","));
+      else params.delete("years");
+      if (sortMode !== "filings") params.set("sort", sortMode);
+      else params.delete("sort");
+      if (showTrend) {
+        params.set("trend", "1");
+        if (trendJobTitle !== "all") params.set("trendTitle", trendJobTitle);
+        else params.delete("trendTitle");
+      } else {
+        params.delete("trend");
+        params.delete("trendTitle");
+      }
+    } else {
+      for (const key of EMPLOYER_URL_KEYS) params.delete(key);
+    }
+
+    const nextQuery = params.toString();
+    if (nextQuery !== currentSearch) {
+      lastWrittenQueryRef.current = nextQuery;
+      const hash = window.location.hash || "";
+      const nextUrl = nextQuery ? `${pathname}?${nextQuery}${hash}` : `${pathname}${hash}`;
+      window.history.replaceState(window.history.state, "", nextUrl);
+    }
+  }, [isEmployersPage, pathname, pendingCompany, selectedCompany, selectedYears, showTrend, sortMode, titleSearch, trendJobTitle]);
 
   useEffect(() => {
     const resetTimer = setTimeout(() => setActiveCompanyIndex(-1), 0);
@@ -334,6 +568,8 @@ export default function LcaSearch({
 
   const openCompany = (companyName: string) => {
     setSelectedCompany(companyName);
+    setPendingCompany(null);
+    setDeepLinkNotice(null);
     setExpandedJob(null);
     setTitleSearch("");
     setSelectedYears([]);
@@ -344,6 +580,8 @@ export default function LcaSearch({
 
   const closeCompany = () => {
     setSelectedCompany("");
+    setPendingCompany(null);
+    setDeepLinkNotice(null);
     setTitleSearch("");
     setSelectedYears([]);
     resetTrendState();
@@ -353,6 +591,7 @@ export default function LcaSearch({
   const clearCompanySearch = () => {
     setCompanySearch("");
     setCompanyError(null);
+    setDeepLinkNotice(null);
   };
 
   const handleCompanyKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
@@ -392,6 +631,7 @@ export default function LcaSearch({
 
     onSelectSoc?.(soc, option.t);
     const params = new URLSearchParams(window.location.search);
+    for (const key of EMPLOYER_URL_KEYS) params.delete(key);
     params.set("soc", soc);
     params.set("title", option.t);
     router.push(`/?${params.toString()}#wage-map-section`);
@@ -401,24 +641,37 @@ export default function LcaSearch({
 
   return (
     <section className="w-full" aria-label="Employer LCA research">
-      {!selectedCompany ? (
+      {isEmployersPage && (
+        <Suspense fallback={null}>
+          <EmployersUrlSync onSync={handleUrlSync} />
+        </Suspense>
+      )}
+      {pendingCompany && !selectedCompany ? (
+        <div
+          role="status"
+          className="flex items-center justify-center gap-2.5 rounded-[var(--radius-control)] border border-[var(--border-subtle)] bg-[var(--background-alt)] px-4 py-10 text-sm font-medium text-[var(--foreground-muted)]"
+        >
+          <Loader2 className="h-4 w-4 animate-spin text-[var(--brand-primary)]" aria-hidden="true" />
+          Loading filings for <span className="font-bold text-[var(--foreground)]">{pendingCompany}</span>...
+        </div>
+      ) : !selectedCompany ? (
         <div className="space-y-4">
           <div className="relative group" ref={searchContainerRef} role="search">
             <label htmlFor={inputId} className="mb-2 block text-sm font-bold text-[var(--foreground)]">
               Company name
             </label>
             <div
-              className={`relative flex items-center overflow-hidden rounded-[var(--radius-control)] border bg-white transition-all duration-300 shadow-[var(--shadow-surface)] ${
+              className={`relative flex items-center overflow-hidden rounded-[var(--radius-control)] border bg-white transition-all duration-200 shadow-[var(--shadow-xs)] ${
                 spotlight
                   ? "border-[var(--brand-primary)] ring-4 ring-[var(--ring-subtle)]"
-                  : "border-[var(--border-subtle)] focus-within:border-[var(--brand-primary)] focus-within:ring-4 focus-within:ring-[var(--ring-subtle)]"
+                  : "border-[var(--border-subtle)] hover:border-[var(--border-strong)] focus-within:border-[var(--brand-primary)] focus-within:ring-4 focus-within:ring-[var(--ring-subtle)]"
               }`}
             >
-              <div className="ml-4 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--brand-primary-muted)]">
+              <div className="ml-3.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--brand-primary-muted)]">
                 {isSearchingCompanies ? (
-                  <Loader2 className="h-5 w-5 animate-spin text-[var(--brand-primary)]" aria-hidden="true" />
+                  <Loader2 className="h-4 w-4 animate-spin text-[var(--brand-primary)]" aria-hidden="true" />
                 ) : (
-                  <Search className="h-5 w-5 text-[var(--brand-primary)]" aria-hidden="true" />
+                  <Search className="h-4 w-4 text-[var(--brand-primary)]" aria-hidden="true" />
                 )}
               </div>
 
@@ -440,11 +693,14 @@ export default function LcaSearch({
                 }
                 aria-describedby={`${inputId}-name-note`}
                 value={companySearch}
-                onChange={(e) => setCompanySearch(e.target.value)}
+                onChange={(e) => {
+                  setCompanySearch(e.target.value);
+                  if (deepLinkNotice) setDeepLinkNotice(null);
+                }}
                 onFocus={() => setIsCompanyInputFocused(true)}
                 onKeyDown={handleCompanyKeyDown}
-                placeholder="Type your company name (e.g. Google, Deloitte, Microsoft...)"
-                className="min-h-[60px] w-full border-0 bg-transparent px-3 py-3.5 text-base font-semibold text-[var(--foreground)] outline-none focus:outline-none focus:ring-0 focus-visible:outline-none placeholder:text-slate-400 placeholder:font-medium"
+                placeholder="Type your company name (e.g. Google, Deloitte, Microsoft)"
+                className="min-h-[52px] w-full border-0 bg-transparent px-3 py-2.5 text-[15px] font-medium text-[var(--foreground)] outline-none focus:outline-none focus:ring-0 focus-visible:outline-none placeholder:text-[var(--foreground-muted)] placeholder:font-normal"
               />
 
               {companySearch && (
@@ -485,14 +741,12 @@ export default function LcaSearch({
                     </li>
                   )}
                   {filteredCompanies.map((company, index) => (
-                    <li
-                      key={company.name}
-                      id={`${instanceId}-company-option-${index}`}
-                      role="option"
-                      aria-selected={activeCompanyIndex === index}
-                    >
+                    <li key={company.name} role="none">
                       <button
                         type="button"
+                        id={`${instanceId}-company-option-${index}`}
+                        role="option"
+                        aria-selected={activeCompanyIndex === index}
                         onClick={() => openCompany(company.name)}
                         className={`group flex w-full items-center justify-between gap-3 rounded-xl px-4 py-3 text-left transition-all duration-200 ${activeCompanyIndex === index ? "bg-[var(--brand-primary-muted)]" : "hover:bg-[var(--surface-muted)]"}`}
                       >
@@ -513,7 +767,7 @@ export default function LcaSearch({
                   ))}
 
                   {filteredCompanies.length === 0 && normalizedCompanySearch.length >= 2 && !isSearchingCompanies && (
-                    <li className="px-4 py-6 text-center text-sm font-medium text-[var(--foreground-muted)]">
+                    <li role="presentation" className="px-4 py-6 text-center text-sm font-medium text-[var(--foreground-muted)]">
                       {companyError ?? "No company matches found. Try a legal entity, parent, or former company name."}
                     </li>
                   )}
@@ -522,13 +776,41 @@ export default function LcaSearch({
             </AnimatePresence>
           </div>
 
+          {deepLinkNotice && (
+            <div
+              role={deepLinkNotice.reason === "error" ? "alert" : "status"}
+              className={`flex items-start gap-2.5 rounded-xl border px-3.5 py-2.5 text-xs leading-relaxed ${
+                deepLinkNotice.reason === "error"
+                  ? "border-[var(--brand-warning)]/30 bg-[var(--brand-warning-bg)] text-[var(--brand-warning)]"
+                  : "border-[#d18417]/30 bg-[var(--brand-accent-bg)] text-[#6b3e06]"
+              }`}
+            >
+              <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+              <p>
+                {deepLinkNotice.reason === "error" ? (
+                  <>
+                    Could not load employer records for{" "}
+                    <strong className="font-semibold">&ldquo;{deepLinkNotice.company}&rdquo;</strong>{" "}
+                    right now. Please try again.
+                  </>
+                ) : (
+                  <>
+                    No exact employer match found for{" "}
+                    <strong className="font-semibold">&ldquo;{deepLinkNotice.company}&rdquo;</strong>.
+                    Try a shorter legal entity, parent, or former company name.
+                  </>
+                )}
+              </p>
+            </div>
+          )}
+
           <div
             id={`${inputId}-name-note`}
-            className="flex items-start gap-2.5 rounded-xl border border-amber-200/80 bg-amber-50/60 px-4 py-3 text-xs font-medium leading-relaxed text-amber-950"
+            className="flex items-start gap-2.5 rounded-xl border border-[#d18417]/25 bg-[var(--brand-accent-bg)]/65 px-3.5 py-2.5 text-xs leading-relaxed text-[#6b3e06]"
           >
             <Info className="mt-0.5 h-4 w-4 shrink-0 text-[var(--brand-accent)]" aria-hidden="true" />
             <p>
-              <strong>Note:</strong> Employers may be registered with the Department of Labor under a legal entity, parent company, subsidiary, or former name (for example, <em>Facebook</em> vs. <em>Meta Platforms</em>, or <em>Square</em> vs. <em>Block</em>). If your current brand name doesn&apos;t appear, try searching its legal or previous name.
+              <strong className="font-semibold">Tip:</strong> Employers may file under a legal entity, parent company, subsidiary, or former name (for example, <em>Facebook</em> vs. <em>Meta Platforms</em>, or <em>Square</em> vs. <em>Block</em>).
             </p>
           </div>
         </div>
@@ -698,7 +980,7 @@ export default function LcaSearch({
           )}
 
           <div className="overflow-hidden rounded-[var(--radius-surface)] border border-[var(--border-subtle)] bg-white" aria-live="polite">
-            <div className="hidden grid-cols-[minmax(0,1fr)_140px_130px_32px] gap-4 border-b border-[var(--border-subtle)] bg-[var(--background-alt)] px-4 py-2.5 text-[11px] font-bold uppercase tracking-widest text-[var(--foreground-muted)] md:grid">
+            <div className="hidden grid-cols-[minmax(0,1fr)_140px_130px_32px] gap-4 table-header-row px-4 py-2.5 md:grid">
               <span>Job title</span>
               <span>Primary SOC</span>
               <span>Filings</span>

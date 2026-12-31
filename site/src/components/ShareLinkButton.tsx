@@ -28,22 +28,22 @@ export default function ShareLinkButton() {
       type="button"
       onClick={() => void handleCopy()}
       aria-live="polite"
-      className={`btn-secondary shrink-0 whitespace-nowrap !py-2 !px-3.5 text-xs sm:text-sm font-bold transition-all duration-300 ${
+      className={`inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-lg border px-3 py-1.5 min-h-[34px] text-xs font-semibold transition-colors shadow-[var(--shadow-xs)] ${
         status === "copied"
-          ? "!bg-[var(--brand-success)] !text-white !border-[var(--brand-success)] shadow-md"
+          ? "border-[var(--brand-success)] bg-[var(--brand-success)] text-white"
           : status === "error"
-            ? "!border-[var(--brand-warning)] !text-[var(--brand-warning)]"
-            : ""
+            ? "border-[var(--brand-warning)] bg-[var(--brand-warning-bg)] text-[var(--brand-warning)]"
+            : "border-[var(--border-subtle)] bg-white text-[var(--foreground)] hover:border-[var(--border-strong)] hover:bg-[var(--background-alt)]"
       }`}
     >
       {status === "copied" ? (
-        <Check className="w-4 h-4 mr-1.5" aria-hidden="true" />
+        <Check className="w-3.5 h-3.5 mr-1.5" aria-hidden="true" />
       ) : status === "error" ? (
-        <AlertCircle className="w-4 h-4 mr-1.5" aria-hidden="true" />
+        <AlertCircle className="w-3.5 h-3.5 mr-1.5" aria-hidden="true" />
       ) : (
-        <LinkIcon className="w-4 h-4 mr-1.5 text-[var(--foreground-muted)]" aria-hidden="true" />
+        <LinkIcon className="w-3.5 h-3.5 mr-1.5 text-[var(--foreground-muted)]" aria-hidden="true" />
       )}
-      {status === "copied" ? "Link copied!" : status === "error" ? "Copy unavailable" : "Share Link"}
+      {status === "copied" ? "Link copied" : status === "error" ? "Copy unavailable" : "Share link"}
     </button>
   );
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ChevronDown, Download, Pin, Scale, Trash2, X } from "lucide-react";
+import { ChevronDown, Download, Loader2, Pin, Scale, Trash2, X } from "lucide-react";
 import {
   buildCountyCompareCsv,
   findCountyWagesByFips,
@@ -22,6 +22,9 @@ interface CountyCompareTrayProps {
   pinnedFips: string[];
   wageMapData: Record<string, WageData>;
   projectedMapData: Record<string, WageData>;
+  isProjectedLoading?: boolean;
+  rangeMinRaw?: string;
+  onRangeMinChange?: (value: string) => void;
   onRemoveFips: (fips: string) => void;
   onClearAll: () => void;
   onSelectCountyFromTray: (stateCode: string, fips: string) => void;
@@ -34,12 +37,20 @@ export default function CountyCompareTray({
   pinnedFips,
   wageMapData,
   projectedMapData,
+  isProjectedLoading = false,
+  rangeMinRaw: controlledRangeMinRaw,
+  onRangeMinChange,
   onRemoveFips,
   onClearAll,
   onSelectCountyFromTray,
 }: CountyCompareTrayProps) {
   const [isOpen, setIsOpen] = useState(true);
-  const [rangeMinRaw, setRangeMinRaw] = useState("");
+  const [internalRangeMinRaw, setInternalRangeMinRaw] = useState("");
+  const rangeMinRaw = controlledRangeMinRaw ?? internalRangeMinRaw;
+  const setRangeMinRaw = (value: string) => {
+    if (onRangeMinChange) onRangeMinChange(value);
+    else setInternalRangeMinRaw(value);
+  };
 
   const rangeMinSalary = useMemo(() => {
     const cleaned = rangeMinRaw.replace(/[^0-9]/g, "");
@@ -48,7 +59,12 @@ export default function CountyCompareTray({
     return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
   }, [rangeMinRaw]);
 
-  const evalSalary = rangeMinSalary !== null ? Math.min(effectiveSalary || rangeMinSalary, rangeMinSalary) : effectiveSalary;
+  const evalSalary =
+    rangeMinSalary !== null
+      ? effectiveSalary <= 0
+        ? 0
+        : Math.min(effectiveSalary, rangeMinSalary)
+      : effectiveSalary;
 
   const entries = useMemo(() => {
     return pinnedFips
@@ -130,7 +146,7 @@ export default function CountyCompareTray({
   return (
     <section
       aria-label="Pinned county comparison tray"
-      className="order-6 rounded-[var(--radius-surface)] border border-[var(--border-strong)] bg-[var(--surface-raised)] shadow-[var(--shadow-surface)] overflow-hidden"
+      className="card-container border-[var(--border-strong)] overflow-hidden"
     >
       <div className="flex flex-wrap items-center justify-between gap-2 bg-[var(--background-alt)] px-4 py-3 border-b border-[var(--border-subtle)]">
         <button
@@ -171,7 +187,7 @@ export default function CountyCompareTray({
         <div className="p-4 space-y-4">
           {/* Salary-Range Minimum & DHS Multi-Location Callout */}
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-            <div className="flex items-start gap-2.5 rounded-xl border border-blue-200/80 bg-[var(--brand-primary-muted)]/40 px-3.5 py-2.5 text-xs">
+            <div className="flex items-start gap-2.5 rounded-xl border border-[var(--brand-primary)]/20 bg-[var(--brand-primary-muted)]/45 px-3.5 py-2.5 text-xs">
               <Scale className="mt-0.5 h-4 w-4 shrink-0 text-[var(--brand-primary)]" aria-hidden="true" />
               <div className="space-y-0.5">
                 <p className="font-bold text-[var(--foreground)]">
@@ -220,13 +236,13 @@ export default function CountyCompareTray({
           </div>
 
           {/* Responsive Comparison Table */}
-          <p className="text-[10px] font-medium text-[var(--foreground-muted)] md:hidden">
-            Swipe horizontally to view all tiers and gaps &rarr;
+          <p className="text-[11px] font-medium text-[var(--foreground-muted)] md:hidden">
+            Scroll sideways to view all tiers and gaps
           </p>
           <div className="overflow-x-auto rounded-xl border border-[var(--border-subtle)]">
             <table className="w-full min-w-[700px] border-collapse text-left text-xs">
               <thead>
-                <tr className="border-b border-[var(--border-subtle)] bg-[var(--background-alt)] text-[10px] font-bold uppercase tracking-wider text-[var(--foreground-muted)]">
+                <tr className="table-header-row">
                   <th className="px-3 py-2.5">Location</th>
                   <th className="px-3 py-2.5 text-right">Current Tier</th>
                   <th className="px-3 py-2.5 text-right">Current L1–L4</th>
@@ -288,8 +304,13 @@ export default function CountyCompareTray({
                             <p>L1 ${entry.projected.l1.toLocaleString()} &middot; L2 ${entry.projected.l2.toLocaleString()}</p>
                             <p>L3 ${entry.projected.l3.toLocaleString()} &middot; L4 ${entry.projected.l4.toLocaleString()}</p>
                           </div>
+                        ) : isProjectedLoading ? (
+                          <span className="inline-flex items-center justify-end gap-1.5 text-[var(--foreground-muted)]">
+                            <Loader2 className="h-3.5 w-3.5 animate-spin text-[var(--brand-primary)]" aria-hidden="true" />
+                            Loading...
+                          </span>
                         ) : (
-                          <span className="text-[var(--foreground-muted)]">Not loaded</span>
+                          <span className="text-[var(--foreground-muted)]">Unavailable</span>
                         )}
                       </td>
                       <td className="px-3 py-2.5 text-right align-top font-mono text-[11px] font-semibold">

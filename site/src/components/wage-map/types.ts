@@ -31,13 +31,14 @@ export interface StateLocationGroup {
   counties: StateCountyOption[];
 }
 
+/* Harmonious, colorblind-aware institutional palette matching globals.css */
 export const COLORS = {
-  L4: "#10b981",
-  L3: "#2563eb",
-  L2: "#f59e0b",
-  L1: "#ef4444",
+  L4: "#0f9171",
+  L3: "#2357b5",
+  L2: "#d18417",
+  L1: "#c94646",
   BELOW_L1: "#cbd5e1",
-  NONE: "#f5f7fa",
+  NONE: "#edf1f5",
 };
 
 export const MAP_COLOR_KEY = [
@@ -48,8 +49,8 @@ export const MAP_COLOR_KEY = [
     entries: "4x",
     odds: "~61%",
     color: COLORS.L4,
-    textColor: "#047857",
-    cardTone: "border-emerald-300 bg-emerald-50/70 text-emerald-900",
+    textColor: "#0b6b53",
+    cardTone: "border-[#0f9171]/60 bg-[#e7f5f1] text-[#0b6b53]",
   },
   {
     level: 3 as const,
@@ -58,8 +59,8 @@ export const MAP_COLOR_KEY = [
     entries: "3x",
     odds: "~46%",
     color: COLORS.L3,
-    textColor: "#1d4ed8",
-    cardTone: "border-blue-300 bg-blue-50/70 text-blue-900",
+    textColor: "#1e4f9a",
+    cardTone: "border-[#2357b5]/50 bg-[#eaf1fb] text-[#1e4f9a]",
   },
   {
     level: 2 as const,
@@ -68,8 +69,8 @@ export const MAP_COLOR_KEY = [
     entries: "2x",
     odds: "~30%",
     color: COLORS.L2,
-    textColor: "#b45309",
-    cardTone: "border-amber-300 bg-amber-50/70 text-amber-950",
+    textColor: "#8f5308",
+    cardTone: "border-[#d18417]/55 bg-[#fef4e6] text-[#8f5308]",
   },
   {
     level: 1 as const,
@@ -78,8 +79,8 @@ export const MAP_COLOR_KEY = [
     entries: "1x",
     odds: "~15%",
     color: COLORS.L1,
-    textColor: "#b91c1c",
-    cardTone: "border-red-300 bg-red-50/70 text-red-900",
+    textColor: "#9f2d2d",
+    cardTone: "border-[#c94646]/55 bg-[#fceeee] text-[#9f2d2d]",
   },
 ] as const;
 
@@ -87,10 +88,10 @@ export const FR_RULE_URL =
   "https://www.federalregister.gov/documents/2025/12/29/2025-23853/weighted-selection-process-for-registrants-and-petitioners-seeking-to-file-cap-subject-h-1b";
 
 export function getTierBadgeStyle(level: 0 | 1 | 2 | 3 | 4): string {
-  if (level === 4) return "border-emerald-200 bg-emerald-50 text-[var(--brand-success)]";
-  if (level === 3) return "border-blue-200 bg-[var(--brand-primary-muted)] text-[var(--brand-primary)]";
-  if (level === 2) return "border-amber-200 bg-amber-50 text-[var(--brand-accent)]";
-  if (level === 1) return "border-red-200 bg-red-50 text-[var(--brand-warning)]";
+  if (level === 4) return "border-[#0f9171]/35 bg-[#e7f5f1] text-[var(--brand-success)]";
+  if (level === 3) return "border-[#2357b5]/30 bg-[var(--brand-primary-muted)] text-[var(--brand-primary)]";
+  if (level === 2) return "border-[#d18417]/40 bg-[#fef4e6] text-[var(--brand-accent)]";
+  if (level === 1) return "border-[#c94646]/35 bg-[#fceeee] text-[var(--brand-warning)]";
   return "border-slate-300 bg-slate-100 text-slate-700";
 }
 

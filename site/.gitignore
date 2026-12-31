@@ -18,6 +18,10 @@ __pycache__/
 .idea/
 *.tsbuildinfo
 
+# --- NEXT.JS AUTO-GENERATED AGENT FILES ---
+AGENTS.md
+CLAUDE.md
+
 # --- DATA PIPELINE (HEAVY FILES) ---
 # Ignore the folder where you keep the 2GB of Excel files
 data-pipeline/raw_data/

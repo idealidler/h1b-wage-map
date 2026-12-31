@@ -2,6 +2,7 @@
 
 import { useMemo } from "react";
 import { summarizeWageDistribution, summarizeWageImpact } from "@/lib/soc";
+import InfoTooltip from "@/components/InfoTooltip";
 import { COLORS, type MapViewMode, type WageData } from "./types";
 
 interface DistributionBarProps {
@@ -38,38 +39,44 @@ export default function DistributionBar({
   if (distribution.totalCounties === 0) return null;
 
   const tierSegments = [
-    { key: "l4", label: "L4", count: distribution.level4, color: COLORS.L4, text: "text-emerald-800" },
-    { key: "l3", label: "L3", count: distribution.level3, color: COLORS.L3, text: "text-blue-800" },
-    { key: "l2", label: "L2", count: distribution.level2, color: COLORS.L2, text: "text-amber-800" },
-    { key: "l1", label: "L1", count: distribution.level1, color: COLORS.L1, text: "text-red-800" },
-    { key: "b1", label: "Below L1", count: distribution.belowLevel1, color: COLORS.BELOW_L1, text: "text-slate-600" },
+    { key: "l4", label: "Level IV", count: distribution.level4, color: COLORS.L4, text: "text-[var(--brand-success)]" },
+    { key: "l3", label: "Level III", count: distribution.level3, color: COLORS.L3, text: "text-[var(--brand-primary)]" },
+    { key: "l2", label: "Level II", count: distribution.level2, color: COLORS.L2, text: "text-[var(--brand-accent)]" },
+    { key: "l1", label: "Level I", count: distribution.level1, color: COLORS.L1, text: "text-[var(--brand-warning)]" },
+    { key: "b1", label: "Below L1", count: distribution.belowLevel1, color: COLORS.BELOW_L1, text: "text-[var(--foreground-muted)]" },
   ];
 
   const impactSegments =
     impact && impact.totalCounties > 0
       ? [
-          { key: "holds", label: "Holds tier", count: impact.holds, color: "#10b981", text: "text-emerald-800" },
-          { key: "drop1", label: "−1 tier", count: impact.drop1, color: "#f59e0b", text: "text-amber-800" },
-          { key: "drop2", label: "−2+ tiers", count: impact.drop2plus, color: "#ea580c", text: "text-orange-800" },
-          { key: "below", label: "Below est. L1", count: impact.dropsBelowL1, color: "#ef4444", text: "text-red-800" },
-          { key: "already", label: "Already <L1", count: impact.belowCurrentL1, color: "#cbd5e1", text: "text-slate-600" },
+          { key: "holds", label: "Holds tier", count: impact.holds, color: COLORS.L4, text: "text-[var(--brand-success)]" },
+          { key: "drop1", label: "-1 tier", count: impact.drop1, color: COLORS.L2, text: "text-[var(--brand-accent)]" },
+          { key: "drop2", label: "-2+ tiers", count: impact.drop2plus, color: "#c45e1a", text: "text-[#9a4612]" },
+          { key: "below", label: "Below est. L1", count: impact.dropsBelowL1, color: COLORS.L1, text: "text-[var(--brand-warning)]" },
+          { key: "already", label: "Already <L1", count: impact.belowCurrentL1, color: COLORS.BELOW_L1, text: "text-[var(--foreground-muted)]" },
         ]
       : null;
 
   return (
     <section
       aria-label="National county wage tier distribution"
-      className="order-5 sm:order-4 rounded-[var(--radius-surface)] border border-[var(--border-subtle)] bg-[var(--surface-raised)] p-3.5 shadow-[var(--shadow-surface)] sm:px-5 sm:py-4 space-y-3"
+      className="card-container p-4 sm:px-5 sm:py-4 space-y-3"
     >
       <div className="space-y-2">
-        <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-          <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--foreground)]">
-            {isProjectedView
-              ? "Est. Feb 2027 National Distribution"
-              : "Current 2026–27 National Distribution"}
-          </p>
-          <p className="text-[10px] font-medium text-[var(--foreground-muted)]">
-            {distribution.totalCounties.toLocaleString()} unweighted U.S. counties (not job volume)
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+          <div className="flex items-center gap-1">
+            <h3 className="text-xs font-semibold text-[var(--foreground)]">
+              {isProjectedView
+                ? "Est. Feb 2027 county distribution"
+                : "Active 2026–27 county distribution"}
+            </h3>
+            <InfoTooltip
+              label="About unweighted county distribution"
+              content="Each bar segment counts U.S. counties equally regardless of population or H-1B filing volume. Use this to see broad geographic affordability across the country."
+            />
+          </div>
+          <p className="text-[11px] font-medium text-[var(--foreground-muted)] tabular-nums">
+            {distribution.totalCounties.toLocaleString()} unweighted counties
           </p>
         </div>
 
@@ -92,12 +99,14 @@ export default function DistributionBar({
           )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] font-semibold">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
           {tierSegments.map((seg) => (
             <span key={seg.key} className="inline-flex items-center gap-1.5 whitespace-nowrap">
               <span className="h-2.5 w-2.5 rounded-sm shrink-0" style={{ backgroundColor: seg.color }} aria-hidden="true" />
-              <span className={seg.text}>{seg.label}:</span>
-              <span className="font-mono font-bold text-[var(--foreground)]">{seg.count.toLocaleString()}</span>
+              <span className={`font-medium ${seg.text}`}>{seg.label}:</span>
+              <span className="font-mono font-semibold text-[var(--foreground)] tabular-nums">
+                {seg.count.toLocaleString()}
+              </span>
             </span>
           ))}
         </div>
@@ -106,11 +115,11 @@ export default function DistributionBar({
       {impact && impactSegments && (
         <div className="border-t border-[var(--border-subtle)] pt-3 space-y-2">
           <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--brand-primary)]">
-              Est. Feb 2027 Impact Strip (Modeled)
+            <p className="text-xs font-semibold text-[var(--brand-primary)]">
+              Projected Feb 2027 tier impact (modeled)
             </p>
-            <p className="text-[10px] font-medium text-[var(--foreground-muted)]">
-              Tier shift at ${effectiveSalary.toLocaleString()} vs. active 2026–27
+            <p className="text-[11px] font-medium text-[var(--foreground-muted)] tabular-nums">
+              Compared against active 2026–27 at ${effectiveSalary.toLocaleString()}
             </p>
           </div>
 
@@ -133,12 +142,14 @@ export default function DistributionBar({
             )}
           </div>
 
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] font-semibold">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
             {impactSegments.map((seg) => (
               <span key={seg.key} className="inline-flex items-center gap-1.5 whitespace-nowrap">
                 <span className="h-2.5 w-2.5 rounded-sm shrink-0" style={{ backgroundColor: seg.color }} aria-hidden="true" />
-                <span className={seg.text}>{seg.label}:</span>
-                <span className="font-mono font-bold text-[var(--foreground)]">{seg.count.toLocaleString()}</span>
+                <span className={`font-medium ${seg.text}`}>{seg.label}:</span>
+                <span className="font-mono font-semibold text-[var(--foreground)] tabular-nums">
+                  {seg.count.toLocaleString()}
+                </span>
               </span>
             ))}
           </div>

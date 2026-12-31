@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowUpRight, Briefcase, Info } from "lucide-react";
+import { ArrowUpRight, Briefcase, Info } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import SiteFooter from "@/components/SiteFooter";
+import Breadcrumbs from "@/components/Breadcrumbs";
+import TableSearchFilter from "@/components/TableSearchFilter";
+import SortableTableControls from "@/components/SortableTable";
 import { TOP_SOCS, US_STATE_NAMES, getSocPageData } from "@/lib/seoData";
 import { buildPageMetadata, buildSocMeta } from "@/lib/seoMetadata";
 import { SOC_ROLE_ALIASES, TOP_CITIES, TOP_H1B_STATES } from "@/lib/seoContent";
@@ -57,22 +60,19 @@ export default async function SocDetailPage({
 
       <div className="max-w-5xl mx-auto w-full px-4 sm:px-6 py-8 sm:py-10 flex-grow flex flex-col gap-7">
         <header className="border-b border-[var(--border-subtle)] pb-6 space-y-4">
-          <div className="flex flex-wrap items-center gap-3 text-xs font-bold">
-            <Link href="/soc" prefetch={false} className="inline-flex items-center gap-1.5 text-[var(--brand-primary)] hover:underline">
-              <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-              Top 50 SOCs
-            </Link>
-            <span className="text-slate-300" aria-hidden="true">&middot;</span>
-            <Link href="/states" prefetch={false} className="text-[var(--foreground-muted)] hover:text-[var(--foreground)] hover:underline">
-              Browse by State
-            </Link>
-          </div>
+          <Breadcrumbs
+            items={[
+              { label: "Home", href: "/" },
+              { label: "SOC Codes", href: "/soc" },
+              { label: `${data.soc} ${data.title}` },
+            ]}
+          />
 
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <p className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--brand-primary)]">
+              <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--brand-primary)]">
                 <Briefcase className="h-3.5 w-3.5" aria-hidden="true" />
-                SOC {data.soc}.00 &middot; {data.filings.toLocaleString()} Historical LCA Filings
+                SOC {data.soc}.00 · {data.filings.toLocaleString()} historical LCA filings
               </p>
               <h1 className="mt-1 text-3xl font-bold tracking-[-0.02em] text-[var(--foreground)] sm:text-4xl">
                 {data.title} (SOC {data.soc}) H-1B Wages
@@ -112,8 +112,8 @@ export default async function SocDetailPage({
             ))}
           </div>
 
-          <p className="flex items-start gap-2 rounded-xl border border-amber-200/80 bg-amber-50/55 px-3 py-2 text-[11px] font-medium leading-relaxed text-amber-950">
-            <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-700" aria-hidden="true" />
+          <p className="flex items-start gap-2 rounded-xl border border-[#d18417]/30 bg-[var(--brand-accent-bg)]/70 px-3 py-2 text-[11px] font-medium leading-relaxed text-[#6b3e06]">
+            <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--brand-accent)]" aria-hidden="true" />
             <span>
               <strong>Estimate notice:</strong> Median cards show unweighted U.S. county medians. &ldquo;Est. 2027&rdquo; values are modeled projections from DOL FR Doc. 2026-25225, not official DOL dollar figures.{" "}
               <Link href="/wage-rule-2027" prefetch={false} className="font-bold text-[var(--brand-primary)] underline underline-offset-2">
@@ -133,11 +133,14 @@ export default async function SocDetailPage({
               Top 15 U.S. counties with the highest current 2026–27 prevailing wage floors for {data.title}.
             </p>
           </div>
+          <p className="text-[11px] font-medium text-[var(--foreground-muted)] sm:hidden">
+            Scroll sideways to see all wage levels and map links
+          </p>
           <div className="card-container overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full min-w-[600px] border-collapse text-left text-xs">
                 <thead>
-                  <tr className="border-b border-[var(--border-subtle)] bg-[var(--background-alt)] text-[10px] font-bold uppercase tracking-wider text-[var(--foreground-muted)]">
+                  <tr className="table-header-row">
                     <th className="px-4 py-2.5">County &amp; State</th>
                     <th className="px-3 py-2.5 text-right">L1</th>
                     <th className="px-3 py-2.5 text-right">L2 (26–27)</th>
@@ -187,22 +190,60 @@ export default async function SocDetailPage({
               Unweighted median county thresholds per state, ranked by Level II.
             </p>
           </div>
+          <TableSearchFilter
+            key={data.soc}
+            targetSelector="[data-soc-state-row]"
+            label={`Filter states for SOC ${data.soc}`}
+            placeholder="Filter by state or highest county (e.g. Texas, Santa Clara)"
+            totalCount={data.stateRows.length}
+            itemNoun={["jurisdiction", "jurisdictions"]}
+            emptyMessage="No matching state or county found."
+          />
+          <SortableTableControls
+            tableId="soc-states-table"
+            ariaLabel={`Sort states table for SOC ${data.soc}`}
+            defaultKey="l2"
+            defaultDir="desc"
+            columns={[
+              { key: "name", label: "State", type: "text", defaultDir: "asc" },
+              { key: "l1", label: "L1", type: "number", defaultDir: "desc" },
+              { key: "l2", label: "L2 (26–27)", type: "number", defaultDir: "desc" },
+              { key: "projl2", label: "Est. 27 L2", type: "number", defaultDir: "desc" },
+              { key: "l3", label: "L3", type: "number", defaultDir: "desc" },
+              { key: "l4", label: "L4", type: "number", defaultDir: "desc" },
+            ]}
+          />
+          <p className="text-[11px] font-medium text-[var(--foreground-muted)] sm:hidden">
+            Scroll sideways to see all wage levels and highest county
+          </p>
           <div className="card-container overflow-hidden">
-            <div className="overflow-x-auto max-h-[540px] overflow-y-auto">
-              <table className="w-full min-w-[660px] border-collapse text-left text-xs">
-                <thead className="sticky top-0 z-10 border-b border-[var(--border-subtle)] bg-[var(--background-alt)] text-[10px] font-bold uppercase tracking-wider text-[var(--foreground-muted)]">
+            <div className="overflow-x-auto sm:max-h-[600px] sm:overflow-y-auto">
+              <table id="soc-states-table" className="w-full min-w-[740px] border-collapse text-left text-xs">
+                <thead className="sticky top-0 z-10 table-header-row">
                   <tr>
-                    <th className="px-4 py-2.5">State</th>
-                    <th className="px-3 py-2.5 text-right">L1</th>
-                    <th className="px-3 py-2.5 text-right">L2</th>
-                    <th className="px-3 py-2.5 text-right">L3</th>
-                    <th className="px-3 py-2.5 text-right">L4</th>
+                    <th data-sort-col="name" aria-sort="none" className="px-4 py-2.5">State</th>
+                    <th data-sort-col="l1" aria-sort="none" className="px-3 py-2.5 text-right">L1</th>
+                    <th data-sort-col="l2" aria-sort="descending" className="px-3 py-2.5 text-right">L2</th>
+                    <th data-sort-col="projl2" aria-sort="none" className="px-3 py-2.5 text-right text-[var(--brand-primary)]">Est. 27 L2</th>
+                    <th data-sort-col="l3" aria-sort="none" className="px-3 py-2.5 text-right">L3</th>
+                    <th data-sort-col="l4" aria-sort="none" className="px-3 py-2.5 text-right">L4</th>
                     <th className="px-4 py-2.5 text-right">Highest County (L2)</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[var(--border-subtle)] bg-white">
                   {data.stateRows.map((row) => (
-                    <tr key={row.state} className="hover:bg-[var(--background-alt)]/50">
+                    <tr
+                      key={row.state}
+                      data-soc-state-row="true"
+                      data-search-text={`${row.stateName} ${row.state} ${row.highestL2County}`}
+                      data-sort-name={row.stateName}
+                      data-sort-l1={row.medianL1}
+                      data-sort-l2={row.medianL2}
+                      data-sort-projl2={row.projectedMedianL2}
+                      data-sort-l3={row.medianL3}
+                      data-sort-l4={row.medianL4}
+                      className="hover:bg-[var(--background-alt)]/50"
+                    >
                       <td className="px-4 py-2.5">
                         <Link
                           href={`/states/${row.state.toLowerCase()}`}
@@ -213,7 +254,10 @@ export default async function SocDetailPage({
                         </Link>
                       </td>
                       <td className="px-3 py-2.5 text-right font-mono">${row.medianL1.toLocaleString()}</td>
-                      <td className="px-3 py-2.5 text-right font-mono font-bold text-[var(--brand-primary)]">${row.medianL2.toLocaleString()}</td>
+                      <td className="px-3 py-2.5 text-right font-mono font-bold">${row.medianL2.toLocaleString()}</td>
+                      <td className="px-3 py-2.5 text-right font-mono font-bold text-[var(--brand-primary)]">
+                        {row.projectedMedianL2 > 0 ? `$${row.projectedMedianL2.toLocaleString()}` : "—"}
+                      </td>
                       <td className="px-3 py-2.5 text-right font-mono">${row.medianL3.toLocaleString()}</td>
                       <td className="px-3 py-2.5 text-right font-mono">${row.medianL4.toLocaleString()}</td>
                       <td className="px-4 py-2.5 text-right">

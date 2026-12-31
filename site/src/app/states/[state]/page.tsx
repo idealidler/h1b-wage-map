@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowUpRight, MapPin } from "lucide-react";
+import { ArrowUpRight, MapPin } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import SiteFooter from "@/components/SiteFooter";
+import Breadcrumbs from "@/components/Breadcrumbs";
+import TableSearchFilter from "@/components/TableSearchFilter";
+import SortableTableControls from "@/components/SortableTable";
 import {
   ALL_STATE_CODES,
   US_STATE_NAMES,
@@ -65,22 +68,19 @@ export default async function StateWagePage({
 
       <div className="max-w-5xl mx-auto w-full px-4 sm:px-6 py-8 sm:py-10 flex-grow flex flex-col gap-7">
         <header className="border-b border-[var(--border-subtle)] pb-6 space-y-4">
-          <div className="flex flex-wrap items-center gap-3 text-xs font-bold">
-            <Link href="/states" prefetch={false} className="inline-flex items-center gap-1.5 text-[var(--brand-primary)] hover:underline">
-              <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-              All States
-            </Link>
-            <span className="text-slate-300" aria-hidden="true">&middot;</span>
-            <Link href="/" prefetch={false} className="text-[var(--foreground-muted)] hover:text-[var(--foreground)] hover:underline">
-              Interactive Wage Map
-            </Link>
-          </div>
+          <Breadcrumbs
+            items={[
+              { label: "Home", href: "/" },
+              { label: "States", href: "/states" },
+              { label: stateName },
+            ]}
+          />
 
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <p className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--brand-primary)]">
+              <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--brand-primary)]">
                 <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
-                {code} &middot; Official DOL OFLC 2026–27 Data
+                {code} · Official DOL OFLC 2026–27 data
               </p>
               <h1 className="mt-1 text-3xl font-bold tracking-[-0.02em] text-[var(--foreground)] sm:text-4xl">
                 {stateName} H-1B Prevailing Wages
@@ -162,11 +162,14 @@ export default async function StateWagePage({
             </Link>
           </div>
 
+          <p className="text-[11px] font-medium text-[var(--foreground-muted)] sm:hidden">
+            Scroll sideways to see all wage levels and map links
+          </p>
           <div className="card-container overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full min-w-[640px] border-collapse text-left text-xs">
                 <thead>
-                  <tr className="border-b border-[var(--border-subtle)] bg-[var(--background-alt)] text-[10px] font-bold uppercase tracking-wider text-[var(--foreground-muted)]">
+                  <tr className="table-header-row">
                     <th className="px-4 py-2.5">SOC &amp; Occupation</th>
                     <th className="px-3 py-2.5 text-right">L1</th>
                     <th className="px-3 py-2.5 text-right">L2 (26–27)</th>
@@ -222,22 +225,62 @@ export default async function StateWagePage({
             </p>
           </div>
 
+          <TableSearchFilter
+            key={code}
+            targetSelector="[data-county-row]"
+            label={`Filter counties in ${stateName}`}
+            placeholder={`Search ${stateName} counties or FIPS code`}
+            totalCount={countyRows.length}
+            itemNoun={["county", "counties"]}
+            emptyMessage={`No matching county in ${stateName}. Try a county name or 5-digit FIPS code.`}
+          />
+
+          <SortableTableControls
+            tableId="state-counties-table"
+            ariaLabel={`Sort ${stateName} counties table`}
+            defaultKey="l2"
+            defaultDir="desc"
+            columns={[
+              { key: "name", label: "County", type: "text", defaultDir: "asc" },
+              { key: "l1", label: "L1", type: "number", defaultDir: "desc" },
+              { key: "l2", label: "L2 (26–27)", type: "number", defaultDir: "desc" },
+              { key: "projl2", label: "Est. 27 L2", type: "number", defaultDir: "desc" },
+              { key: "l3", label: "L3", type: "number", defaultDir: "desc" },
+              { key: "l4", label: "L4", type: "number", defaultDir: "desc" },
+            ]}
+          />
+
+          <p className="text-[11px] font-medium text-[var(--foreground-muted)] sm:hidden">
+            Scroll sideways to see all wage levels and map links
+          </p>
           <div className="card-container overflow-hidden">
-            <div className="overflow-x-auto max-h-[540px] overflow-y-auto">
-              <table className="w-full min-w-[600px] border-collapse text-left text-xs">
-                <thead className="sticky top-0 z-10 border-b border-[var(--border-subtle)] bg-[var(--background-alt)] text-[10px] font-bold uppercase tracking-wider text-[var(--foreground-muted)]">
+            <div className="overflow-x-auto sm:max-h-[600px] sm:overflow-y-auto">
+              <table id="state-counties-table" className="w-full min-w-[680px] border-collapse text-left text-xs">
+                <thead className="sticky top-0 z-10 table-header-row">
                   <tr>
-                    <th className="px-4 py-2.5">County</th>
-                    <th className="px-3 py-2.5 text-right">Level I</th>
-                    <th className="px-3 py-2.5 text-right">Level II</th>
-                    <th className="px-3 py-2.5 text-right">Level III</th>
-                    <th className="px-3 py-2.5 text-right">Level IV</th>
+                    <th data-sort-col="name" aria-sort="none" className="px-4 py-2.5">County</th>
+                    <th data-sort-col="l1" aria-sort="none" className="px-3 py-2.5 text-right">Level I</th>
+                    <th data-sort-col="l2" aria-sort="descending" className="px-3 py-2.5 text-right">Level II</th>
+                    <th data-sort-col="projl2" aria-sort="none" className="px-3 py-2.5 text-right text-[var(--brand-primary)]">Est. 27 L2</th>
+                    <th data-sort-col="l3" aria-sort="none" className="px-3 py-2.5 text-right">Level III</th>
+                    <th data-sort-col="l4" aria-sort="none" className="px-3 py-2.5 text-right">Level IV</th>
                     <th className="px-4 py-2.5 text-right">Map</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[var(--border-subtle)] bg-white">
                   {countyRows.map((row) => (
-                    <tr key={row.fips} className="hover:bg-[var(--background-alt)]/50">
+                    <tr
+                      key={row.fips}
+                      data-county-row="true"
+                      data-search-text={`${row.county} ${row.fips}`}
+                      data-sort-name={row.county}
+                      data-sort-l1={row.l1}
+                      data-sort-l2={row.l2}
+                      data-sort-projl2={row.projL2}
+                      data-sort-l3={row.l3}
+                      data-sort-l4={row.l4}
+                      className="hover:bg-[var(--background-alt)]/50"
+                    >
                       <td className="px-4 py-2.5 font-bold text-[var(--foreground)]">
                         {row.county}
                         <span className="ml-2 font-mono text-[10px] font-medium text-[var(--foreground-muted)]">
@@ -245,7 +288,10 @@ export default async function StateWagePage({
                         </span>
                       </td>
                       <td className="px-3 py-2.5 text-right font-mono">${row.l1.toLocaleString()}</td>
-                      <td className="px-3 py-2.5 text-right font-mono font-bold text-[var(--brand-primary)]">${row.l2.toLocaleString()}</td>
+                      <td className="px-3 py-2.5 text-right font-mono font-bold">${row.l2.toLocaleString()}</td>
+                      <td className="px-3 py-2.5 text-right font-mono font-bold text-[var(--brand-primary)]">
+                        {row.projL2 > 0 ? `$${row.projL2.toLocaleString()}` : "—"}
+                      </td>
                       <td className="px-3 py-2.5 text-right font-mono">${row.l3.toLocaleString()}</td>
                       <td className="px-3 py-2.5 text-right font-mono">${row.l4.toLocaleString()}</td>
                       <td className="px-4 py-2.5 text-right">

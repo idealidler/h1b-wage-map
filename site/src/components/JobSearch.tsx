@@ -132,6 +132,7 @@ export default function JobSearch({
       setActiveIndex((prev) => (prev > 0 ? prev - 1 : 0));
     } else if (e.key === "Enter") {
       e.preventDefault();
+      if (isDebouncing) return;
       if (activeIndex >= 0 && filtered[activeIndex]) handleSelect(filtered[activeIndex]);
       else if (filtered.length > 0) handleSelect(filtered[0]);
     } else if (e.key === "Escape") {
@@ -157,9 +158,9 @@ export default function JobSearch({
     <div className={`relative w-full ${isOpen ? "z-30" : "z-0"}`} ref={wrapperRef}>
       <div className="relative group">
         {isLoading ? (
-          <Loader2 className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-[var(--foreground-muted)] animate-spin" aria-hidden="true" />
+          <Loader2 className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--foreground-muted)] animate-spin" aria-hidden="true" />
         ) : (
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-[var(--foreground-muted)] group-focus-within:text-[var(--brand-primary)] transition-colors duration-200" aria-hidden="true" />
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--foreground-muted)] group-focus-within:text-[var(--brand-primary)] transition-colors duration-150" aria-hidden="true" />
         )}
         <input
           ref={inputRef}
@@ -176,8 +177,8 @@ export default function JobSearch({
           aria-busy={isLoading}
           aria-activedescendant={isOpen && activeIndex >= 0 ? `${instanceId}-soc-option-${activeIndex}` : undefined}
           aria-describedby={ariaDescribedBy}
-          placeholder="Search occupation or SOC code"
-          className="w-full pl-12 pr-12 py-3.5 min-h-[52px] border border-[var(--border-subtle)] rounded-2xl bg-white shadow-[0_2px_8px_rgba(15,23,42,0.04)] focus:ring-4 focus:ring-[var(--ring-subtle)] focus:border-[var(--brand-primary)] focus:outline-none text-[17px] text-[var(--foreground)] transition-all duration-300 font-bold placeholder:text-[var(--foreground-muted)] placeholder:font-medium"
+          placeholder="Search job title or SOC code (e.g. Data Scientist, 15-1252)"
+          className="w-full pl-10 pr-11 py-2.5 min-h-[46px] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] rounded-[var(--radius-control)] bg-white shadow-[var(--shadow-xs)] focus:ring-4 focus:ring-[var(--ring-subtle)] focus:border-[var(--brand-primary)] focus:outline-none text-[15px] text-[var(--foreground)] transition-all duration-150 font-semibold placeholder:text-[var(--foreground-muted)] placeholder:font-normal"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={handleKeyDown}
@@ -196,9 +197,9 @@ export default function JobSearch({
               setActiveIndex(-1);
               inputRef.current?.focus();
             }}
-            className="absolute right-1 top-1/2 -translate-y-1/2 flex h-11 w-11 items-center justify-center text-[var(--foreground-muted)] hover:text-[var(--foreground)] hover:bg-[var(--surface-muted)] transition-all duration-200 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)]"
+            className="absolute right-1 top-1/2 -translate-y-1/2 flex h-9 w-9 items-center justify-center text-[var(--foreground-muted)] hover:text-[var(--foreground)] hover:bg-[var(--surface-muted)] transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)]"
           >
-            <X className="h-4 w-4" />
+            <X className="h-4 w-4" aria-hidden="true" />
           </button>
         )}
       </div>
@@ -206,16 +207,16 @@ export default function JobSearch({
       {loadError && (
         <div
           role="alert"
-          className="mt-1.5 flex items-center justify-between gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-medium text-amber-950"
+          className="mt-1.5 flex items-center justify-between gap-2 rounded-lg border border-amber-200 bg-[var(--brand-accent-bg)] px-3 py-1.5 text-xs font-medium text-[var(--brand-accent)]"
         >
           <span className="inline-flex items-center gap-1.5">
-            <AlertCircle className="h-3.5 w-3.5 shrink-0 text-amber-700" aria-hidden="true" />
+            <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             Could not load occupation list.
           </span>
           <button
             type="button"
             onClick={() => setRetryCount((c) => c + 1)}
-            className="inline-flex items-center gap-1 font-bold text-[var(--brand-primary)] hover:underline"
+            className="inline-flex items-center gap-1 font-semibold text-[var(--brand-primary)] hover:underline"
           >
             <RotateCcw className="h-3 w-3" aria-hidden="true" />
             Retry
@@ -226,14 +227,14 @@ export default function JobSearch({
       <AnimatePresence>
         {isOpen && (
           <motion.ul
-            initial={{ opacity: 0, y: -8, scale: 0.98 }}
+            initial={{ opacity: 0, y: -4, scale: 0.99 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -4, scale: 0.98, transition: { duration: 0.15 } }}
-            transition={{ type: "spring", stiffness: 400, damping: 30 }}
+            exit={{ opacity: 0, y: -4, scale: 0.99, transition: { duration: 0.12 } }}
+            transition={{ duration: 0.15, ease: "easeOut" }}
             id={listboxId}
             role="listbox"
             ref={listRef}
-            className="absolute w-full mt-2 bg-white border border-[var(--border-subtle)] rounded-2xl shadow-xl max-h-[min(320px,38dvh)] overflow-y-auto overscroll-contain z-[100] p-1.5 flex flex-col gap-0.5"
+            className="absolute w-full mt-1.5 bg-white border border-[var(--border-subtle)] rounded-xl shadow-[var(--shadow-floating)] max-h-[min(320px,38dvh)] overflow-y-auto overscroll-contain z-[100] p-1.5 flex flex-col gap-0.5"
           >
             {loadError ? (
               <li className="px-4 py-5 text-center text-sm text-[var(--foreground-muted)] font-medium">
@@ -241,7 +242,7 @@ export default function JobSearch({
                 <button
                   type="button"
                   onClick={() => setRetryCount((c) => c + 1)}
-                  className="font-bold text-[var(--brand-primary)] hover:underline"
+                  className="font-semibold text-[var(--brand-primary)] hover:underline"
                 >
                   Try again
                 </button>
@@ -255,9 +256,9 @@ export default function JobSearch({
               <>
                 <li
                   role="presentation"
-                  className="px-3 pt-2 pb-1.5 text-[10px] font-bold text-[var(--foreground-muted)] uppercase tracking-widest ml-1"
+                  className="px-3 pt-1.5 pb-1 text-[11px] font-semibold text-[var(--foreground-muted)]"
                 >
-                  Top matches
+                  Matching occupations
                 </li>
                 {filtered.map((job, idx) => {
                   const formattedCode = formatSocCode(job.code);
@@ -270,32 +271,32 @@ export default function JobSearch({
                       data-option-index={idx}
                       role="option"
                       aria-selected={isActive}
-                      className={`px-3 py-3 rounded-xl cursor-pointer transition-all duration-150 flex justify-between items-center gap-4 ${
+                      className={`px-3 py-2.5 rounded-lg cursor-pointer transition-colors flex justify-between items-center gap-3 ${
                         isActive
                           ? "bg-[var(--brand-primary-muted)] text-[var(--brand-primary)]"
-                          : "hover:bg-[var(--surface-muted)] text-[var(--foreground)]"
+                          : "hover:bg-[var(--background-alt)] text-[var(--foreground)]"
                       }`}
                       onClick={() => handleSelect(job)}
                       onMouseEnter={() => setActiveIndex(idx)}
                     >
-                      <span className="font-semibold text-[14px] truncate">{job.title}</span>
-                      <div
-                        className={`text-xs font-mono font-bold text-right min-w-[72px] px-2 py-1 rounded-md transition-colors ${
+                      <span className="font-medium text-sm truncate">{job.title}</span>
+                      <span
+                        className={`text-xs font-mono font-semibold text-right min-w-[74px] px-2 py-0.5 rounded-md tabular-nums ${
                           isActive
-                            ? "bg-white border border-[var(--border-subtle)] text-[var(--brand-primary)] shadow-sm"
-                            : "bg-[var(--surface-muted)] border border-transparent text-[var(--foreground-muted)]"
+                            ? "bg-white border border-[var(--brand-primary)]/20 text-[var(--brand-primary)]"
+                            : "bg-[var(--background-alt)] text-[var(--foreground-muted)]"
                         }`}
                       >
                         {formattedCode}
-                      </div>
+                      </span>
                     </li>
                   );
                 })}
               </>
             ) : (
-              <li className="px-4 py-6 text-sm text-[var(--foreground-muted)] text-center font-medium">
-                No matches found. Try <span className="text-[var(--foreground)]">&quot;software&quot;</span> or{" "}
-                <span className="text-[var(--foreground)]">&quot;analyst&quot;</span>.
+              <li className="px-4 py-6 text-sm text-[var(--foreground-muted)] text-center">
+                No matches found. Try <span className="font-semibold text-[var(--foreground)]">&quot;software&quot;</span>,{" "}
+                <span className="font-semibold text-[var(--foreground)]">&quot;analyst&quot;</span>, or a SOC code.
               </li>
             )}
           </motion.ul>

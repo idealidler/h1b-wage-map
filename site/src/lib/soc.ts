@@ -192,12 +192,13 @@ export function getBaseSocCode(code: string): string {
   return repairCorruptedSocCode(code).split(".")[0];
 }
 
-/** Parses a salary URL parameter, rejecting negative or invalid numbers. */
+/** Parses a salary URL parameter, rejecting negative, trailing junk, scientific notation, or unreasonable numbers. */
 export function parseSalaryParam(raw: string | null | undefined): number | null {
   if (raw == null || raw.trim() === "") return null;
   const cleaned = raw.replace(/,/g, "").trim();
+  if (!/^\d+$/.test(cleaned)) return null;
   const parsed = Number.parseInt(cleaned, 10);
-  if (!Number.isFinite(parsed) || parsed < 0) return null;
+  if (!Number.isSafeInteger(parsed) || parsed < 0 || parsed > 10_000_000) return null;
   return parsed;
 }
 
@@ -219,7 +220,11 @@ export function foldToAsciiUpper(value: string): string {
 
 /** Computes the 2-character static shard filename prefix for an employer search query. */
 export function getEmployerShardKey(query: string): string {
-  const prefix = foldToAsciiUpper(query.trim()).slice(0, 2);
+  const prefix = foldToAsciiUpper(query)
+    .replace(/[^\x00-\x7F]/g, "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 2);
   if (/^[A-Z]{2}$/.test(prefix)) return prefix;
   if (/^[A-Z]/.test(prefix)) return `${prefix[0]}_`;
   return "00";

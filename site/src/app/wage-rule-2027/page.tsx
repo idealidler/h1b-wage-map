@@ -3,7 +3,6 @@ import path from "path";
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
-  ArrowLeft,
   ArrowRight,
   Building2,
   CalendarClock,
@@ -20,6 +19,7 @@ import {
 } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import SiteFooter from "@/components/SiteFooter";
+import Breadcrumbs from "@/components/Breadcrumbs";
 import FaqAccordion from "@/components/FaqAccordion";
 import {
   WAGE_RULE_2027_AFFECTED,
@@ -167,18 +167,11 @@ export default function WageRule2027Page() {
         {/* Hero & 10-Second TL;DR */}
         <header className="space-y-5 border-b border-[var(--border-subtle)] pb-6 sm:pb-8">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <Link
-              href="/"
-              prefetch={false}
-              className="inline-flex min-h-[44px] sm:min-h-0 items-center gap-1.5 text-xs font-bold text-[var(--brand-primary)] hover:underline"
-            >
-              <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-              Back to Wage Map
-            </Link>
+            <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "2027 H-1B Wage Rule" }]} />
 
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-300/90 bg-amber-50 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-amber-950 sm:text-[11px]">
-              <CalendarClock className="h-3.5 w-3.5 text-amber-700" aria-hidden="true" />
-              Final DOL Rule &middot; Effective Feb 9, 2027
+            <span className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--brand-primary)]/25 bg-[var(--brand-primary-muted)] px-3 py-1 text-xs font-semibold text-[var(--brand-primary)]">
+              <CalendarClock className="h-3.5 w-3.5" aria-hidden="true" />
+              Final DOL rule · Effective Feb 9, 2027
             </span>
           </div>
 
@@ -370,7 +363,7 @@ export default function WageRule2027Page() {
             </p>
           </div>
 
-          <p className="rounded-xl border border-amber-200/80 bg-amber-50/75 px-3.5 py-2.5 text-xs font-medium leading-relaxed text-amber-950">
+          <p className="rounded-xl border border-[#d18417]/30 bg-[var(--brand-accent-bg)]/70 px-3.5 py-2.5 text-xs font-medium leading-relaxed text-[#6b3e06]">
             <strong className="font-bold">Important clarification:</strong> {WAGE_RULE_2027_DISCLAIMER}
           </p>
         </section>
@@ -513,7 +506,7 @@ export default function WageRule2027Page() {
               How Our &ldquo;Est. Feb 2027&rdquo; Wage Dataset Is Modeled
             </h2>
             <p className="text-xs font-medium leading-relaxed text-[var(--foreground-muted)] sm:text-[13px]">
-              To help you compare current and projected H-1B tiers before DOL publishes official February 2027 FLAG dollar tables, H1B Wage Map generates a parallel estimated dataset across all {stats.socCount.toLocaleString()} SOC codes and {stats.totalRecordsLabel} occupation-county records ({stats.validRecordsLabel} valid records, {stats.tuplesSolved.toLocaleString()} unique wage tuples inverted) using a truncated log-normal inversion:
+              <strong>In plain English:</strong> Until DOL publishes official February 2027 dollar tables, we estimate how each county&apos;s wage cutoffs shift by reconstructing its local pay curve from today&apos;s 2026–27 numbers. Technically, H1B Wage Map generates a parallel estimated dataset across all {stats.socCount.toLocaleString()} SOC codes and {stats.totalRecordsLabel} occupation-county records ({stats.validRecordsLabel} valid records, {stats.tuplesSolved.toLocaleString()} unique wage tuples inverted) using a truncated log-normal inversion:
             </p>
           </div>
 
@@ -677,11 +670,14 @@ export default function WageRule2027Page() {
               Full Level 1–4 guide
             </Link>
           </div>
+          <p className="text-[11px] font-medium text-[var(--foreground-muted)] sm:hidden">
+            Scroll sideways to compare active 2026–27 vs. Est. Feb 2027 cutoffs
+          </p>
           <div className="card-container overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full min-w-[660px] border-collapse text-left text-xs">
                 <thead>
-                  <tr className="border-b border-[var(--border-subtle)] bg-[var(--background-alt)] text-[10px] font-bold uppercase tracking-wider text-[var(--foreground-muted)]">
+                  <tr className="table-header-row">
                     <th className="px-4 py-2.5">Metro / County</th>
                     <th className="px-3 py-2.5 text-right">Level I (Now → Est. 27)</th>
                     <th className="px-3 py-2.5 text-right">Level II (Now → Est. 27)</th>

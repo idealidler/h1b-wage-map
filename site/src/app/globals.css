@@ -3,33 +3,46 @@
 :root {
   /* Core surfaces */
   --background: #ffffff;
-  --background-alt: #f5f7fa;
-  --surface-muted: #edf1f5;
+  --background-alt: #f4f6f9;
+  --surface-muted: #ebeff4;
   --surface-raised: #ffffff;
   --surface-floating: rgba(255, 255, 255, 0.96);
 
-  /* Text - Moving away from harsh blacks to sophisticated slates */
-  --foreground: #122033;
-  --foreground-muted: #667085;
+  /* Ink hierarchy (WCAG AA+ >= 5.6:1 contrast for muted copy on light surfaces) */
+  --foreground: #0f1d30;
+  --foreground-secondary: #334155;
+  --foreground-muted: #526071;
 
-  /* Brand system (Trust + Clarity) */
-  --brand-primary: #315cbb;
-  --brand-primary-hover: #264b9c;
-  --brand-primary-muted: #edf3ff;
-  
-  /* Map / Wage Level Indicators (Softened for data visualization) */
-  --brand-success: #16806a;
-  --brand-accent: #b98218;
-  --brand-warning: #c94b4b;
+  /* Brand & trust accents */
+  --brand-primary: #1e4f9a;
+  --brand-primary-hover: #163c78;
+  --brand-primary-muted: #eaf1fb;
 
-  /* UI structure - Using rgba for seamless blending */
-  --border-subtle: rgba(15, 23, 42, 0.08); 
-  --border-strong: rgba(15, 23, 42, 0.15);
-  --ring-subtle: rgba(37, 99, 235, 0.15); /* Soft focus ring */
-  --shadow-surface: 0 2px 12px rgba(15, 23, 42, 0.03);
-  --shadow-floating: 0 14px 36px rgba(15, 23, 42, 0.12);
-  --radius-control: 0.875rem;
-  --radius-surface: 1.125rem;
+  /* Semantic wage-tier colors (calibrated for text contrast on tinted surfaces) */
+  --brand-success: #0b6b53;
+  --brand-success-bg: #e7f5f1;
+  --brand-accent: #8f5308;
+  --brand-accent-bg: #fef4e6;
+  --brand-warning: #9f2d2d;
+  --brand-warning-bg: #fceeee;
+
+  /* Regulatory notice bar (calm slate-cobalt instead of harsh neon amber) */
+  --notice-bg: #12243d;
+  --notice-fg: #f8fafc;
+  --notice-muted: #cbd5e1;
+  --notice-accent: #93c5fd;
+
+  /* Structure */
+  --border-subtle: rgba(15, 29, 48, 0.09);
+  --border-strong: rgba(15, 29, 48, 0.16);
+  --ring-subtle: rgba(30, 79, 154, 0.18);
+
+  --shadow-xs: 0 1px 2px rgba(15, 29, 48, 0.04);
+  --shadow-surface: 0 1px 3px rgba(15, 29, 48, 0.04), 0 6px 20px rgba(15, 29, 48, 0.03);
+  --shadow-floating: 0 12px 32px rgba(15, 29, 48, 0.14), 0 2px 6px rgba(15, 29, 48, 0.05);
+
+  --radius-control: 0.75rem;
+  --radius-surface: 1rem;
 }
 
 @theme inline {
@@ -39,41 +52,44 @@
   --color-foreground-muted: var(--foreground-muted);
   --color-surface-muted: var(--surface-muted);
   --color-surface-raised: var(--surface-raised);
-  
+
   --color-brand-primary: var(--brand-primary);
   --color-brand-success: var(--brand-success);
   --color-brand-accent: var(--brand-accent);
   --color-brand-warning: var(--brand-warning);
-  
+
   --color-border-subtle: var(--border-subtle);
   --color-border-strong: var(--border-strong);
-  
-  --font-sans: var(--font-geist), "Geist", system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), "Geist Mono", ui-monospace, monospace;
+
+  --font-sans: var(--font-geist), "Geist", system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-geist-mono), "Geist Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
 body {
-  background-color: var(--background-alt); 
+  background-color: var(--background-alt);
   color: var(--foreground);
-  font-size: 16px; 
-  line-height: 1.6; 
+  font-size: 16px;
+  line-height: 1.55;
   min-height: 100vh;
   min-height: 100dvh;
   position: relative;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-variant-numeric: proportional-nums;
+}
+
+.font-mono,
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
 
 .dashboard-canvas {
   background-color: var(--background-alt);
   background-image:
-    linear-gradient(rgba(15, 23, 42, 0.025) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(15, 23, 42, 0.025) 1px, transparent 1px);
-  background-size: 32px 32px;
-}
-
-body {
-  font-variant-numeric: proportional-nums;
+    linear-gradient(rgba(15, 29, 48, 0.02) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(15, 29, 48, 0.02) 1px, transparent 1px);
+  background-size: 36px 36px;
 }
 
 input,
@@ -97,7 +113,7 @@ textarea {
   position: fixed;
   top: 0.75rem;
   left: 0.75rem;
-  z-index: 200;
+  z-index: 250;
   transform: translateY(-160%);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-control);
@@ -105,7 +121,7 @@ textarea {
   padding: 0.65rem 0.9rem;
   color: var(--foreground);
   font-size: 0.875rem;
-  font-weight: 700;
+  font-weight: 600;
   box-shadow: var(--shadow-floating);
   transition: transform 160ms ease;
 }
@@ -116,7 +132,7 @@ textarea {
 
 *:focus-visible {
   outline: 2px solid var(--brand-primary);
-  outline-offset: 3px;
+  outline-offset: 2px;
 }
 
 ::selection {
@@ -135,16 +151,34 @@ textarea {
   }
 }
 
+/* Mapbox popup reset for crisp card rendering */
+.mapboxgl-popup-content {
+  padding: 0 !important;
+  border-radius: 1rem !important;
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-floating) !important;
+  overflow: hidden;
+}
+
+.mapboxgl-popup-tip {
+  border-top-color: #ffffff !important;
+  border-bottom-color: #ffffff !important;
+}
+
 @layer components {
   .btn-primary {
-    @apply bg-[var(--brand-primary)] hover:bg-[var(--brand-primary-hover)] text-white font-medium py-2.5 px-6 rounded-xl transition-all duration-200 shadow-sm shadow-blue-900/10 active:scale-[0.98] min-h-[44px] flex items-center justify-center outline-none focus-visible:ring-4 focus-visible:ring-[var(--ring-subtle)];
+    @apply bg-[var(--brand-primary)] hover:bg-[var(--brand-primary-hover)] text-white font-semibold py-2.5 px-5 rounded-[var(--radius-control)] transition-colors duration-150 shadow-[var(--shadow-xs)] active:scale-[0.99] min-h-[42px] inline-flex items-center justify-center outline-none focus-visible:ring-4 focus-visible:ring-[var(--ring-subtle)];
   }
-  
+
   .btn-secondary {
-    @apply bg-white hover:bg-[var(--surface-muted)] text-[var(--foreground)] font-medium py-2.5 px-6 rounded-xl border border-[var(--border-subtle)] transition-all duration-200 shadow-sm active:scale-[0.98] min-h-[44px] flex items-center justify-center outline-none focus-visible:ring-4 focus-visible:ring-[var(--ring-subtle)];
+    @apply bg-white hover:bg-[var(--surface-muted)] text-[var(--foreground)] font-semibold py-2.5 px-5 rounded-[var(--radius-control)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] transition-colors duration-150 shadow-[var(--shadow-xs)] active:scale-[0.99] min-h-[42px] inline-flex items-center justify-center outline-none focus-visible:ring-4 focus-visible:ring-[var(--ring-subtle)];
   }
 
   .card-container {
     @apply bg-[var(--surface-raised)] rounded-[var(--radius-surface)] border border-[var(--border-subtle)] shadow-[var(--shadow-surface)];
+  }
+
+  .table-header-row {
+    @apply border-b border-[var(--border-subtle)] bg-[var(--background-alt)] text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--foreground-muted)];
   }
 }
