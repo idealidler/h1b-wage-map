@@ -13,13 +13,21 @@ import {
   MapPin,
   Briefcase,
   BookOpen,
+  Calculator,
 } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useState, useEffect, useRef } from "react";
 import BrandMark from "@/components/BrandMark";
 import { WAGE_RULE_2027_PAGE_PATH } from "@/lib/wageRule2027";
+import { LOTTERY_SIMULATOR_PATH } from "@/lib/lotterySimulator";
 
 const browseItems = [
+  {
+    path: LOTTERY_SIMULATOR_PATH,
+    label: "Lottery Odds Simulator",
+    description: "Weighted odds, pool shifts & fallbacks",
+    icon: Calculator,
+  },
   {
     path: "/states",
     label: "Wages by State",
@@ -97,10 +105,11 @@ export default function Navbar() {
   }, []);
 
   const isHomeActive = pathname === "/";
-  const isEmployersActive = pathname === "/employers";
+  const isEmployersActive = pathname === "/employers" || pathname.startsWith("/employers/");
   const isFaqActive = pathname === "/faq";
   const isRuleActive = pathname === WAGE_RULE_2027_PAGE_PATH;
   const isBrowseActive =
+    pathname.startsWith(LOTTERY_SIMULATOR_PATH) ||
     pathname.startsWith("/states") ||
     pathname.startsWith("/soc") ||
     pathname.startsWith("/cities") ||

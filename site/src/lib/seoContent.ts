@@ -163,7 +163,10 @@ export const FEATURED_SOC_CODES = [
 /** Real content/data release ISO dates for sitemap.xml lastmod (never new Date()). */
 export const SITEMAP_LASTMOD = {
   home: "2026-12-31",
-  employers: "2026-12-31",
+  employers: "2027-01-01",
+  employersDirectory: "2027-01-01",
+  employerProfiles: "2027-01-01",
+  lotterySimulator: "2027-01-01",
   faq: "2026-12-31",
   wageRule2027: "2026-12-31",
   wageLevelsExplained: "2026-12-31",

@@ -55,6 +55,16 @@ export default function SiteFooter() {
                 </Link>
               </li>
               <li>
+                <Link href="/employers/directory" prefetch={false} className="hover:text-brand-primary transition-colors">
+                  Top 1,000 Employers
+                </Link>
+              </li>
+              <li>
+                <Link href="/lottery-odds-simulator" prefetch={false} className="hover:text-brand-primary transition-colors">
+                  Lottery Odds Simulator
+                </Link>
+              </li>
+              <li>
                 <Link href="/states" prefetch={false} className="hover:text-brand-primary transition-colors">
                   Wages by State (50 + DC)
                 </Link>
