@@ -105,6 +105,15 @@ const nextConfig: NextConfig = {
               ],
             },
             {
+              source: "/employer-profiles-index.json",
+              headers: [
+                {
+                  key: "Cache-Control",
+                  value: "public, max-age=86400",
+                },
+              ],
+            },
+            {
               // Small reference files are replaced by new names when data changes.
               source: "/:path*(soc_data|soc_search_index|counties).json",
               headers: [

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Building2 } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Building2 } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import SiteFooter from "@/components/SiteFooter";
 import Breadcrumbs from "@/components/Breadcrumbs";
@@ -9,6 +9,7 @@ import ShareLinkButton from "@/components/ShareLinkButton";
 import { buildPageMetadata } from "@/lib/seoMetadata";
 import { JOB_TITLE_SOC_TABLE } from "@/lib/seoContent";
 import { buildBreadcrumbJsonLd, buildDatasetJsonLd } from "@/lib/seoSchemas";
+import { formatUsd, getEmployerIndex, getEmployerManifest } from "@/lib/employers";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "H-1B Employer LCA & SOC Lookup (FY22–26)",
@@ -18,6 +19,9 @@ export const metadata: Metadata = buildPageMetadata({
 });
 
 export default function EmployersPage() {
+  const topEmployers = getEmployerIndex().slice(0, 24);
+  const manifest = getEmployerManifest();
+
   return (
     <main id="main-content" tabIndex={-1} className="dashboard-canvas min-h-dvh flex flex-col font-sans">
       <Navbar />
@@ -48,6 +52,62 @@ export default function EmployersPage() {
         >
           <LcaSearch inputId="employers-page-search-input" />
         </section>
+
+        {/* Top Employer Wage Intelligence Profiles */}
+        {topEmployers.length > 0 && (
+          <section aria-labelledby="top-employer-profiles-heading" className="card-container p-5 sm:p-7 space-y-4">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+              <div>
+                <p className="type-eyebrow">New · Programmatic Wage Intelligence</p>
+                <h2 id="top-employer-profiles-heading" className="mt-1 type-h2">
+                  Top H-1B Employer Wage Profiles
+                </h2>
+                <p className="mt-1 type-body-sm text-text-secondary">
+                  Explore Wage Level I–IV distributions, offered base pay ranges, private survey usage, third-party placement, and modeled Feb 9, 2027 exposure across the top{" "}
+                  {manifest ? manifest.topNExported.toLocaleString("en-US") : "1,000"} H-1B sponsors ({manifest?.periodLabel ?? "FY 2024 – FY 2026 Q3"}).
+                </p>
+              </div>
+              <Link
+                href="/employers/directory"
+                prefetch={false}
+                className="btn-primary btn-sm whitespace-nowrap self-start sm:self-auto"
+              >
+                Browse All {manifest ? manifest.topNExported.toLocaleString("en-US") : "1,000"}
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
+            </div>
+
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+              {topEmployers.map((emp) => (
+                <Link
+                  key={emp.slug}
+                  href={`/employers/${emp.slug}`}
+                  prefetch={false}
+                  className="group rounded-[var(--radius-lg)] border border-border bg-bg-main p-3.5 transition-colors hover:border-brand-primary flex items-start justify-between gap-2"
+                >
+                  <div className="min-w-0">
+                    <p className="type-caption type-numeric text-text-muted">
+                      #{emp.rank} · {emp.certified.toLocaleString("en-US")} LCAs
+                    </p>
+                    <p className="mt-0.5 truncate text-sm font-semibold text-text-primary group-hover:text-brand-primary">
+                      {emp.name}
+                    </p>
+                    <p className="mt-1 text-xs type-numeric text-text-secondary">
+                      Median {formatUsd(emp.medianSalary)} · Est. 27 &lt;L1:{" "}
+                      <span className="font-semibold text-text-primary">
+                        {emp.modeledCount > 0 ? `${emp.belowEst2027L1Pct}%` : "—"}
+                      </span>
+                    </p>
+                  </div>
+                  <ArrowUpRight
+                    className="h-4 w-4 shrink-0 text-text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-brand-primary"
+                    aria-hidden="true"
+                  />
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
 
         {/* How to Find Your H-1B SOC Code */}
         <section aria-labelledby="find-soc-guide-heading" className="card-container p-5 sm:p-7 space-y-5">

@@ -24,6 +24,9 @@
 /db/*
   Cache-Control: public, max-age=31536000, immutable
 
+/employer-profiles-index.json
+  Cache-Control: public, max-age=86400
+
 # Reference JSON datasets
 /soc_data.json
   Cache-Control: public, max-age=31536000, immutable

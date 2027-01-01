@@ -1,8 +1,10 @@
 "use client";
 
 import { Suspense, useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import {
   ArrowLeft,
+  ArrowUpRight,
   Building2,
   CalendarDays,
   ChevronRight,
@@ -97,7 +99,8 @@ export default function LcaSearch({
 }: LcaSearchProps) {
   const router = useRouter();
   const pathname = usePathname();
-  const isEmployersPage = pathname === "/employers";
+  const normalizedPathname = pathname.replace(/\.html$/, "").replace(/\/+$/, "") || "/";
+  const isEmployersPage = normalizedPathname === "/employers";
   const instanceId = useId();
   const companyListboxId = `${instanceId}-company-results`;
 
@@ -115,6 +118,7 @@ export default function LcaSearch({
   } | null>(null);
 
   const [selectedCompany, setSelectedCompany] = useState("");
+  const [profileIndex, setProfileIndex] = useState<Record<string, { slug: string; name: string; cert: number }> | null>(null);
   const [pendingCompany, setPendingCompany] = useState<string | null>(null);
   const [titleSearch, setTitleSearch] = useState("");
   const [expandedJob, setExpandedJob] = useState<string | null>(null);
@@ -152,6 +156,27 @@ export default function LcaSearch({
   useEffect(() => {
     isTrendDropdownOpenRef.current = isTrendDropdownOpen;
   }, [isTrendDropdownOpen]);
+
+  // Lazy-fetch compact top-1,000 employer profile lookup when a company is selected
+  useEffect(() => {
+    if (!selectedCompany || profileIndex !== null) return;
+    let active = true;
+    fetch(`/employer-profiles-index.json?v=${LCA_DATA_VERSION}`)
+      .then((res) => (res.ok ? res.json() : {}))
+      .then((data: Record<string, { slug: string; name: string; cert: number }>) => {
+        if (active && data && typeof data === "object") setProfileIndex(data);
+      })
+      .catch(() => {
+        if (active) setProfileIndex({});
+      });
+    return () => {
+      active = false;
+    };
+  }, [selectedCompany, profileIndex]);
+
+  const matchedProfile = selectedCompany && profileIndex
+    ? profileIndex[selectedCompany] ?? null
+    : null;
 
   const debouncedCompanySearch = useDebounce(companySearch, 200);
   const normalizedCompanySearch = companySearch.trim();
@@ -841,16 +866,28 @@ export default function LcaSearch({
               </p>
             </div>
             <div className="flex flex-col items-start gap-2 sm:items-end">
-              <button
-                type="button"
-                aria-expanded={showTrend}
-                aria-controls="historical-filing-trend-panel"
-                onClick={() => setShowTrend((prev) => !prev)}
-                className={showTrend ? "btn-primary btn-sm" : "btn-secondary btn-sm"}
-              >
-                <TrendingUp className="h-4 w-4" aria-hidden="true" />
-                Historical Filing Trend
-              </button>
+              <div className="flex flex-wrap items-center gap-2">
+                {matchedProfile && (
+                  <Link
+                    href={`/employers/${matchedProfile.slug}`}
+                    prefetch={false}
+                    className="btn-primary btn-sm whitespace-nowrap"
+                  >
+                    Wage Intelligence Profile
+                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </Link>
+                )}
+                <button
+                  type="button"
+                  aria-expanded={showTrend}
+                  aria-controls="historical-filing-trend-panel"
+                  onClick={() => setShowTrend((prev) => !prev)}
+                  className={showTrend ? "btn-primary btn-sm" : "btn-secondary btn-sm"}
+                >
+                  <TrendingUp className="h-4 w-4" aria-hidden="true" />
+                  Historical Filing Trend
+                </button>
+              </div>
               <p className="text-xs font-medium text-[var(--color-text-muted)]">
                 Select your job title below to see its historical SOC code.
               </p>

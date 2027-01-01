@@ -1,0 +1,45 @@
+{
+  "dataset": "H-1B Employer Wage Intelligence Profiles",
+  "periodLabel": "FY 2024 \u2013 FY 2026 Q3",
+  "quartersIncluded": [
+    "FY2024 Q1",
+    "FY2024 Q2",
+    "FY2024 Q3",
+    "FY2024 Q4",
+    "FY2025 Q1",
+    "FY2025 Q2",
+    "FY2025 Q3",
+    "FY2025 Q4",
+    "FY2026 Q3"
+  ],
+  "quartersMissing": [
+    "FY2026 Q1",
+    "FY2026 Q2"
+  ],
+  "visaClassFilter": "H-1B",
+  "statusFilterForMetrics": "Certified",
+  "rawFilesProcessed": 9,
+  "totalRawRowsScanned": 4169395,
+  "totalH1bRows": 1355678,
+  "totalUniqueH1bEntities": 99659,
+  "totalCertifiedH1bAll": 1253021,
+  "topNExported": 1000,
+  "totalCertifiedTopN": 686562,
+  "shareOfCertifiedPct": 54.8,
+  "entityConsolidation": {
+    "primaryMethod": "EMPLOYER_FEIN (exact 9-digit)",
+    "fallbackMethod": "Normalized legal name (excluding pure corporate suffixes)",
+    "topNFeinMergedMultiVariant": 525,
+    "topNNameFallback": 0
+  },
+  "wageNormalization": {
+    "hourToYear": 2080,
+    "weekToYear": 52,
+    "biweekToYear": 26,
+    "monthToYear": 12,
+    "minValidAnnual": 15000,
+    "maxValidAnnual": 2500000,
+    "partTimeExcludedFromAnnualStats": true
+  },
+  "generatedAtUtc": "2027-01-01T17:49:54Z"
+}
