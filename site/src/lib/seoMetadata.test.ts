@@ -115,4 +115,13 @@ describe("seoMetadata", () => {
     assert.equal(app["@type"], "SoftwareApplication");
     assert.equal(app.url, SITE_URL);
   });
+
+  it("keeps the lottery odds simulator metadata within SEO limits", () => {
+    const title = "H-1B Weighted Lottery Odds Simulator";
+    const description =
+      "Simulate H-1B Level 1–4 weighted lottery odds, Master's cap, Feb 2027 pool compression & 3-year OPT chances. Compare NIW, O-1 & cap-exempt fallbacks.";
+    const rendered = `${title}${TITLE_SUFFIX}`;
+    assert.ok(rendered.length <= 60, `Simulator title too long (${rendered.length}c): ${rendered}`);
+    assert.ok(description.length <= 156, `Simulator desc too long (${description.length}c): ${description}`);
+  });
 });

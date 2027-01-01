@@ -463,6 +463,15 @@ export default function WageRule2027Page() {
 
           <div className="flex flex-wrap items-center gap-3 type-caption font-semibold">
             <Link
+              href="/lottery-odds-simulator"
+              prefetch={false}
+              className="inline-flex min-h-[44px] sm:min-h-0 items-center gap-1 text-brand-primary hover:underline"
+            >
+              Simulate Weighted Odds &amp; Pool Compression
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
+            <span className="text-text-muted" aria-hidden="true">·</span>
+            <Link
               href="/faq"
               prefetch={false}
               className="inline-flex min-h-[44px] sm:min-h-0 items-center gap-1 text-brand-primary hover:underline"

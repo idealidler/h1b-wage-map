@@ -4,6 +4,7 @@ export type AnalyticsEventName =
   | "share_link_copied"
   | "compare_csv_exported"
   | "wage_rule_cta_clicked"
+  | "simulator_to_map_jump"
   | "map_load_error";
 
 export type AnalyticsEventParams = Record<string, string | number | boolean | undefined>;

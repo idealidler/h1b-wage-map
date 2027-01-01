@@ -3,6 +3,7 @@
 import Link from "next/link";
 import {
   ArrowRight,
+  Calculator,
   Check,
   CheckCircle2,
   Info,
@@ -11,6 +12,7 @@ import {
   TrendingDown,
   X,
 } from "lucide-react";
+import { LOTTERY_SIMULATOR_PATH } from "@/lib/lotterySimulator";
 import {
   formatThresholdIncreasePct,
   getWageLevelOdds,
@@ -74,6 +76,21 @@ export default function CountyResultCard({
   const paddedFips = selectedCountyProps?.fips ? padFips(selectedCountyProps.fips) : "";
   const isPinned = paddedFips ? pinnedFips.includes(paddedFips) : false;
   const canPinMore = isPinned || pinnedFips.length < maxPinnedCounties;
+
+  const simulatorHref = (() => {
+    if (!selectedCountyProps) return LOTTERY_SIMULATOR_PATH;
+    const params = new URLSearchParams();
+    if (selectedCountyLevel >= 1) params.set("level", String(selectedCountyLevel));
+    if (selectedHasValidProjected && effectiveSalary > 0) {
+      params.set("projectedLevel", String(selectedCountyProjectedLevel));
+    }
+    if (socCode) params.set("soc", socCode);
+    if (effectiveSalary > 0) params.set("salary", String(Math.round(effectiveSalary)));
+    if (selectedCountyProps.s) params.set("state", selectedCountyProps.s);
+    if (paddedFips) params.set("fips", paddedFips);
+    params.set("county", `${selectedCountyProps.c}, ${selectedCountyProps.s}`);
+    return `${LOTTERY_SIMULATOR_PATH}?${params.toString()}`;
+  })();
 
   const liveSummary = selectedCountyProps
     ? isEstimatedOnlyMode
@@ -147,6 +164,17 @@ export default function CountyResultCard({
             </div>
 
             <div className="flex flex-wrap items-center gap-2 shrink-0">
+              {selectedCountyLevel >= 1 && effectiveSalary > 0 && (
+                <Link
+                  href={simulatorHref}
+                  prefetch={false}
+                  className="btn-secondary btn-sm whitespace-nowrap"
+                >
+                  <Calculator className="h-3.5 w-3.5" aria-hidden="true" />
+                  Simulate odds
+                </Link>
+              )}
+
               {paddedFips && (selectedHasValidWages || selectedHasValidProjected) && (
                 <button
                   type="button"
